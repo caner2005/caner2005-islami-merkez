@@ -9,10 +9,12 @@ import { Loading, Page, useAsync } from '../lib/ui'
 const coz = (t: string) => {
   const o = [t]; let x = t
   if (/^[وف]/.test(x) && x.length > 3) { x = x.slice(1); o.push(x) }
-  if (/^[بلك]/.test(x) && x.length > 3) { x = x.slice(1); o.push(x) }
+  if (/^[بلك]/.test(x) && x.length > 4) { x = x.slice(1); o.push(x) }
   if (x.startsWith('ال') && x.length > 3) o.push(x.slice(2))
   return o
 }
+// İmla farklarını (tam/kısa elif, hemze) yok sayan karşılaştırma anahtarı
+const anahtar = (x: string) => x.replace(/ء/g, '').replace(/(?<=.)ا(?=.)/g, '')
 
 export default function Kelime() {
   const [q, setQ] = useState(''), [sec, setSec] = useState<number | null>(null)
@@ -30,8 +32,8 @@ function Detay({ i, geri }: { i: number; geri: () => void }) {
   const [lim, setLim] = useState(30)
   const yerler = useMemo(() => {
     if (!data) return []
-    const f = new Set(k[4].map(normAr)), r: { s: number; a: number; t: string; m: string }[] = []
-    for (const su of data) su.v.forEach((v, j) => { if (normAr(v[0]).split(/\s+/).some(t => coz(t).some(y => f.has(y)))) r.push({ s: su.i, a: j + 1, t: su.t, m: v[1] }) })
+    const f = new Set(k[4].map(x => anahtar(normAr(x)))), r: { s: number; a: number; t: string; m: string }[] = []
+    for (const su of data) su.v.forEach((v, j) => { if (normAr(v[0]).split(/\s+/).some(t => coz(t).some(y => f.has(anahtar(y))))) r.push({ s: su.i, a: j + 1, t: su.t, m: v[1] }) })
     return r
   }, [data, k])
   return <div>

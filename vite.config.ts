@@ -11,7 +11,7 @@ export default defineConfig({
       globPatterns: ['**/*.{js,css,html,svg,woff,woff2,ttf,mjs}', 'data/quran.json', 'data/hadis-nawawi.json'],
       maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       // Büyük hadis dosyaları ilk açıldığında önbelleğe alınır, sonra çevrimdışı çalışır
-      runtimeCaching: [{ urlPattern: /data\/hadis-.*\.json$/, handler: 'CacheFirst', options: { cacheName: 'hadis', expiration: { maxEntries: 5 } } }],
+      runtimeCaching: [{ urlPattern: /^https:\/\/everyayah\.com\/data\/.*\.mp3$/, handler: 'CacheFirst', options: { cacheName: 'kiraat', expiration: { maxEntries: 600 }, cacheableResponse: { statuses: [0, 200] }, rangeRequests: true } }, { urlPattern: /data\/hadis-.*\.json$/, handler: 'CacheFirst', options: { cacheName: 'hadis', expiration: { maxEntries: 5 } } }],
     },
   })],
 })

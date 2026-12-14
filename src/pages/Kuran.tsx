@@ -3,8 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { loadQuran, type Sure } from '../lib/data'
 import { normAr, normTr, useLocal } from '../lib/store'
 import { Loading, Page, Tabs, useAsync } from '../lib/ui'
+import { KARILER, useKiraat } from '../lib/audio'
 
-const SRC = <>Arapça metin ve Türkçe meal: Diyanet İşleri Başkanlığı meali (Tanzil.net üzerinden, <a href="https://github.com/risan/quran-json" target="_blank">quran-json</a>). Meal, ayetin anlamını tam olarak karşılamaz; bir yorumdur.</>
+const SRC = <>Arapça metin ve Türkçe meal: Diyanet İşleri Başkanlığı meali (Tanzil.net üzerinden, <a href="https://github.com/risan/quran-json" target="_blank">quran-json</a>). Meal, ayetin anlamını tam olarak karşılamaz; bir yorumdur. Arapça metin Türk mushafı imlasına uyarlanmış, Shaikh Hamdullah Mushaf yazı tipiyle gösterilmektedir. Kıraat sesleri: <a href="https://everyayah.com" target="_blank">EveryAyah.com</a> (internet gerektirir).</>
 type Fav = { s: number; a: number }
 
 export default function Kuran() {
@@ -53,6 +54,8 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
   const [last, setLast] = useLocal<{ s: number; a: number; ad: string } | null>('lastRead', null)
   const [mod, setMod] = useLocal<Mod>('kMod', 'meal')
   const [sel, setSel] = useState(0)
+  const k = useKiraat(s, su?.v.length || 0)
+  useEffect(() => { if (k.ayet > 0) { document.getElementById('a' + k.ayet)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (k.calis) setLast({ s, a: k.ayet, ad: su.t }) } }, [k.ayet]) // eslint-disable-line
   useEffect(() => { setSel(0); if (a) setTimeout(() => document.getElementById('a' + a)?.scrollIntoView({ block: 'center' }), 50) }, [s, a, mod])
   useEffect(() => { if (!last || last.s !== s) setLast({ s, a: a || 1, ad: su.t }) }, [s]) // eslint-disable-line
   if (!su) return <p>Sure bulunamadı.</p>
@@ -60,6 +63,7 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
   const tog = (i: number) => setFavs(isFav(i) ? favs.filter(f => !(f.s === s && f.a === i)) : [...favs, { s, a: i }])
   const besmele = s !== 1 && s !== 9 && mod !== 'tr' && <p className="ar" style={{ textAlign: 'center' }}>بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</p>
   const araclar = (i: number) => <>
+    <button className="star" title="Bu ayetten itibaren dinle" onClick={() => k.ayet === i && k.calis ? k.duraklat() : k.baslat(i)}>{k.ayet === i && k.calis ? '⏸' : '▶️'}</button>
     <button className="star" title="Favori" onClick={() => tog(i)}>{isFav(i) ? '★' : '☆'}</button>
     <button className="star" title="Kaldığım yer" onClick={() => setLast({ s, a: i, ad: su.t })}>{last?.s === s && last.a === i ? '📌' : '📍'}</button>
     <Link className="star" title="Görsel hazırla" to={`/tasarim?s=${s}&a=${i}`}>🎨</Link>
@@ -71,13 +75,23 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
       {s < 114 && <Link className="btn" to={`/kuran?s=${s + 1}`}>Sonraki ›</Link>}
       <span className="muted">{su.n} · {su.y === 'meccan' ? 'Mekkî' : 'Medenî'} · {su.v.length} ayet</span>
     </div>
+    <div className="card row" style={{ marginBottom: '.8rem', padding: '.6rem .8rem' }}>
+      <b>🎧 Kıraat</b>
+      <select value={k.kari} onChange={e => k.setKari(e.target.value)}>{KARILER.map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}</select>
+      {k.calis ? <button className="pri" onClick={k.duraklat}>⏸ Duraklat</button> : <button className="pri" onClick={k.surdur}>▶ {k.ayet ? 'Devam et' : 'Sureyi dinle'}</button>}
+      {k.ayet !== 0 && <button onClick={k.durdur}>⏹</button>}
+      <label><input type="checkbox" checked={k.devam} onChange={e => k.setDevam(e.target.checked)} /> Sonraki ayete geç</label>
+      <label>Tekrar <select value={k.tekrar} onChange={e => k.setTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10].map(n => <option key={n} value={n}>{n}×</option>)}</select></label>
+      {k.ayet > 0 && <span className="muted">Okunan: {k.ayet}. ayet</span>}{k.ayet === -1 && <span className="muted">Besmele</span>}
+      {k.hata && <span style={{ color: '#c64b4b' }}>{k.hata}</span>}
+    </div>
     <Tabs tabs={[['meal', 'Arapça + Meal'], ['mushaf', 'Mushaf (sadece Arapça)'], ['tr', 'Sadece Meal']]} value={mod} onChange={setMod} />
     {besmele}
     {mod === 'mushaf' ? <>
-      <div className="ar mushaf">{su.v.map((v, i) => <span key={i}><span id={'a' + (i + 1)} className={'v' + (sel === i + 1 || (!sel && a === i + 1) ? ' sel' : '')} onClick={() => setSel(sel === i + 1 ? 0 : i + 1)}>{v[0]}</span> <span className="n">﴿{AR_NUM(i + 1)}﴾</span> </span>)}</div>
+      <div className="ar mushaf">{su.v.map((v, i) => <span key={i}><span id={'a' + (i + 1)} className={'v' + (sel === i + 1 || k.ayet === i + 1 || (!sel && !k.ayet && a === i + 1) ? ' sel' : '')} onClick={() => setSel(sel === i + 1 ? 0 : i + 1)}>{v[0]}</span> <span className="n">﴿{AR_NUM(i + 1)}﴾</span> </span>)}</div>
       {sel > 0 && <div className="sticky row" style={{ marginTop: '.6rem' }}><b>{su.t} {s}:{sel}</b>{araclar(sel)}<span style={{ flex: 1, minWidth: 200 }}>{su.v[sel - 1][1]}</span><button onClick={() => setSel(0)}>✕</button></div>}
       <p className="muted">Bir ayete dokunarak mealini görebilir, favoriye ekleyebilir veya kaldığınız yer olarak işaretleyebilirsiniz.</p>
-    </> : su.v.map((v, i) => <div key={i} id={'a' + (i + 1)} className={'ayet' + (a === i + 1 ? ' hl' : '')}>
+    </> : su.v.map((v, i) => <div key={i} id={'a' + (i + 1)} className={'ayet' + (a === i + 1 || k.ayet === i + 1 ? ' hl' : '')}>
       <div className="row" style={{ marginBottom: 0 }}><span className="no">{i + 1}</span>{araclar(i + 1)}</div>
       {mod === 'meal' && <div className="ar ar-box">{v[0]} <span className="n" style={{ color: 'var(--gold)', fontSize: '.8em' }}>﴿{AR_NUM(i + 1)}﴾</span></div>}
       <div>{v[1]}</div>

@@ -1,10 +1,36 @@
 import json,sys,re
 S=sys.argv[1]; O='public/data'
+HAREKE='[\u064B-\u0652\u0670\u0653-\u0655\u06D6-\u06ED]'
+# Türk mushafında kısa (hançer) elifle yazılan kelimelerin iskeletleri
+KISA=['ذلك','هذا','هذه','هذان','هذين','هؤلاء','اولئك','لكن','رحمن','اله','ابرهيم','اسحق','اسمعيل','سليمن','هرون','لقمن','صلوة','زكوة','حيوة','مشكوة','نجوة','منوة','ملئكة','ثلث','ذلكم','هذنك']
+def iskelet(w): return re.sub(HAREKE,'',w).replace('أ','ا').replace('إ','ا').replace('ء','').replace('ى','ي')
+def kelime(w):
+  # nida: يَٰقَوْمِ -> يَا قَوْمِ , يَٰٓأَيُّهَا -> يَٓا اَيُّهَا
+  m=re.match('^(و?)ي\u064E\u0670(\u0653?)(.+)$',w)
+  if m: return m.group(1)+'ي\u064E'+('\u0653' if m.group(2) else '')+'ا '+kelime(m.group(3))
+  w=w.replace('\u064E\u0649\u0670','\u0670\u0649').replace('\u0649\u0670','\u0670\u0649')  # عَلَىٰ -> عَلٰى
+  w=w.replace('\u0645\u064E\u0670\u0648\u064E\u0670\u062A','\u0645\u0670\u0648\u064E\u0627\u062A')  # سَمَٰوَٰت -> سَمٰوَات
+  sk=iskelet(w)
+  if any(k in sk for k in KISA): w=w.replace('\u064E\u0670','\u0670')
+  else: w=w.replace('\u064E\u0670','\u064E\u0627')
+  return w
 def turk(s):
-  # Medine (Tanzil Uthmani) imlasını Shaikh Hamdullah (Türk mushafı) yazı tipine uygun hâle getirir
-  s=s.replace('\u0671','\u0627').replace('\u06E1','\u0652').replace('\u0657','\u064B').replace('\u065E','\u064C').replace('\u0656','\u064D').replace('\u065C','\u0650')
-  s=s.replace('\u2009',' ').replace('\u064E\u0670','\u0670')
-  # Lafzatullah: لّٰه (sükûnlu "lehv" vb. hariç)
+  # Medine (Tanzil Uthmani) imlasını Türk mushafı imlasına yaklaştırır
+  s=s.replace('\u0671','\u0627').replace('\u06E1','\u0652').replace('\u0657','\u064B').replace('\u065E','\u064C').replace('\u0656','\u064D').replace('\u065C','\u0650').replace('\u2009',' ')
+  s=re.sub('[\u06DF\u06E0]','',s)                      # sessiz harflerdeki küçük sıfır
+  s=s.replace('\u0621\u064E\u0627','\u0627\u0670').replace('\u0623\u0653','\u0627\u0670')  # ءَا / أٓ -> اٰ
+  s=re.sub('[\u0623\u0625](?=[\u064B-\u0650])','\u0627',s)  # harekeli hemzeli elif -> düz elif
+  s=re.sub('\u0625','\u0627\u0650',s)
+  s=s.replace('\u064F\u06E2','\u064C').replace('\u064E\u06E2','\u064B').replace('\u0650\u06E2','\u064D').replace('\u06E2','')  # ikleb işareti
+  s=s.replace('\u06ED','')
+  s=s.replace('\u0640\u0670','\u0670').replace('\u0640','')      # uzatma çizgisi
+  s=s.replace('\u0627\u0652','\u0627').replace('\u0627\u06E1','\u0627')  # sessiz elifte sükûn olmaz
+  s=re.sub('\u0648\u0652(?=\u0644)','\u0648',s)                 # اُوْلٰٓئِكَ -> اُولٰٓئِكَ
+  s=re.sub('([\u0646\u0645])(?![\u064B-\u0652\u0670\u0653-\u0655])','\\1\u0652',s)  # harekesiz nun/mim -> sakin
+  s=re.sub('\u064E\u0627\u0653','\u064E\u0653\u0627',s)          # بِمَآ -> بِمَٓا
+  s=' '.join(kelime(w) for w in s.split(' '))
+  s=' '.join(re.sub('^((?:[\u0648\u0641][\u064E])?[\u0621-\u064A])([\u064B-\u0650]?)\u0651',r'\1\2',w) for w in s.split(' '))  # kelime başı idğam şeddesi
+  # Lafzatullah: لّٰه
   return re.sub('(\u0644[\u064E-\u0650]?\u0644)\u064E?\u0651\u064E?(\u0647)(?![\u0652]|[\u064E-\u0650]?\u0628)','\\1\u0651\u0670\\2',s)
 q=json.load(open(S+'/qj/package/dist/quran_tr.json'))
 out=[{'i':s['id'],'n':s['name'],'t':s['translation'],'m':s['transliteration'],'y':s['type'],'v':[[turk(v['text']),v['translation']] for v in s['verses']]} for s in q]
