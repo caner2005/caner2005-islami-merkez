@@ -42,7 +42,7 @@ function Index({ q, tab, setTab, initQ }: { q: Sure[]; tab: 'sure' | 'ara' | 'fa
 }
 
 function AyetRow({ su, a }: { su: Sure; a: number }) {
-  return <div className="ayet"><Link to={`/kuran?s=${su.i}&a=${a}`}><b>{su.t} {su.i}:{a}</b></Link><div className="ar">{su.v[a - 1][0]}</div><div>{su.v[a - 1][1]}</div></div>
+  return <div className="ayet"><Link to={`/kuran?s=${su.i}&a=${a}`}><b>{su.t} {su.i}:{a}</b></Link><div className="ar ar-box">{su.v[a - 1][0]}</div><div>{su.v[a - 1][1]}</div></div>
 }
 
 const AR_NUM = (n: number) => n.toLocaleString('ar-EG')
@@ -61,7 +61,7 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
   if (!su) return <p>Sure bulunamadı.</p>
   const isFav = (i: number) => favs.some(f => f.s === s && f.a === i)
   const tog = (i: number) => setFavs(isFav(i) ? favs.filter(f => !(f.s === s && f.a === i)) : [...favs, { s, a: i }])
-  const besmele = s !== 1 && s !== 9 && mod !== 'tr' && <p className="ar" style={{ textAlign: 'center' }}>بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</p>
+  const besmele = s !== 1 && s !== 9 && mod !== 'tr' && <p className="ar ar-box" style={{ textAlign: 'center' }}>بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</p>
   const araclar = (i: number) => <>
     <button className="star" title="Bu ayetten itibaren dinle" onClick={() => k.ayet === i && k.calis ? k.duraklat() : k.baslat(i)}>{k.ayet === i && k.calis ? '⏸' : '▶️'}</button>
     <button className="star" title="Favori" onClick={() => tog(i)}>{isFav(i) ? '★' : '☆'}</button>

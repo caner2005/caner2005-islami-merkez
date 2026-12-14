@@ -51,7 +51,7 @@ function Ekle({ q, kartlar, setKartlar, done }: { q: Sure[]; kartlar: Kart[]; se
       <button className="pri" onClick={ekle}>Ezber listeme ekle</button>
     </div>
     <h2>Önizleme</h2>
-    {su.v.slice(Math.min(a1, a2) - 1, Math.max(a1, a2)).map((v, i) => <div className="ayet" key={i}><span className="no">{Math.min(a1, a2) + i}</span><button className="star" onClick={() => dinle(s, Math.min(a1, a2) + i)}>🔊</button><div className="ar">{v[0]}</div><small>{v[1]}</small></div>)}
+    {su.v.slice(Math.min(a1, a2) - 1, Math.max(a1, a2)).map((v, i) => <div className="ayet" key={i}><span className="no">{Math.min(a1, a2) + i}</span><button className="star" onClick={() => dinle(s, Math.min(a1, a2) + i)}>🔊</button><div className="ar ar-box">{v[0]}</div><small>{v[1]}</small></div>)}
   </div>
 }
 
@@ -68,7 +68,7 @@ function Tekrar({ q, due, cevap }: { q: Sure[]; due: Kart[]; cevap: (k: Kart, r:
       <select value={mod} onChange={e => setMod(e.target.value as 'ilk')}><option value="ilk">İpucu: ilk kelime</option><option value="gizli">Tamamen gizli</option></select></div>
     {k.a > 1 && <p className="muted">Önceki ayet: <span className="ar" style={{ fontSize: '1.2rem' }}>{su.v[k.a - 2][0]}</span></p>}
     <p><i>Meal: {tr}</i></p>
-    <div className="ar" onClick={() => setAcik(true)}>{acik ? ar : <>{mod === 'ilk' && words[0] + ' '}<span className="blur">{(mod === 'ilk' ? words.slice(1) : words).join(' ')}</span></>}</div>
+    <div className="ar ar-box" onClick={() => setAcik(true)}>{acik ? ar : <>{mod === 'ilk' && words[0] + ' '}<span className="blur">{(mod === 'ilk' ? words.slice(1) : words).join(' ')}</span></>}</div>
     {!acik ? <button className="pri" onClick={() => setAcik(true)}>Ezberden okudum, cevabı göster</button> : <div className="row">
       <button onClick={() => r(0)}>❌ Bilemedim</button><button onClick={() => r(1)}>😐 Zorlandım</button><button className="pri" onClick={() => r(2)}>✅ Bildim</button>
     </div>}

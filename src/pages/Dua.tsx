@@ -77,6 +77,6 @@ function Esma({ q, setQ }: { q: string; setQ: (s: string) => void }) {
     <div className="note">Allah'ın güzel isimleri. “Allah'ın doksan dokuz ismi vardır; kim onları ezberleyip anlamınca yaşarsa cennete girer.” (Buhârî, Daavât 68; Müslim, Zikir 5). Bu sıralama Tirmizî, Daavât 82 rivayetine göredir.</div>
     <input value={q} onChange={e => setQ(e.target.value)} placeholder="İsim veya anlam ara…" style={{ width: '100%', marginBottom: '.8rem' }} />
     <div className="grid">{l.map(([e, i]) => <div className="card" key={i} style={{ textAlign: 'center', margin: 0 }}>
-      <small className="muted">{i + 1}</small><div className="ar" style={{ textAlign: 'center', fontSize: '2rem', lineHeight: 1.8 }}>{e[0]}</div><b>{e[1]}</b><small>{e[2]}</small></div>)}</div>
+      <small className="muted">{i + 1}</small><div className="ar ar-box" style={{ textAlign: 'center', fontSize: '2rem', lineHeight: 1.8 }}>{e[0]}</div><b>{e[1]}</b><small>{e[2]}</small></div>)}</div>
   </>
 }

@@ -17,7 +17,7 @@ export default function Ayarlar() {
     <div className="card">
       <div className="row"><b>Tema:</b><button className={theme === 'light' ? 'pri' : ''} onClick={() => { setTheme('light'); location.reload() }}>☀️ Aydınlık</button><button className={theme === 'dark' ? 'pri' : ''} onClick={() => { setTheme('dark'); location.reload() }}>🌙 Karanlık</button></div>
       <label>Arapça yazı boyutu: {ar.toFixed(1)} <input type="range" min={1.2} max={3} step={0.1} value={ar} onChange={e => { setAr(+e.target.value); document.documentElement.style.setProperty('--arsize', e.target.value + 'rem') }} /></label>
-      <p className="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</p>
+      <p className="ar ar-box">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</p>
     </div>
     <div className="card">
       <h2>Verilerim</h2>

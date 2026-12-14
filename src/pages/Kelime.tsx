@@ -38,7 +38,7 @@ function Detay({ i, geri }: { i: number; geri: () => void }) {
   }, [data, k])
   return <div>
     <button onClick={geri}>← Tüm kelimeler</button>
-    <div className="card"><div className="ar" style={{ fontSize: '2.4rem' }}>{k[0]}</div><b>{k[1]}</b> · Kök: <span className="ar" style={{ fontSize: '1.2rem' }}>{k[2]}</span><p>{k[3]}</p></div>
+    <div className="card"><div className="ar ar-box" style={{ fontSize: '2.4rem' }}>{k[0]}</div><b>{k[1]}</b> · Kök: <span className="ar" style={{ fontSize: '1.2rem' }}>{k[2]}</span><p>{k[3]}</p></div>
     {loading ? <Loading /> : <><h2>Kur'an'da geçtiği yerler ({yerler.length} ayet)</h2>
       <ul className="list">{yerler.slice(0, lim).map(y => <li key={y.s + ':' + y.a}><Link to={`/kuran?s=${y.s}&a=${y.a}`}><b>{y.t} {y.s}:{y.a}</b></Link> — {y.m}</li>)}</ul>
       {lim < yerler.length && <button onClick={() => setLim(lim + 50)}>Daha fazla göster</button>}</>}
