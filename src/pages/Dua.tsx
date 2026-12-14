@@ -1,21 +1,23 @@
 import { useState } from 'react'
-import { DUALAR, ZIKIRLER } from '../content/dualar'
+import { DUALAR, ESMA, KURAN_DUALARI, ZIKIRLER } from '../content/dualar'
+import { loadQuran } from '../lib/data'
+import { Loading, useAsync } from '../lib/ui'
 import { normTr, useLocal } from '../lib/store'
 import { Page, Tabs } from '../lib/ui'
 import { Link } from 'react-router-dom'
 
-type T = 'gunluk' | 'sabah' | 'namaz' | 'tesbih'
+type T = 'gunluk' | 'namazda' | 'sabah' | 'namaz' | 'kuran' | 'esma' | 'tesbih'
 export default function Dua() {
   const [t, setT] = useLocal<T>('duaTab', 'gunluk')
   const [q, setQ] = useState('')
-  const list = t === 'tesbih' ? [] : DUALAR[t].filter(d => !q || normTr(d.ad + d.an + d.ok).includes(normTr(q)))
+  const list = !(t in DUALAR) ? [] : DUALAR[t as keyof typeof DUALAR].filter(d => !q || normTr(d.ad + d.an + d.ok).includes(normTr(q)))
   return <Page title="Dua ve Zikir" source="Her duanın altında ayet veya hadis kaynağı verilmiştir (Kütüb-i Sitte bab/kitap numaralandırması). Okunuşlar yaklaşık Türkçe transkripsiyondur; doğru telaffuz için Arapça aslına ve bir hocaya başvurunuz.">
-    <Tabs tabs={[['gunluk', 'Günlük Dualar'], ['sabah', 'Sabah-Akşam Zikirleri'], ['namaz', 'Namaz Sonrası'], ['tesbih', 'Dijital Tesbih']]} value={t} onChange={setT} />
-    {t === 'tesbih' ? <Tesbih /> : <>
+    <Tabs tabs={[['gunluk', `Günlük Dualar (${DUALAR.gunluk.length})`], ['namazda', 'Namazda Okunanlar'], ['sabah', 'Sabah-Akşam'], ['namaz', 'Namaz Sonrası'], ['kuran', `Kur'an'dan Dualar (${KURAN_DUALARI.length})`], ['esma', 'Esmâ-ül Hüsnâ (99)'], ['tesbih', 'Dijital Tesbih']]} value={t} onChange={setT} />
+    {t === 'tesbih' ? <Tesbih /> : t === 'kuran' ? <KuranDua q={q} setQ={setQ} /> : t === 'esma' ? <Esma q={q} setQ={setQ} /> : <>
       <input value={q} onChange={e => setQ(e.target.value)} placeholder="Dua ara…" style={{ width: '100%', marginBottom: '.8rem' }} />
       {list.map(d => <div className="card" key={d.ad}>
         <b>{d.ad}</b>{d.adet && <small> · {d.adet}</small>}
-        <div className="ar">{d.ar}</div>
+        <div className="ar ar-box">{d.ar}</div>
         <p><i>{d.ok}</i></p><p>{d.an}</p>
         <small>📚 {d.k}</small>
         {d.ad.includes('Kürsî') && <> · <Link to="/kuran?s=2&a=255">Tam metni oku</Link></>}
@@ -50,4 +52,31 @@ function Tesbih() {
     <table><tbody>{Object.entries(toplam).map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table>
     {Object.keys(toplam).length > 0 && <button style={{ marginTop: '.5rem' }} onClick={() => confirm('Tüm toplamlar silinsin mi?') && setToplam({})}>Toplamları temizle</button>}
   </div>
+}
+
+function KuranDua({ q, setQ }: { q: string; setQ: (s: string) => void }) {
+  const { data, loading } = useAsync(loadQuran, [])
+  if (loading || !data) return <Loading />
+  return <>
+    <input value={q} onChange={e => setQ(e.target.value)} placeholder="Dua ara…" style={{ width: '100%', marginBottom: '.8rem' }} />
+    {KURAN_DUALARI.map(([ad, s, a1, a2]) => {
+      const su = data[s - 1], vs = su.v.slice(a1 - 1, a2)
+      if (q && !normTr(ad + vs.map(v => v[1]).join(' ')).includes(normTr(q))) return null
+      return <div className="card" key={ad}><b>{ad}</b><small> · {su.t} {s}:{a1}{a2 > a1 ? '-' + a2 : ''}</small>
+        <div className="ar ar-box">{vs.map(v => v[0]).join(' ۝ ')}</div>
+        <p>{vs.map(v => v[1]).join(' ')}</p>
+        <small>📚 Kur'an, {su.t} {s}:{a1}{a2 > a1 ? '-' + a2 : ''} (Diyanet meali)</small> · <Link to={`/kuran?s=${s}&a=${a1}`}>Kur'an'da aç</Link>
+      </div>
+    })}
+  </>
+}
+
+function Esma({ q, setQ }: { q: string; setQ: (s: string) => void }) {
+  const l = ESMA.map((e, i) => [e, i] as const).filter(([e]) => !q || normTr(e[1] + ' ' + e[2]).includes(normTr(q)))
+  return <>
+    <div className="note">Allah'ın güzel isimleri. “Allah'ın doksan dokuz ismi vardır; kim onları ezberleyip anlamınca yaşarsa cennete girer.” (Buhârî, Daavât 68; Müslim, Zikir 5). Bu sıralama Tirmizî, Daavât 82 rivayetine göredir.</div>
+    <input value={q} onChange={e => setQ(e.target.value)} placeholder="İsim veya anlam ara…" style={{ width: '100%', marginBottom: '.8rem' }} />
+    <div className="grid">{l.map(([e, i]) => <div className="card" key={i} style={{ textAlign: 'center', margin: 0 }}>
+      <small className="muted">{i + 1}</small><div className="ar" style={{ textAlign: 'center', fontSize: '2rem', lineHeight: 1.8 }}>{e[0]}</div><b>{e[1]}</b><small>{e[2]}</small></div>)}</div>
+  </>
 }

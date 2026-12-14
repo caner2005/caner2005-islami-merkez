@@ -1,5 +1,5 @@
 export type Sure = { i: number; n: string; t: string; m: string; y: string; v: [string, string][] }
-export type HadisData = { sections: Record<string, string>; h: [number, number, string][] }
+export type HadisData = { sections: Record<string, string>; h: [number, number, string, string][] }
 
 let quran: Promise<Sure[]> | null = null
 export function loadQuran() {
@@ -9,9 +9,14 @@ export function loadQuran() {
 }
 
 export const HADIS_KAYNAK = {
-  nawawi: { ad: 'İmam Nevevî – Kırk Hadis', not: 'Her hadisin sonunda asıl kaynağı (Buhârî, Müslim vb.) belirtilmiştir.' },
-  bukhari: { ad: 'Sahîh-i Buhârî', not: 'İmam Buhârî (ö. 256/870). Sahih kabul edilen en temel hadis kaynağı.' },
-  muslim: { ad: 'Sahîh-i Müslim', not: 'İmam Müslim (ö. 261/875). Buhârî ile birlikte “Sahîhayn” olarak bilinir.' },
+  nawawi: { ad: 'Nevevî – Kırk Hadis', n: 42, not: 'İmam Nevevî\'nin (ö. 676/1277) derlediği temel hadisler. Her hadisin sonunda asıl kaynağı belirtilmiştir.' },
+  bukhari: { ad: 'Sahîh-i Buhârî', n: 7521, not: 'İmam Buhârî (ö. 256/870). İslam âlimlerince sahih kabul edilen en temel hadis kaynağı.' },
+  muslim: { ad: 'Sahîh-i Müslim', n: 7380, not: 'İmam Müslim (ö. 261/875). Buhârî ile birlikte “Sahîhayn” olarak bilinir; hadisleri sahih kabul edilir.' },
+  tirmidhi: { ad: 'Sünen-i Tirmizî', n: 3769, not: 'İmam Tirmizî (ö. 279/892). Kütüb-i Sitte\'den. Sahih, hasen ve zayıf hadisler içerir; derece rozetine dikkat ediniz.' },
+  abudawud: { ad: 'Sünen-i Ebû Dâvûd', n: 5266, not: 'Ebû Dâvûd es-Sicistânî (ö. 275/889). Kütüb-i Sitte\'den; ahkâm hadisleri ağırlıklıdır. Derece rozetine dikkat ediniz.' },
+  ibnmajah: { ad: 'Sünen-i İbn Mâce', n: 4319, not: 'İbn Mâce (ö. 273/887). Kütüb-i Sitte\'den; zayıf rivayet oranı diğerlerinden yüksektir. Derece rozetine dikkat ediniz.' },
+  nasai: { ad: 'Sünen-i Nesâî', n: 629, not: 'İmam Nesâî (ö. 303/915). Kütüb-i Sitte\'den. Kaynaktaki Türkçe çeviri henüz eksiktir (yalnızca 629 hadis).' },
+  malik: { ad: 'Muvatta (İmam Mâlik)', n: 1558, not: 'İmam Mâlik (ö. 179/795). Günümüze ulaşan en eski hadis ve fıkıh eserlerindendir. Sahâbe ve tâbiûn sözleri (mevkûf/maktû) de içerir.' },
 } as const
 export type Koleksiyon = keyof typeof HADIS_KAYNAK
 

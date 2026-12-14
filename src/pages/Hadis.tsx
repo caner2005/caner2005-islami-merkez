@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { HADIS_KAYNAK, loadHadis, type Koleksiyon } from '../lib/data'
 import { normTr, useLocal } from '../lib/store'
-import { Loading, Page, Tabs, useAsync } from '../lib/ui'
+import { Loading, Page, useAsync } from '../lib/ui'
 import { Link } from 'react-router-dom'
 
 type Fav = { k: Koleksiyon; n: number; t: string }
@@ -26,8 +26,14 @@ export default function Hadis() {
   const tog = (n: number, t: string) => setFavs(isFav(n) ? favs.filter(f => !(f.k === kol && f.n === n)) : [...favs, { k: kol, n, t }])
   const ch = (f: () => void) => { f(); setPage(0) }
 
-  return <Page title="Hadis Kütüphanesi" source={<>Türkçe hadis metinleri: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank">fawazahmed0/hadith-api</a> (açık kaynak). Hadis numaraları ilgili eserin standart numaralandırmasına göredir. Çeviriler gönüllü/derleme çevirilerdir; hüküm çıkarmadan önce şerhlerine ve uzmanlara başvurunuz.</>}>
-    <Tabs tabs={[...Object.entries(HADIS_KAYNAK).map(([key, v]) => [key, v.ad] as [Koleksiyon, string]), ['fav', `Favoriler (${favs.length})`]]} value={k} onChange={v => ch(() => { setK(v); setSec('') })} />
+  return <Page title="Hadis Kütüphanesi" source={<>Türkçe hadis metinleri: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank">fawazahmed0/hadith-api</a> (açık kaynak). Hadis numaraları ilgili eserin standart numaralandırmasına göredir. Derece rozetleri (Sahih, Hasen, Zayıf) çoğunlukla Elbânî'nin değerlendirmesidir; diğer âlimlerin farklı hükümleri olabilir. Bölüm adları kaynakta İngilizcedir. Çeviriler gönüllü/derleme çevirilerdir; hüküm çıkarmadan önce şerhlerine ve uzmanlara başvurunuz.</>}>
+    <div className="row">
+      <select value={k} onChange={e => ch(() => { setK(e.target.value as Koleksiyon | 'fav'); setSec('') })} style={{ fontWeight: 600 }}>
+        {Object.entries(HADIS_KAYNAK).map(([key, v]) => <option key={key} value={key}>{v.ad} ({v.n.toLocaleString('tr-TR')} hadis)</option>)}
+        <option value="fav">★ Favori hadislerim ({favs.length})</option>
+      </select>
+      <span className="muted">Toplam {Object.values(HADIS_KAYNAK).reduce((t, v) => t + v.n, 0).toLocaleString('tr-TR')} hadis · 8 kaynak</span>
+    </div>
     {k === 'fav' ? (favs.length ? favs.map(f => <div className="card" key={f.k + f.n}><b>{HADIS_KAYNAK[f.k].ad}, Hadis No: {f.n}</b><p>{f.t}</p><button onClick={() => setFavs(favs.filter(x => x !== f))}>Favoriden çıkar</button></div>) : <p className="muted">Henüz favori hadis yok.</p>) : <>
       <div className="note">{HADIS_KAYNAK[kol].not}</div>
       {loading ? <Loading /> : err ? <p>{err}</p> : data && <>
@@ -44,7 +50,8 @@ export default function Hadis() {
             <b>{HADIS_KAYNAK[kol].ad}, Hadis No: {h[0]}</b>
             <span><button className="star" onClick={() => tog(h[0], h[2])}>{isFav(h[0]) ? '★' : '☆'}</button><Link className="star" to={`/tasarim?h=${encodeURIComponent(h[2].slice(0, 400))}&src=${encodeURIComponent(HADIS_KAYNAK[kol].ad + ', ' + h[0])}`}>🎨</Link></span>
           </div>
-          {data.sections[h[1]] && <small>Kitap: {data.sections[h[1]]}</small>}
+          <div className="row" style={{ margin: 0 }}>{h[3] ? <span className={'badge' + (/Zayıf|Mevzû|Münker/.test(h[3]) ? ' z' : '')} title="Hadis âliminin derecelendirmesi">{h[3]}</span> : (kol === 'bukhari' || kol === 'muslim') && <span className="badge">Sahih (Sahîhayn)</span>}
+            {data.sections[h[1]] && <small>Bölüm: {data.sections[h[1]]}</small>}</div>
           <p style={{ marginBottom: 0 }}>{h[2]}</p>
         </div>)}
         <div className="row">

@@ -1,7 +1,7 @@
 export const MODULES = [
   { path: '/kuran', ic: '📖', ad: 'Kur\'an-ı Kerim', ac: '114 sure, Arapça metin, Türkçe meal' },
-  { path: '/hadis', ic: '📜', ad: 'Hadis Kütüphanesi', ac: 'Buhârî, Müslim, Kırk Hadis' },
-  { path: '/dua', ic: '🤲', ad: 'Dua ve Zikir', ac: 'Günlük dualar, zikirler, tesbih' },
+  { path: '/hadis', ic: '📜', ad: 'Hadis Kütüphanesi', ac: 'Kütüb-i Sitte ve Muvatta, 30.000+ hadis' },
+  { path: '/dua', ic: '🤲', ad: 'Dua ve Zikir', ac: '80+ dua, Esmâ-ül Hüsnâ, tesbih' },
   { path: '/namaz', ic: '🕌', ad: 'Namaz Rehberi', ac: 'Vakitler, kıble, abdest, kılınış' },
   { path: '/hafizlik', ic: '🧠', ad: 'Hafızlık Merkezi', ac: 'Ezber, tekrar ve ilerleme' },
   { path: '/tecvid', ic: '🔤', ad: 'Tecvid Eğitimi', ac: 'Kurallar, örnekler, testler' },

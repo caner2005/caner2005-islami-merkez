@@ -26,7 +26,7 @@ export default function Tasarim() {
   const [img, setImg] = useState<HTMLImageElement | null>(null), [karart, setKarart] = useState(0.4)
   const cv = useRef<HTMLCanvasElement>(null)
   const [fontOk, setFontOk] = useState(0)
-  useEffect(() => { document.fonts.load('40px Amiri', 'بسم').then(() => setFontOk(1)) }, [])
+  useEffect(() => { document.fonts.load('40px Hamdullah', 'بسم').then(() => setFontOk(1)) }, [])
 
   const ayetGetir = async (ss = s, aa = a) => {
     const q = await loadQuran(); const v = q[ss - 1]?.v[aa - 1]
@@ -43,7 +43,7 @@ export default function Tasarim() {
     ctx.strokeStyle = '#c9a44c'; ctx.lineWidth = 4; ctx.strokeRect(30, 30, W - 60, H - 60)
     const pad = 90, mw = W - pad * 2, x = hiza === 'center' ? W / 2 : hiza === 'left' ? pad : W - pad
     ctx.fillStyle = renk; ctx.textAlign = hiza
-    const arFont = `${Math.round(fs * 1.25)}px Amiri, 'Traditional Arabic', 'Noto Naskh Arabic', serif`, trFont = `${fs}px Georgia, serif`, srcFont = `italic ${Math.round(fs * .6)}px Georgia, serif`
+    const arFont = `${Math.round(fs * 1.25)}px Hamdullah, 'Traditional Arabic', serif`, trFont = `${fs}px Georgia, serif`, srcFont = `italic ${Math.round(fs * .6)}px Georgia, serif`
     ctx.font = arFont; const arL = ar ? wrap(ctx, ar, mw) : []
     ctx.font = trFont; const trL = tr ? wrap(ctx, tr, mw) : []
     const lhA = fs * 2.1, lhT = fs * 1.4, total = arL.length * lhA + (ar && tr ? fs : 0) + trL.length * lhT + fs * 1.6

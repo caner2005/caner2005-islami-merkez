@@ -10,9 +10,9 @@
 
 ## Veri kaynakları (hepsi ücretsiz / açık kaynak)
 - Kur'an metni ve Diyanet meali: Tanzil.net, `quran-json` paketi (MIT)
-- Hadisler (Buhârî, Müslim, Nevevî Kırk Hadis – Türkçe): github.com/fawazahmed0/hadith-api
+- Hadisler (Buhârî, Müslim, Tirmizî, Ebû Dâvûd, Nesâî, İbn Mâce, Muvatta, Nevevî Kırk Hadis – Türkçe, derece bilgisiyle): github.com/fawazahmed0/hadith-api
 - Namaz vakitleri ve kıble: `adhan` kütüphanesi (MIT), Diyanet (Türkiye) yöntemi, cihazda hesaplanır
-- PDF görüntüleme: `pdfjs-dist` (Apache-2.0); Arapça yazı tipi: Amiri (OFL)
+- PDF görüntüleme: `pdfjs-dist` (Apache-2.0); Arapça yazı tipi: Shaikh Hamdullah Mushaf (© Muhammet Abay; Açık Kuran projesinden alınmıştır, ücretsiz dağıtılan bir yazı tipidir). Kur'an metni bu yazı tipine uygun olarak Türk mushaf işaretlerine dönüştürülür (`scripts/prep.py`).
 - Dua, tecvid, tarih, terim, kelime ve yarışma içerikleri `src/content/` altındadır; her biri kaynak belirtir.
 
 `public/data/` dosyaları `scripts/prep.py` ile üretilmiştir.

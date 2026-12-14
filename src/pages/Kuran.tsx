@@ -44,36 +44,47 @@ function AyetRow({ su, a }: { su: Sure; a: number }) {
   return <div className="ayet"><Link to={`/kuran?s=${su.i}&a=${a}`}><b>{su.t} {su.i}:{a}</b></Link><div className="ar">{su.v[a - 1][0]}</div><div>{su.v[a - 1][1]}</div></div>
 }
 
+const AR_NUM = (n: number) => n.toLocaleString('ar-EG')
+type Mod = 'meal' | 'mushaf' | 'tr'
+
 function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
   const su = q[s - 1]
   const [favs, setFavs] = useLocal<Fav[]>('favAyet', [])
   const [last, setLast] = useLocal<{ s: number; a: number; ad: string } | null>('lastRead', null)
-  const [showAr, setShowAr] = useLocal('kShowAr', true)
-  const [showTr, setShowTr] = useLocal('kShowTr', true)
-  useEffect(() => { if (a) document.getElementById('a' + a)?.scrollIntoView({ block: 'center' }) }, [s, a])
+  const [mod, setMod] = useLocal<Mod>('kMod', 'meal')
+  const [sel, setSel] = useState(0)
+  useEffect(() => { setSel(0); if (a) setTimeout(() => document.getElementById('a' + a)?.scrollIntoView({ block: 'center' }), 50) }, [s, a, mod])
   useEffect(() => { if (!last || last.s !== s) setLast({ s, a: a || 1, ad: su.t }) }, [s]) // eslint-disable-line
   if (!su) return <p>Sure bulunamadı.</p>
   const isFav = (i: number) => favs.some(f => f.s === s && f.a === i)
   const tog = (i: number) => setFavs(isFav(i) ? favs.filter(f => !(f.s === s && f.a === i)) : [...favs, { s, a: i }])
+  const besmele = s !== 1 && s !== 9 && mod !== 'tr' && <p className="ar" style={{ textAlign: 'center' }}>بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</p>
+  const araclar = (i: number) => <>
+    <button className="star" title="Favori" onClick={() => tog(i)}>{isFav(i) ? '★' : '☆'}</button>
+    <button className="star" title="Kaldığım yer" onClick={() => setLast({ s, a: i, ad: su.t })}>{last?.s === s && last.a === i ? '📌' : '📍'}</button>
+    <Link className="star" title="Görsel hazırla" to={`/tasarim?s=${s}&a=${i}`}>🎨</Link>
+  </>
   return <Page title={`${su.i}. ${su.t} Suresi`} source={SRC}>
     <div className="row">
       <Link className="btn" to="/kuran">← Sureler</Link>
       {s > 1 && <Link className="btn" to={`/kuran?s=${s - 1}`}>‹ Önceki</Link>}
       {s < 114 && <Link className="btn" to={`/kuran?s=${s + 1}`}>Sonraki ›</Link>}
-      <label><input type="checkbox" checked={showAr} onChange={e => setShowAr(e.target.checked)} /> Arapça</label>
-      <label><input type="checkbox" checked={showTr} onChange={e => setShowTr(e.target.checked)} /> Meal</label>
-      <span className="muted">{su.m} · {su.y === 'meccan' ? 'Mekkî' : 'Medenî'} · {su.v.length} ayet</span>
+      <span className="muted">{su.n} · {su.y === 'meccan' ? 'Mekkî' : 'Medenî'} · {su.v.length} ayet</span>
     </div>
-    {s !== 1 && s !== 9 && showAr && <p className="ar" style={{ textAlign: 'center' }}>بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</p>}
-    {su.v.map((v, i) => <div key={i} id={'a' + (i + 1)} className={'ayet' + (a === i + 1 ? ' hl' : '')}>
-      <div className="row" style={{ marginBottom: 0 }}>
-        <span className="no">{i + 1}</span>
-        <button className="star" title="Favori" onClick={() => tog(i + 1)}>{isFav(i + 1) ? '★' : '☆'}</button>
-        <button className="star" title="Kaldığım yer" onClick={() => setLast({ s, a: i + 1, ad: su.t })}>{last?.s === s && last.a === i + 1 ? '📌' : '📍'}</button>
-        <Link className="star" title="Görsel hazırla" to={`/tasarim?s=${s}&a=${i + 1}`}>🎨</Link>
-      </div>
-      {showAr && <div className="ar">{v[0]}</div>}
-      {showTr && <div>{v[1]}</div>}
+    <Tabs tabs={[['meal', 'Arapça + Meal'], ['mushaf', 'Mushaf (sadece Arapça)'], ['tr', 'Sadece Meal']]} value={mod} onChange={setMod} />
+    {besmele}
+    {mod === 'mushaf' ? <>
+      <div className="ar mushaf">{su.v.map((v, i) => <span key={i}><span id={'a' + (i + 1)} className={'v' + (sel === i + 1 || (!sel && a === i + 1) ? ' sel' : '')} onClick={() => setSel(sel === i + 1 ? 0 : i + 1)}>{v[0]}</span> <span className="n">﴿{AR_NUM(i + 1)}﴾</span> </span>)}</div>
+      {sel > 0 && <div className="sticky row" style={{ marginTop: '.6rem' }}><b>{su.t} {s}:{sel}</b>{araclar(sel)}<span style={{ flex: 1, minWidth: 200 }}>{su.v[sel - 1][1]}</span><button onClick={() => setSel(0)}>✕</button></div>}
+      <p className="muted">Bir ayete dokunarak mealini görebilir, favoriye ekleyebilir veya kaldığınız yer olarak işaretleyebilirsiniz.</p>
+    </> : su.v.map((v, i) => <div key={i} id={'a' + (i + 1)} className={'ayet' + (a === i + 1 ? ' hl' : '')}>
+      <div className="row" style={{ marginBottom: 0 }}><span className="no">{i + 1}</span>{araclar(i + 1)}</div>
+      {mod === 'meal' && <div className="ar ar-box">{v[0]} <span className="n" style={{ color: 'var(--gold)', fontSize: '.8em' }}>﴿{AR_NUM(i + 1)}﴾</span></div>}
+      <div>{v[1]}</div>
     </div>)}
+    <div className="row" style={{ marginTop: '1rem', justifyContent: 'center' }}>
+      {s > 1 && <Link className="btn" to={`/kuran?s=${s - 1}`}>‹ {q[s - 2].t}</Link>}
+      {s < 114 && <Link className="btn pri" to={`/kuran?s=${s + 1}`}>{q[s].t} ›</Link>}
+    </div>
   </Page>
 }
