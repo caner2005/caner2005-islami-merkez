@@ -75,3 +75,5 @@ textarea[dir=rtl]{font-family:var(--ar);font-size:1.3rem}
 .hero .ar{color:#fff}
 .hero a{color:#f3d58c}
 .two{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:1rem}
+.w{cursor:pointer;border-radius:4px}.w:hover{background:#f1e6c8}
+.chip{font-size:.82rem;padding:.15rem .55rem;border-radius:99px}.chip.on{background:var(--g);color:#fff;border-color:var(--g)}

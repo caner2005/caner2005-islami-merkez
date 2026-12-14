@@ -1,5 +1,7 @@
 export const MODULES = [
   { path: '/kuran', ic: '📖', ad: 'Kur\'an-ı Kerim', ac: '114 sure, Arapça metin, Türkçe meal' },
+  { path: '/mushaf', ic: '📗', ad: 'Mushaf (Sayfa Sayfa)', ac: '604 sayfa, cüz cüz okuma' },
+  { path: '/hatim', ic: '✅', ad: 'Hatim Takibi', ac: 'Günlük hedef, ilerleme, Ramazan planı' },
   { path: '/hadis', ic: '📜', ad: 'Hadis Kütüphanesi', ac: 'Kütüb-i Sitte ve Muvatta, 30.000+ hadis' },
   { path: '/dua', ic: '🤲', ad: 'Dua ve Zikir', ac: '80+ dua, Esmâ-ül Hüsnâ, tesbih' },
   { path: '/namaz', ic: '🕌', ad: 'Namaz Rehberi', ac: 'Vakitler, kıble, abdest, kılınış' },
@@ -11,4 +13,8 @@ export const MODULES = [
   { path: '/kutuphane', ic: '📚', ad: 'Dijital Kütüphane', ac: 'PDF kitaplar' },
   { path: '/kelime', ic: '🔍', ad: 'Kur\'an Kelime Sözlüğü', ac: '114 kelime ve geçtiği ayetler' },
   { path: '/terimler', ic: '📘', ad: 'İslami Terimler', ac: '206 kavram, alfabetik' },
+  { path: '/takvim', ic: '📅', ad: 'Dini Günler', ac: 'Kandiller, bayramlar, Ramazan' },
+  { path: '/elifba', ic: '👶', ad: 'Elif-Ba (Çocuk)', ac: 'Harfler, harekeler, kısa sureler' },
+  { path: '/zekat', ic: '💰', ad: 'Zekât ve Fitre', ac: 'Nisap ve zekât hesaplayıcı' },
+  { path: '/notlar', ic: '📝', ad: 'Notlarım', ac: 'Ayet, hadis ve dua notları' },
 ]

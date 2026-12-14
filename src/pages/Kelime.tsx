@@ -2,19 +2,9 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { KELIMELER } from '../content/kelimeler'
 import { loadQuran } from '../lib/data'
-import { normAr, normTr } from '../lib/store'
+import { anahtar, coz, normAr, normTr } from '../lib/store'
 import { Loading, Page, useAsync } from '../lib/ui'
 
-// Ön ekleri (و ف ب ل ك ال) ayırarak kelimenin olası çıplak hâllerini döndürür
-const coz = (t: string) => {
-  const o = [t]; let x = t
-  if (/^[وف]/.test(x) && x.length > 3) { x = x.slice(1); o.push(x) }
-  if (/^[بلك]/.test(x) && x.length > 4) { x = x.slice(1); o.push(x) }
-  if (x.startsWith('ال') && x.length > 3) o.push(x.slice(2))
-  return o
-}
-// İmla farklarını (tam/kısa elif, hemze) yok sayan karşılaştırma anahtarı
-const anahtar = (x: string) => x.replace(/ءا/g, 'ا').replace(/^ء/, '').replace(/(?<=.)ا(?=.)/g, '')
 
 export default function Kelime() {
   const [q, setQ] = useState(''), [sec, setSec] = useState<number | null>(null)

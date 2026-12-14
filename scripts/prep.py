@@ -47,3 +47,17 @@ for c in ['nawawi','bukhari','muslim','tirmidhi','abudawud','nasai','ibnmajah','
   h=[[x['hadithnumber'],x['reference']['book'],x['text'].strip(),grade(x['grades'])] for x in d['hadiths'] if x['text'].strip()]
   json.dump({'sections':secs,'h':h},open(f'{O}/hadis-{c}.json','w'),ensure_ascii=False,separators=(',',':'))
   print(c,len(h))
+
+# --- Ek mealler, okunuş, sayfa/cüz bilgisi ve hadislerin Arapça asılları ---
+D=S+'/dl'
+for e,ad in [('tur-elmalilihamdiya','elmalili'),('tur-diyanetvakfi','dvakfi'),('tur-suleymanates','ates'),('tur-hasanbasricanta','cantay'),('tur-latinalphabet','latin')]:
+  d=json.load(open(f'{D}/{e}.json'))['quran']; m=[[] for _ in range(114)]
+  for x in d: m[x['chapter']-1].append(x['text'].strip())
+  json.dump(m,open(f'{O}/meal-{ad}.json','w'),ensure_ascii=False,separators=(',',':'))
+info=json.load(open(f'{D}/info.json'))
+json.dump({'pages':[[p['start']['chapter'],p['start']['verse']] for p in info['pages']['references']],
+           'juzs':[[j['start']['chapter'],j['start']['verse']] for j in info['juzs']['references']]},open(f'{O}/sayfa.json','w'),separators=(',',':'))
+for c in ['nawawi','bukhari','muslim','tirmidhi','abudawud','nasai','ibnmajah','malik']:
+  tr={x[0] for x in json.load(open(f'{O}/hadis-{c}.json'))['h']}
+  ar={str(x['hadithnumber']):x['text'].strip() for x in json.load(open(f'{D}/ara-{c}.json'))['hadiths'] if x['hadithnumber'] in tr and x['text'].strip()}
+  json.dump(ar,open(f'{O}/hadis-ar-{c}.json','w'),ensure_ascii=False,separators=(',',':'))

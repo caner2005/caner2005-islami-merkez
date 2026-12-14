@@ -1,3 +1,4 @@
+import { useBildirimZamanlayici } from './lib/bildirim'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES } from './modules'
@@ -20,9 +21,16 @@ const pages: Record<string, ReturnType<typeof lazy>> = {
   '/terimler': lazy(() => import('./pages/Terimler')),
   '/ara': lazy(() => import('./pages/Ara')),
   '/ayarlar': lazy(() => import('./pages/Ayarlar')),
+  '/mushaf': lazy(() => import('./pages/Mushaf')),
+  '/hatim': lazy(() => import('./pages/Hatim')),
+  '/takvim': lazy(() => import('./pages/Takvim')),
+  '/notlar': lazy(() => import('./pages/Notlar')),
+  '/elifba': lazy(() => import('./pages/ElifBa')),
+  '/zekat': lazy(() => import('./pages/Zekat')),
 }
 
 function Shell() {
+  useBildirimZamanlayici()
   const [theme, setTheme] = useLocal<'light' | 'dark'>('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   const [arSize] = useLocal('arSize', 1.7)
   const [open, setOpen] = useState(false)

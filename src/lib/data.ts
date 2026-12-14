@@ -28,3 +28,19 @@ export function loadHadis(k: Koleksiyon) {
   }
   return hc[k]!
 }
+
+const cache: Record<string, Promise<unknown>> = {}
+/** public/data altındaki bir JSON dosyasını bir kez yükler */
+export function loadJSON<T>(ad: string): Promise<T> {
+  if (!cache[ad]) {
+    cache[ad] = fetch(import.meta.env.BASE_URL + 'data/' + ad + '.json').then(r => { if (!r.ok) throw new Error('Veri yüklenemedi (internet bağlantısı gerekebilir)'); return r.json() })
+    cache[ad].catch(() => delete cache[ad])
+  }
+  return cache[ad] as Promise<T>
+}
+export const MEALLER: Record<string, string> = {
+  diyanet: 'Diyanet İşleri', elmalili: 'Elmalılı Hamdi Yazır', dvakfi: 'Diyanet Vakfı', ates: 'Süleyman Ateş', cantay: 'Hasan Basri Çantay (açıklamalı)',
+}
+export const loadMeal = (id: string) => loadJSON<string[][]>('meal-' + id)
+export type SayfaBilgi = { pages: [number, number][]; juzs: [number, number][] }
+export const loadSayfa = () => loadJSON<SayfaBilgi>('sayfa')

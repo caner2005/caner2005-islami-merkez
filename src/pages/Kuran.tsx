@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { loadQuran, type Sure } from '../lib/data'
+import { loadMeal, loadQuran, MEALLER, type Sure } from '../lib/data'
+import { paylas } from '../lib/share'
+import { NotDugme } from '../lib/NotDugme'
+import { KELIMELER } from '../content/kelimeler'
+import { anahtar, coz } from '../lib/store'
 import { normAr, normTr, useLocal } from '../lib/store'
 import { Loading, Page, Tabs, useAsync } from '../lib/ui'
 import { KARILER, useKiraat } from '../lib/audio'
@@ -33,6 +37,7 @@ function Index({ q, tab, setTab, initQ }: { q: Sure[]; tab: 'sure' | 'ara' | 'fa
   return <Page title="Kur'an-ı Kerim" source={SRC}>
     {last && <div className="note">Son okunan: <Link to={`/kuran?s=${last.s}&a=${last.a}`}>{last.ad} {last.a}. ayet</Link></div>}
     <Tabs tabs={[['sure', 'Sureler'], ['ara', 'Ayet Ara'], ['fav', `Favoriler (${favs.length})`]]} value={tab} onChange={setTab} />
+    <div className="row"><Link className="btn" to="/mushaf">📗 Mushaf'tan sayfa sayfa oku</Link><Link className="btn" to="/hatim">✅ Hatim takibi</Link></div>
     {tab !== 'fav' && <div className="row"><input value={f} onChange={e => setF(e.target.value)} style={{ flex: 1 }} placeholder={tab === 'sure' ? 'Sure adı veya numarası' : 'Mealde/Arapçada kelime ya da 2:255 gibi sure:ayet'} /></div>}
     {tab === 'sure' && <div className="grid">{sl.map(x => <Link key={x.i} to={`/kuran?s=${x.i}`} className="card"><small>{x.i}. sure · {x.y === 'meccan' ? 'Mekkî' : 'Medenî'} · {x.v.length} ayet</small><b>{x.t} <span className="ar" style={{ fontSize: '1.3rem', float: 'right' }}>{x.n}</span></b><small>{x.m}</small></Link>)}</div>}
     {tab === 'ara' && <>{f.length >= 2 && <p className="muted">{results.length >= 200 ? 'İlk 200 sonuç' : results.length + ' sonuç'}</p>}
@@ -54,6 +59,12 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
   const [last, setLast] = useLocal<{ s: number; a: number; ad: string } | null>('lastRead', null)
   const [mod, setMod] = useLocal<Mod>('kMod', 'meal')
   const [sel, setSel] = useState(0)
+  const [mealId, setMealId] = useLocal('mealId', 'diyanet')
+  const [okunus, setOkunus] = useLocal('kOkunus', false)
+  const [kel, setKel] = useState('')
+  const md = useAsync(() => mealId === 'diyanet' ? Promise.resolve(null) : loadMeal(mealId), [mealId])
+  const ok = useAsync(() => okunus ? loadMeal('latin') : Promise.resolve(null), [okunus])
+  const meal = (i: number) => md.data?.[s - 1]?.[i - 1] ?? su.v[i - 1][1]
   const k = useKiraat(s, su?.v.length || 0)
   useEffect(() => { if (k.ayet > 0) { document.getElementById('a' + k.ayet)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (k.calis) setLast({ s, a: k.ayet, ad: su.t }) } }, [k.ayet]) // eslint-disable-line
   useEffect(() => { setSel(0); if (a) setTimeout(() => document.getElementById('a' + a)?.scrollIntoView({ block: 'center' }), 50) }, [s, a, mod])
@@ -67,6 +78,8 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
     <button className="star" title="Favori" onClick={() => tog(i)}>{isFav(i) ? '★' : '☆'}</button>
     <button className="star" title="Kaldığım yer" onClick={() => setLast({ s, a: i, ad: su.t })}>{last?.s === s && last.a === i ? '📌' : '📍'}</button>
     <Link className="star" title="Görsel hazırla" to={`/tasarim?s=${s}&a=${i}`}>🎨</Link>
+    <button className="star" title="Paylaş" onClick={() => paylas(`${su.v[i - 1][0]}\n\n${meal(i)}\n— ${su.t} Suresi, ${s}:${i} (${MEALLER[mealId]} meali)`)}>📤</button>
+    <NotDugme k={`kuran:${s}:${i}`} baslik={`${su.t} ${s}:${i}`} link={`/kuran?s=${s}&a=${i}`} />
   </>
   return <Page title={`${su.i}. ${su.t} Suresi`} source={SRC}>
     <div className="row">
@@ -85,20 +98,39 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
       {k.ayet > 0 && <span className="muted">Okunan: {k.ayet}. ayet</span>}{k.ayet === -1 && <span className="muted">Besmele</span>}
       {k.hata && <span style={{ color: '#c64b4b' }}>{k.hata}</span>}
     </div>
+    <div className="row">
+      <label>Meal: <select value={mealId} onChange={e => setMealId(e.target.value)}>{Object.entries(MEALLER).map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}</select></label>
+      <label><input type="checkbox" checked={okunus} onChange={e => setOkunus(e.target.checked)} /> Latin harfli okunuş</label>
+      {md.loading && mealId !== 'diyanet' && <span className="muted">Meal yükleniyor…</span>}{md.err && <span style={{ color: '#c64b4b' }}>{md.err}</span>}
+    </div>
     <Tabs tabs={[['meal', 'Arapça + Meal'], ['mushaf', 'Mushaf (sadece Arapça)'], ['tr', 'Sadece Meal']]} value={mod} onChange={setMod} />
     {besmele}
     {mod === 'mushaf' ? <>
       <div className="ar mushaf">{su.v.map((v, i) => <span key={i}><span id={'a' + (i + 1)} className={'v' + (sel === i + 1 || k.ayet === i + 1 || (!sel && !k.ayet && a === i + 1) ? ' sel' : '')} onClick={() => setSel(sel === i + 1 ? 0 : i + 1)}>{v[0]}</span> <span className="n">﴿{AR_NUM(i + 1)}﴾</span> </span>)}</div>
-      {sel > 0 && <div className="sticky row" style={{ marginTop: '.6rem' }}><b>{su.t} {s}:{sel}</b>{araclar(sel)}<span style={{ flex: 1, minWidth: 200 }}>{su.v[sel - 1][1]}</span><button onClick={() => setSel(0)}>✕</button></div>}
+      {sel > 0 && <div className="sticky row" style={{ marginTop: '.6rem' }}><b>{su.t} {s}:{sel}</b>{araclar(sel)}<span style={{ flex: 1, minWidth: 200 }}>{meal(sel)}</span><button onClick={() => setSel(0)}>✕</button></div>}
       <p className="muted">Bir ayete dokunarak mealini görebilir, favoriye ekleyebilir veya kaldığınız yer olarak işaretleyebilirsiniz.</p>
     </> : su.v.map((v, i) => <div key={i} id={'a' + (i + 1)} className={'ayet' + (a === i + 1 || k.ayet === i + 1 ? ' hl' : '')}>
       <div className="row" style={{ marginBottom: 0 }}><span className="no">{i + 1}</span>{araclar(i + 1)}</div>
-      {mod === 'meal' && <div className="ar ar-box">{v[0]} <span className="n" style={{ color: 'var(--gold)', fontSize: '.8em' }}>﴿{AR_NUM(i + 1)}﴾</span></div>}
-      <div>{v[1]}</div>
+      {mod === 'meal' && <div className="ar ar-box">{v[0].split(' ').map((w, j) => <span key={j} className="w" onClick={() => setKel(w)}>{w} </span>)}<span className="n" style={{ color: 'var(--gold)', fontSize: '.8em' }}>﴿{AR_NUM(i + 1)}﴾</span></div>}
+      {okunus && ok.data && <div className="muted" style={{ fontStyle: 'italic' }}>{ok.data[s - 1][i]}</div>}
+      <div>{meal(i + 1)}</div>
     </div>)}
+    {kel && <KelimeBilgi w={kel} q={q} kapat={() => setKel('')} />}
     <div className="row" style={{ marginTop: '1rem', justifyContent: 'center' }}>
       {s > 1 && <Link className="btn" to={`/kuran?s=${s - 1}`}>‹ {q[s - 2].t}</Link>}
       {s < 114 && <Link className="btn pri" to={`/kuran?s=${s + 1}`}>{q[s].t} ›</Link>}
     </div>
   </Page>
+}
+
+function KelimeBilgi({ w, q, kapat }: { w: string; q: Sure[]; kapat: () => void }) {
+  const n = normAr(w), keys = coz(n).map(anahtar)
+  const sozluk = KELIMELER.find(k => k[4].some(f => keys.includes(anahtar(normAr(f)))))
+  let adet = 0
+  for (const su of q) for (const v of su.v) for (const t of normAr(v[0]).split(' ')) if (t === n) adet++
+  return <div className="sticky" style={{ marginTop: '.6rem' }}>
+    <div className="row" style={{ justifyContent: 'space-between', margin: 0 }}><span className="ar" style={{ fontSize: '2rem' }}>{w.replace(/[ۖ-ۜ]/g, '')}</span><button onClick={kapat}>✕</button></div>
+    {sozluk ? <p style={{ margin: '.2rem 0' }}><b>{sozluk[1]}</b> (kök: {sozluk[2]}): {sozluk[3]}</p> : <p className="muted" style={{ margin: '.2rem 0' }}>Bu kelime uygulamanın sözlüğünde yok. Anlamı için ayetin mealine bakınız.</p>}
+    <p style={{ margin: '.2rem 0' }}>Bu yazılışıyla Kur'an'da <b>{adet}</b> kez geçiyor. <Link to={`/kuran?t=ara&q=${encodeURIComponent(n)}`}>Geçtiği ayetleri gör →</Link></p>
+  </div>
 }

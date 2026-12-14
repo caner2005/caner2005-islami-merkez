@@ -3,6 +3,7 @@ import { CalculationMethod, Coordinates, Madhab, PrayerTimes, Qibla } from 'adha
 import { SEHIRLER } from '../content/sehirler'
 import { ABDEST, NAMAZ_ADIMLAR, REKATLAR } from '../content/namaz'
 import { useLocal } from '../lib/store'
+import { bildirimGoster, varsayilanAyar, VAKIT_ADLARI, type BildirimAyar } from '../lib/bildirim'
 import { Page, Tabs } from '../lib/ui'
 
 type Konum = { ad: string; lat: number; lng: number; tz?: string }
@@ -17,6 +18,7 @@ export default function Namaz() {
     {(t === 'vakit' || t === 'kible') && <KonumSec k={k} setK={setK} />}
     {t === 'vakit' && SEHIRLER.some(s => s[0] === k.ad) && <p className="muted">Saatler Türkiye saatine (UTC+3) göredir. Şehir merkezi koordinatı esas alınır; ilçelerde birkaç dakika fark olabilir.</p>}
     {t === 'vakit' && <Vakitler k={k} />}
+    {t === 'vakit' && <Bildirim />}
     {t === 'kible' && <Kible k={k} />}
     {t === 'abdest' && <Adimlar list={ABDEST} />}
     {t === 'namaz' && <>
@@ -103,4 +105,27 @@ function Kible({ k }: { k: Konum }) {
 
 function Adimlar({ list }: { list: [string, string][] }) {
   return <ol className="list">{list.map(([b, a], i) => <li key={i}><b>{i + 1}. {b}</b><br />{a}</li>)}</ol>
+}
+
+function Bildirim() {
+  const [a, setA] = useLocal<BildirimAyar>('bildirim', varsayilanAyar)
+  const destek = 'Notification' in window
+  const [izin, setIzin] = useState(destek ? Notification.permission : 'denied')
+  const ac = async (v: boolean) => {
+    if (v && destek && Notification.permission !== 'granted') { const r = await Notification.requestPermission(); setIzin(r); if (r !== 'granted') return }
+    setA({ ...a, acik: v })
+  }
+  return <div className="card">
+    <h3 style={{ marginTop: 0 }}>🔔 Vakit bildirimi</h3>
+    {!destek ? <p>Bu tarayıcı bildirimleri desteklemiyor. iPhone'da önce uygulamayı "Ana Ekrana Ekle" ile kurup oradan açmanız gerekir (iOS 16.4 ve üstü).</p> : <>
+      <label className="row" style={{ margin: 0 }}><input type="checkbox" checked={a.acik && izin === 'granted'} onChange={e => ac(e.target.checked)} /> Namaz vakitlerinde bildirim gönder</label>
+      {izin === 'denied' && <p className="muted">Bildirim izni reddedilmiş. Tarayıcı/telefon ayarlarından bu site için bildirime izin verin.</p>}
+      <div className="row">
+        <label>Ne zaman: <select value={a.dk} onChange={e => setA({ ...a, dk: +e.target.value })}>{[0, 5, 10, 15, 20, 30, 45].map(d => <option key={d} value={d}>{d ? d + ' dk önce' : 'Vakit girince'}</option>)}</select></label>
+      </div>
+      <div className="row">{VAKIT_ADLARI.map(v => <label key={v}><input type="checkbox" checked={a.vakitler.includes(v)} onChange={e => setA({ ...a, vakitler: e.target.checked ? [...a.vakitler, v] : a.vakitler.filter(x => x !== v) })} /> {v}</label>)}</div>
+      {izin === 'granted' && <button onClick={() => bildirimGoster('Deneme bildirimi', 'Bildirimler çalışıyor.')}>Deneme bildirimi gönder</button>}
+      <p className="muted" style={{ marginBottom: 0 }}><small>Önemli: Ücretsiz ve sunucusuz çalıştığı için bildirimler, uygulama açıkken veya telefon onu arka planda kapatmadığı sürece gelir. Uygulama tamamen kapatılırsa (özellikle iPhone'da) bildirim gelmeyebilir; ezan vakti için tek dayanak olarak kullanmayınız.</small></p>
+    </>}
+  </div>
 }

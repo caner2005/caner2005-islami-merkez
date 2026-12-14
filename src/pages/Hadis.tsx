@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { HADIS_KAYNAK, loadHadis, type Koleksiyon } from '../lib/data'
+import { HADIS_KAYNAK, loadHadis, loadJSON, type Koleksiyon } from '../lib/data'
+import { paylas } from '../lib/share'
+import { NotDugme } from '../lib/NotDugme'
 import { normTr, useLocal } from '../lib/store'
 import { Loading, Page, useAsync } from '../lib/ui'
 import { Link } from 'react-router-dom'
 
 type Fav = { k: Koleksiyon; n: number; t: string }
 const PER = 25
+const KONULAR = ['niyet', 'namaz', 'oruç', 'zekât', 'sadaka', 'hac', 'abdest', 'ilim', 'sabır', 'şükür', 'tevbe', 'ahlâk', 'komşu', 'anne', 'yetim', 'yalan', 'gıybet', 'kardeş', 'cennet', 'dua', 'zikir', 'Kur\'an', 'ticaret', 'nikâh', 'merhamet', 'tevazu', 'haya', 'cihad']
 
 export default function Hadis() {
   const [sp] = useSearchParams()
@@ -25,6 +28,8 @@ export default function Hadis() {
   const isFav = (n: number) => favs.some(f => f.k === kol && f.n === n)
   const tog = (n: number, t: string) => setFavs(isFav(n) ? favs.filter(f => !(f.k === kol && f.n === n)) : [...favs, { k: kol, n, t }])
   const ch = (f: () => void) => { f(); setPage(0) }
+  const [arOn, setArOn] = useLocal('hadisAr', false)
+  const ar = useAsync(() => arOn ? loadJSON<Record<string, string>>('hadis-ar-' + kol) : Promise.resolve(null), [kol, arOn])
 
   return <Page title="Hadis Kütüphanesi" source={<>Türkçe hadis metinleri: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank">fawazahmed0/hadith-api</a> (açık kaynak). Hadis numaraları ilgili eserin standart numaralandırmasına göredir. Derece rozetleri (Sahih, Hasen, Zayıf) çoğunlukla Elbânî'nin değerlendirmesidir; diğer âlimlerin farklı hükümleri olabilir. Bölüm adları kaynakta İngilizcedir. Çeviriler gönüllü/derleme çevirilerdir; hüküm çıkarmadan önce şerhlerine ve uzmanlara başvurunuz.</>}>
     <div className="row">
@@ -39,20 +44,24 @@ export default function Hadis() {
       {loading ? <Loading /> : err ? <p>{err}</p> : data && <>
         <div className="row">
           <input value={q} onChange={e => ch(() => setQ(e.target.value))} placeholder="Konu, kelime veya hadis no" style={{ flex: 1 }} />
+          <label className="row" style={{ margin: 0 }}><input type="checkbox" checked={arOn} onChange={e => setArOn(e.target.checked)} /> Arapça aslı</label>
           {Object.keys(data.sections).length > 1 && <select value={sec} onChange={e => ch(() => setSec(e.target.value))} style={{ maxWidth: 260 }}>
             <option value="">Tüm kitaplar (bölümler)</option>
             {Object.entries(data.sections).map(([id, ad]) => <option key={id} value={id}>{id}. {ad}</option>)}
           </select>}
         </div>
-        <p className="muted">{list.length} hadis</p>
+        <div className="row" style={{ gap: '.35rem' }}><small className="muted">Konular:</small>{KONULAR.map(t => <button key={t} className={'chip' + (q === t ? ' on' : '')} onClick={() => ch(() => setQ(q === t ? '' : t))}>{t}</button>)}</div>
+        <p className="muted">{list.length} hadis{q && KONULAR.includes(q) ? ' (konu, metin içinde kelime aramasıyla bulunur)' : ''}</p>
         {list.slice(page * PER, page * PER + PER).map(h => <div className="card" key={h[0]}>
           <div className="row" style={{ justifyContent: 'space-between', marginBottom: '.3rem' }}>
             <b>{HADIS_KAYNAK[kol].ad}, Hadis No: {h[0]}</b>
-            <span><button className="star" onClick={() => tog(h[0], h[2])}>{isFav(h[0]) ? '★' : '☆'}</button><Link className="star" to={`/tasarim?h=${encodeURIComponent(h[2].slice(0, 400))}&src=${encodeURIComponent(HADIS_KAYNAK[kol].ad + ', ' + h[0])}`}>🎨</Link></span>
+            <span><button className="star" onClick={() => tog(h[0], h[2])}>{isFav(h[0]) ? '★' : '☆'}</button><button className="star" title="Paylaş" onClick={() => paylas(`${h[2]}\n\n(${HADIS_KAYNAK[kol].ad}, ${h[0]})`)}>📤</button><Link className="star" to={`/tasarim?h=${encodeURIComponent(h[2].slice(0, 400))}&src=${encodeURIComponent(HADIS_KAYNAK[kol].ad + ', ' + h[0])}`}>🎨</Link></span>
           </div>
           <div className="row" style={{ margin: 0 }}>{h[3] ? <span className={'badge' + (/Zayıf|Mevzû|Münker/.test(h[3]) ? ' z' : '')} title="Hadis âliminin derecelendirmesi">{h[3]}</span> : (kol === 'bukhari' || kol === 'muslim') && <span className="badge">Sahih (Sahîhayn)</span>}
             {data.sections[h[1]] && <small>Bölüm: {data.sections[h[1]]}</small>}</div>
+          {arOn && ar.data?.[h[0]] && <div className="ar-box" dir="rtl" lang="ar" style={{ fontSize: '1.35rem' }}>{ar.data[h[0]]}</div>}
           <p style={{ marginBottom: 0 }}>{h[2]}</p>
+          <NotDugme k={`hadis:${kol}:${h[0]}`} baslik={`${HADIS_KAYNAK[kol].ad}, ${h[0]}`} link={`/hadis?q=${h[0]}`} />
         </div>)}
         <div className="row">
           <button disabled={!page} onClick={() => setPage(page - 1)}>‹ Önceki</button>
