@@ -14,7 +14,7 @@ const coz = (t: string) => {
   return o
 }
 // İmla farklarını (tam/kısa elif, hemze) yok sayan karşılaştırma anahtarı
-const anahtar = (x: string) => x.replace(/ء/g, '').replace(/(?<=.)ا(?=.)/g, '')
+const anahtar = (x: string) => x.replace(/ءا/g, 'ا').replace(/^ء/, '').replace(/(?<=.)ا(?=.)/g, '')
 
 export default function Kelime() {
   const [q, setQ] = useState(''), [sec, setSec] = useState<number | null>(null)
