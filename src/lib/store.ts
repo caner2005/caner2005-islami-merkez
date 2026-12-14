@@ -1,0 +1,24 @@
+import { useEffect, useState } from 'react'
+
+const P = 'idm:'
+export function getLS<T>(k: string, d: T): T {
+  try { const v = localStorage.getItem(P + k); return v ? (JSON.parse(v) as T) : d } catch { return d }
+}
+export function setLS<T>(k: string, v: T) { localStorage.setItem(P + k, JSON.stringify(v)) }
+
+/** useState that persists to localStorage */
+export function useLocal<T>(k: string, d: T) {
+  const [v, setV] = useState<T>(() => getLS(k, d))
+  useEffect(() => setLS(k, v), [k, v])
+  return [v, setV] as const
+}
+
+/** Arapça harekeleri ve özel işaretleri kaldırıp karşılaştırma için normalleştirir */
+export function normAr(s: string) {
+  return s.replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ]/g, '')
+    .replace(/[ٱآأإ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+}
+/** Türkçe aramada büyük/küçük harf ve şapka farkını kaldırır */
+export function normTr(s: string) {
+  return s.toLocaleLowerCase('tr').replace(/[âàá]/g, 'a').replace(/[îı]/g, 'i').replace(/[ûü]/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ğ/g, 'g')
+}

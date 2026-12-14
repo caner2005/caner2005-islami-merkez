@@ -1,0 +1,62 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { HashRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { MODULES } from './modules'
+import { useLocal } from './lib/store'
+import { Loading } from './lib/ui'
+import Home from './pages/Home'
+
+const pages: Record<string, ReturnType<typeof lazy>> = {
+  '/kuran': lazy(() => import('./pages/Kuran')),
+  '/hadis': lazy(() => import('./pages/Hadis')),
+  '/dua': lazy(() => import('./pages/Dua')),
+  '/namaz': lazy(() => import('./pages/Namaz')),
+  '/hafizlik': lazy(() => import('./pages/Hafizlik')),
+  '/tecvid': lazy(() => import('./pages/Tecvid')),
+  '/tarih': lazy(() => import('./pages/Tarih')),
+  '/yarisma': lazy(() => import('./pages/Yarisma')),
+  '/tasarim': lazy(() => import('./pages/Tasarim')),
+  '/kutuphane': lazy(() => import('./pages/Kutuphane')),
+  '/kelime': lazy(() => import('./pages/Kelime')),
+  '/terimler': lazy(() => import('./pages/Terimler')),
+  '/ara': lazy(() => import('./pages/Ara')),
+  '/ayarlar': lazy(() => import('./pages/Ayarlar')),
+}
+
+function Shell() {
+  const [theme, setTheme] = useLocal<'light' | 'dark'>('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  const [arSize] = useLocal('arSize', 1.7)
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const nav = useNavigate(), loc = useLocation()
+  useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+  useEffect(() => { document.documentElement.style.setProperty('--arsize', arSize + 'rem') }, [arSize])
+  useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [loc.pathname])
+  return <>
+    <header>
+      <button className="menu-btn" aria-label="Menü" onClick={() => setOpen(!open)}>☰</button>
+      <Link to="/" className="logo">☪ İslami <span>Dijital</span> Merkez</Link>
+      <form onSubmit={e => { e.preventDefault(); if (q.trim()) nav('/ara?q=' + encodeURIComponent(q.trim())) }}>
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Sure, ayet, terim, dua ara…" aria-label="Arama" />
+        <button>Ara</button>
+      </form>
+      <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} title="Tema değiştir">{theme === 'dark' ? '☀️' : '🌙'}</button>
+    </header>
+    {open && <div className="shade" onClick={() => setOpen(false)} />}
+    <nav className={'side' + (open ? ' open' : '')}>
+      <NavLink to="/" end>🏠 Ana Sayfa</NavLink>
+      {MODULES.map(m => <NavLink key={m.path} to={m.path}>{m.ic} {m.ad}</NavLink>)}
+      <NavLink to="/ayarlar">⚙️ Ayarlar</NavLink>
+    </nav>
+    <main>
+      <Suspense fallback={<Loading />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          {Object.entries(pages).map(([p, C]) => <Route key={p} path={p} element={<C />} />)}
+          <Route path="*" element={<p>Sayfa bulunamadı. <Link to="/">Ana sayfaya dön</Link></p>} />
+        </Routes>
+      </Suspense>
+    </main>
+  </>
+}
+
+export default function App() { return <HashRouter><Shell /></HashRouter> }

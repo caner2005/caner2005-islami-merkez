@@ -1,0 +1,58 @@
+import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { HADIS_KAYNAK, loadHadis, type Koleksiyon } from '../lib/data'
+import { normTr, useLocal } from '../lib/store'
+import { Loading, Page, Tabs, useAsync } from '../lib/ui'
+import { Link } from 'react-router-dom'
+
+type Fav = { k: Koleksiyon; n: number; t: string }
+const PER = 25
+
+export default function Hadis() {
+  const [sp] = useSearchParams()
+  const [k, setK] = useLocal<Koleksiyon | 'fav'>('hadisKol', 'nawawi')
+  const [sec, setSec] = useState('')
+  const [q, setQ] = useState(sp.get('q') || '')
+  const [page, setPage] = useState(0)
+  const [favs, setFavs] = useLocal<Fav[]>('favHadis', [])
+  const kol: Koleksiyon = k === 'fav' ? 'nawawi' : k
+  const { data, err, loading } = useAsync(() => loadHadis(kol), [kol])
+  const list = useMemo(() => {
+    if (!data) return []
+    const nq = normTr(q.trim())
+    return data.h.filter(h => (!sec || String(h[1]) === sec) && (nq.length < 2 || normTr(h[2]).includes(nq) || String(h[0]) === q.trim()))
+  }, [data, sec, q])
+  const isFav = (n: number) => favs.some(f => f.k === kol && f.n === n)
+  const tog = (n: number, t: string) => setFavs(isFav(n) ? favs.filter(f => !(f.k === kol && f.n === n)) : [...favs, { k: kol, n, t }])
+  const ch = (f: () => void) => { f(); setPage(0) }
+
+  return <Page title="Hadis Kütüphanesi" source={<>Türkçe hadis metinleri: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank">fawazahmed0/hadith-api</a> (açık kaynak). Hadis numaraları ilgili eserin standart numaralandırmasına göredir. Çeviriler gönüllü/derleme çevirilerdir; hüküm çıkarmadan önce şerhlerine ve uzmanlara başvurunuz.</>}>
+    <Tabs tabs={[...Object.entries(HADIS_KAYNAK).map(([key, v]) => [key, v.ad] as [Koleksiyon, string]), ['fav', `Favoriler (${favs.length})`]]} value={k} onChange={v => ch(() => { setK(v); setSec('') })} />
+    {k === 'fav' ? (favs.length ? favs.map(f => <div className="card" key={f.k + f.n}><b>{HADIS_KAYNAK[f.k].ad}, Hadis No: {f.n}</b><p>{f.t}</p><button onClick={() => setFavs(favs.filter(x => x !== f))}>Favoriden çıkar</button></div>) : <p className="muted">Henüz favori hadis yok.</p>) : <>
+      <div className="note">{HADIS_KAYNAK[kol].not}</div>
+      {loading ? <Loading /> : err ? <p>{err}</p> : data && <>
+        <div className="row">
+          <input value={q} onChange={e => ch(() => setQ(e.target.value))} placeholder="Konu, kelime veya hadis no" style={{ flex: 1 }} />
+          {Object.keys(data.sections).length > 1 && <select value={sec} onChange={e => ch(() => setSec(e.target.value))} style={{ maxWidth: 260 }}>
+            <option value="">Tüm kitaplar (bölümler)</option>
+            {Object.entries(data.sections).map(([id, ad]) => <option key={id} value={id}>{id}. {ad}</option>)}
+          </select>}
+        </div>
+        <p className="muted">{list.length} hadis</p>
+        {list.slice(page * PER, page * PER + PER).map(h => <div className="card" key={h[0]}>
+          <div className="row" style={{ justifyContent: 'space-between', marginBottom: '.3rem' }}>
+            <b>{HADIS_KAYNAK[kol].ad}, Hadis No: {h[0]}</b>
+            <span><button className="star" onClick={() => tog(h[0], h[2])}>{isFav(h[0]) ? '★' : '☆'}</button><Link className="star" to={`/tasarim?h=${encodeURIComponent(h[2].slice(0, 400))}&src=${encodeURIComponent(HADIS_KAYNAK[kol].ad + ', ' + h[0])}`}>🎨</Link></span>
+          </div>
+          {data.sections[h[1]] && <small>Kitap: {data.sections[h[1]]}</small>}
+          <p style={{ marginBottom: 0 }}>{h[2]}</p>
+        </div>)}
+        <div className="row">
+          <button disabled={!page} onClick={() => setPage(page - 1)}>‹ Önceki</button>
+          <span>Sayfa {page + 1} / {Math.max(1, Math.ceil(list.length / PER))}</span>
+          <button disabled={(page + 1) * PER >= list.length} onClick={() => setPage(page + 1)}>Sonraki ›</button>
+        </div>
+      </>}
+    </>}
+  </Page>
+}
