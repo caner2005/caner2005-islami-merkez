@@ -34,7 +34,7 @@ export default function Ayarlar() {
     </div>
     {yerelMi() ? <Hatirlatmalar /> : <div className="card android-kart">
       <h2 style={{ marginTop: 0 }}>📱 Android uygulaması</h2>
-      <p>Android uygulamasında namaz vakti uyarıları <b>uygulama kapalıyken de</b> ney sesiyle gelir; günün ayeti ve hatim hatırlatmaları da eklenir. Ücretsizdir, reklamsızdır.</p>
+      <p>Android uygulamasında namaz vakti uyarıları <b>uygulama kapalıyken de</b> seçtiğiniz ezan ya da ney sesiyle gelir; günün ayeti ve hatim hatırlatmaları da eklenir. Ücretsizdir, reklamsızdır.</p>
       <a className="btn pri" href={APK_URL}>⬇ Android uygulamasını indir (APK)</a>
       <p className="muted"><small>Kurulum: İndirilen dosyaya dokunun. Telefon “bilinmeyen kaynaklardan yükleme” izni isterse, bu tarayıcıya izin verin ve “Yükle”ye dokunun. Uygulama, bu sitedeki aynı uygulamanın cihaza kurulan hâlidir; verileriniz (notlar, hatim vb.) yeni uygulamaya otomatik taşınmaz, Ayarlar’dan yedek alıp orada yükleyebilirsiniz. iPhone için bu sürüm yoktur.</small></p>
     </div>}

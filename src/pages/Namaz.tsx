@@ -8,7 +8,7 @@ import { KiblePusula } from '../lib/Kible'
 import { KonumSec, type Konum } from '../lib/KonumSec'
 import { yerelIzin, yerelMi } from '../lib/yerel'
 import { APK_URL } from '../lib/uygulama'
-import { denemeUyari, sesCal, sesDur, SESLER, varsayilanAyar, VAKIT_ADLARI, type BildirimAyar } from '../lib/bildirim'
+import { denemeUyari, sesCal, sesDur, SESLER, vakitSesi, vakteUygun, varsayilanAyar, VAKIT_ADLARI, type BildirimAyar } from '../lib/bildirim'
 import { Page, Tabs } from '../lib/ui'
 
 let TZ: string | undefined
@@ -17,7 +17,7 @@ const fmt = (d: Date) => d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute
 export default function Namaz() {
   const [t, setT] = useLocal<'vakit' | 'kible' | 'abdest' | 'namaz'>('namazTab', 'vakit')
   const [k, setK] = useLocal<Konum>('konum', { ad: 'İstanbul', lat: 41.01, lng: 28.98 })
-  return <Page title="Namaz Rehberi" source={<>Vakitler cihazınızda, açık kaynak <a href="https://github.com/batoulapps/adhan-js" target="_blank">adhan-js</a> kütüphanesiyle Diyanet (Türkiye) hesaplama yöntemine göre hesaplanır; resmi takvimle 1-3 dakika fark olabilir. Kesin vakit için <a href="https://namazvakitleri.diyanet.gov.tr" target="_blank">Diyanet</a> takvimine bakınız. Abdest ve namaz bilgileri Hanefî mezhebine göredir (Diyanet İlmihali esas alınmıştır).</>}>
+  return <Page title="Namaz Rehberi" source={<>Vakitler cihazınızda, açık kaynak <a href="https://github.com/batoulapps/adhan-js" target="_blank">adhan-js</a> kütüphanesiyle Diyanet (Türkiye) hesaplama yöntemine göre hesaplanır; resmi takvimle 1-3 dakika fark olabilir. Kesin vakit için <a href="https://namazvakitleri.diyanet.gov.tr" target="_blank">Diyanet</a> takvimine bakınız. Abdest ve namaz bilgileri Hanefî mezhebine göredir (Diyanet İlmihali esas alınmıştır).<br />Ezan kayıtları (Wikimedia Commons): Ezan 1 — <a href="https://commons.wikimedia.org/wiki/File:Azan.ogg" target="_blank">Andrewler, CC BY-SA 4.0</a> (sonundaki ezan duası çıkarıldı, ses seviyesi eşitlendi; düzenlenmiş hâli de aynı lisanslıdır); Ezan 2 ve ezan girişi — <a href="https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg" target="_blank">Adam-synagda, CC0</a>; Ezan 3 — <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank">Aaqib Azeez, CC0</a>.</>}>
     <Tabs tabs={[['vakit', 'Namaz Vakitleri'], ['kible', 'Kıble Yönü'], ['abdest', 'Abdest'], ['namaz', 'Namazın Kılınışı']]} value={t} onChange={setT} />
     {(t === 'vakit' || t === 'kible') && <KonumSec k={k} setK={setK} />}
     {t === 'vakit' && SEHIRLER.some(s => s[0] === k.ad) && <p className="muted">Saatler Türkiye saatine (UTC+3) göredir. Şehir merkezi koordinatı esas alınır; ilçelerde birkaç dakika fark olabilir.</p>}
@@ -98,8 +98,22 @@ function Bildirim() {
     </div>
     <div className="row"><label>Ayrıca önceden hatırlat: <select value={a.dk} onChange={e => setA({ ...a, dk: +e.target.value })}>{[0, 5, 10, 15, 20, 30, 45].map(d => <option key={d} value={d}>{d ? d + ' dk önce' : 'Hatırlatma yok'}</option>)}</select></label></div>
     <div className="row">{VAKIT_ADLARI.map(v => <label key={v}><input type="checkbox" checked={a.vakitler.includes(v)} onChange={e => setA({ ...a, vakitler: e.target.checked ? [...a.vakitler, v] : a.vakitler.filter(x => x !== v) })} /> {v}</label>)}</div>
+    <details className="vakit-sesleri" open={!!a.ozel && Object.keys(a.ozel).length > 0}>
+      <summary>Her vakit için ayrı ses seç</summary>
+      {VAKIT_ADLARI.filter(v => a.vakitler.includes(v)).map(v => {
+        const secili = a.ozel?.[v] ?? '*'
+        return <div className="row vs-satir" key={v}><b>{v}</b>
+          <select value={secili} onChange={e => { const o = { ...(a.ozel || {}) }; if (e.target.value === '*') delete o[v]; else o[v] = e.target.value; setA({ ...a, ozel: o }) }}>
+            <option value="*">Genel ses ({(SESLER.find(x => x[0] === vakitSesi({ ...a, ozel: {} }, v)) || ['', ''])[1].split(' (')[0]})</option>
+            {SESLER.filter(([s]) => vakteUygun(v, s)).map(([s, ad]) => <option key={s} value={s}>{ad}</option>)}
+          </select>
+          {vakitSesi(a, v) && <button onClick={() => sesCal(vakitSesi(a, v))} aria-label={v + ' sesini dinle'}>▶</button>}
+        </div>
+      })}
+      <p className="muted" style={{ margin: 0 }}><small>Güneş namaz vakti olmadığı için ezan seçilemez. Sabah (İmsak) için <i>es-salâtü hayrun mine'n-nevm</i> cümlesini içeren özgür lisanslı bir sabah ezanı kaydı bulamadık; bu yüzden imsakta tam ezan yerine <b>ezan girişi</b> (ilk tekbirler) çalınır.</small></p>
+    </details>
     <button onClick={() => denemeUyari(a.ses)}>Deneme uyarısı</button>
-    <p className="muted" style={{ marginBottom: 0 }}><small>Sesler bu uygulamaya özel hazırlanmış, ezan makamında (Hicaz) ney nağmeleridir; ezanın kendisi değildir. {yerel
+    <p className="muted" style={{ marginBottom: 0 }}><small>Ezan kayıtları Wikimedia Commons'taki özgür lisanslı kayıtlardır (ayrıntı sayfa altındaki kaynaklarda); ney ve zil sesleri bu uygulamaya özel hazırlanmıştır. Bildirimi kaydırıp kapatınca ezan susar. {yerel
       ? 'Android uygulamasında uyarılar, uygulama kapalıyken de seçtiğiniz sesle gelir (önümüzdeki 7 gün planlanır; uygulamayı haftada bir açmanız yeterli). Telefon “pil tasarrufu” ayarı uygulamayı kısıtlıyorsa uyarı gecikebilir.'
       : <>Web sürümünde uyarı yalnızca uygulama açıkken sesli gelir. <b>Kapalıyken de sesli uyarı için <a href={APK_URL}>Android uygulamasını indirin</a>.</b></>} Vakit için tek dayanak olarak kullanmayınız.</small></p>
   </div>

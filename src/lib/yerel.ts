@@ -2,7 +2,7 @@
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications, type LocalNotificationSchema } from '@capacitor/local-notifications'
 import { getLS } from './store'
-import { varsayilanAyar, vakitler, type BildirimAyar } from './bildirim'
+import { SESLER, varsayilanAyar, vakitler, vakitSesi, type BildirimAyar } from './bildirim'
 import { gunlukHedef, bugun, type Hatim } from './hatim'
 import { AYETLER, gunNo } from '../content/gunluk'
 import { loadQuran } from './data'
@@ -10,7 +10,8 @@ import { loadQuran } from './data'
 export const yerelMi = () => Capacitor.isNativePlatform()
 export type Hatirlatma = { ayet: boolean; ayetSaat: string; hatim: boolean; hatimSaat: string }
 export const varsayilanHatirlatma: Hatirlatma = { ayet: true, ayetSaat: '08:30', hatim: true, hatimSaat: '20:30' }
-const KANALLAR = [['ney', 'Vakit uyarısı · Ney nağmesi', 'vakit_ney.mp3'], ['ney-kisa', 'Vakit uyarısı · Kısa ney', 'vakit_ney_kisa.mp3'], ['zil', 'Vakit uyarısı · Zil', 'vakit_zil.mp3'], ['', 'Vakit uyarısı · Sessiz', undefined]] as const
+// Her ses için ayrı bildirim kanalı (Android'de kanalın sesi sonradan değiştirilemez)
+const KANALLAR = SESLER.map(([ses, ad]) => [ses, 'Vakit uyarısı · ' + ad.split(' (')[0], ses ? 'vakit_' + ses.replace(/-/g, '_') + '.mp3' : undefined] as const)
 const kanalId = (ses: string) => 'vakit-' + (ses || 'sessiz') + '-v1'
 
 let kanallarHazir = false
@@ -46,8 +47,8 @@ export async function planla() {
       if (a.acik) vakitler(gun).forEach(([ad, t], i) => {
         if (!a.vakitler.includes(ad)) return
         const saat = t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-        ekle(1000 + g * 20 + i, t, ad === 'Güneş' ? 'Güneş doğdu' : `${ad} vakti girdi`, ad === 'Güneş' ? `Sabah namazının vakti çıktı (${saat}).` : `${ad} namazı vakti girdi (${saat}). Haydi namaza!`, kanalId(a.ses))
-        if (a.dk) ekle(1000 + g * 20 + 10 + i, new Date(+t - a.dk * 60000), `${ad} vaktine ${a.dk} dakika`, `${ad} vakti ${saat}'de girecek.`, kanalId(a.ses ? 'zil' : ''))
+        ekle(1000 + g * 20 + i, t, ad === 'Güneş' ? 'Güneş doğdu' : `${ad} vakti girdi`, ad === 'Güneş' ? `Sabah namazının vakti çıktı (${saat}).` : `${ad} namazı vakti girdi (${saat}). Haydi namaza!`, kanalId(vakitSesi(a, ad)))
+        if (a.dk) ekle(1000 + g * 20 + 10 + i, new Date(+t - a.dk * 60000), `${ad} vaktine ${a.dk} dakika`, `${ad} vakti ${saat}'de girecek.`, kanalId(vakitSesi(a, ad) ? 'zil' : ''))
       })
       if (hr.ayet) {
         const q = await loadQuran(), [s, ay] = AYETLER[gunNo(gun) % AYETLER.length], su = q[s - 1]

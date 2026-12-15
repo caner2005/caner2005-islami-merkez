@@ -177,3 +177,6 @@ nav.side a.active{background:var(--g2);color:var(--g);font-weight:600;box-shadow
   .alt-menu a.orta .am-ad{margin-top:auto}
   .alt-menu a.orta .mi{color:#fff!important}
 }
+.vakit-sesleri{margin:.2rem 0 .8rem;border:1px solid var(--bd);border-radius:12px;padding:.5rem .8rem;background:var(--g2)}
+.vakit-sesleri summary{cursor:pointer;font-weight:600;color:var(--g)}
+.vs-satir{margin:.5rem 0}.vs-satir b{min-width:4.5rem}.vs-satir select{flex:1;min-width:0}

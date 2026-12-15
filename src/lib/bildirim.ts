@@ -3,10 +3,23 @@ import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan'
 import { Capacitor } from '@capacitor/core'
 import { getLS, setLS } from './store'
 
-export type BildirimAyar = { acik: boolean; dk: number; vakitler: string[]; ses: string }
+/** ozel: her vakit için ayrı seçilen ses (yoksa genel ses kullanılır) */
+export type BildirimAyar = { acik: boolean; dk: number; vakitler: string[]; ses: string; ozel?: Record<string, string> }
 export const VAKIT_ADLARI = ['İmsak', 'Güneş', 'Öğle', 'İkindi', 'Akşam', 'Yatsı']
-export const SESLER: [string, string][] = [['ney', 'Ney nağmesi (14 sn)'], ['ney-kisa', 'Kısa ney nağmesi (7 sn)'], ['zil', 'Yumuşak zil (7 sn)'], ['', 'Sessiz (yalnız bildirim)']]
-export const varsayilanAyar: BildirimAyar = { acik: false, dk: 0, vakitler: ['İmsak', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'], ses: 'ney' }
+export const SESLER: [string, string][] = [
+  ['ezan1', 'Ezan 1 · tam (2 dk 40 sn)'], ['ezan2', 'Ezan 2 · tam (2 dk 33 sn)'], ['ezan3', 'Ezan 3 · kısa okuyuş (1 dk 25 sn)'], ['ezan-giris', 'Ezan girişi · ilk tekbirler (31 sn)'],
+  ['ney', 'Ney nağmesi (14 sn)'], ['ney-kisa', 'Kısa ney nağmesi (7 sn)'], ['zil', 'Yumuşak zil (7 sn)'], ['', 'Sessiz (yalnız bildirim)']]
+export const ezanMi = (ses: string) => ses.startsWith('ezan')
+const tamEzanMi = (ses: string) => /^ezan\d$/.test(ses)
+/** O vakte uygun sesler: Güneş namaz vakti değildir, ezan okunmaz; İmsak (sabah) için elimizde
+ *  "es-salâtü hayrun mine'n-nevm" içeren sabah ezanı kaydı yok, bu yüzden yalnız ezan girişi verilir. */
+export const vakteUygun = (ad: string, ses: string) => ad === 'Güneş' ? !ezanMi(ses) : ad === 'İmsak' ? !tamEzanMi(ses) : true
+export function vakitSesi(a: BildirimAyar, ad: string) {
+  const s = a.ozel?.[ad] ?? a.ses
+  if (vakteUygun(ad, s)) return s
+  return ad === 'İmsak' ? 'ezan-giris' : 'ney-kisa'
+}
+export const varsayilanAyar: BildirimAyar = { acik: false, dk: 0, vakitler: ['İmsak', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'], ses: 'ezan1' }
 const ayar = () => ({ ...varsayilanAyar, ...getLS<Partial<BildirimAyar>>('bildirim', {}) })
 
 export function vakitler(gun: Date): [string, Date][] {
@@ -57,7 +70,7 @@ export function useBildirimZamanlayici() {
           const yerel = Capacitor.isNativePlatform() // Android uygulamasında ses ve bildirimi sistem çalar; burada yalnız ekran uyarısı
           if (yerel) { /* yalnız ekran uyarısı */ }
           else if (once) { bildirimGoster(`${ad} vaktine ${once} dakika`, `${ad} vakti ${saat}'de girecek.`); sesCal(a.ses ? 'zil' : '') }
-          else { bildirimGoster(ad === 'Güneş' ? 'Güneş doğdu' : `${ad} vakti girdi`, ad === 'Güneş' ? `Sabah namazının vakti çıktı (${saat}).` : `${ad} namazı vakti girdi (${saat}). Haydi namaza!`); sesCal(a.ses) }
+          else { bildirimGoster(ad === 'Güneş' ? 'Güneş doğdu' : `${ad} vakti girdi`, ad === 'Güneş' ? `Sabah namazının vakti çıktı (${saat}).` : `${ad} namazı vakti girdi (${saat}). Haydi namaza!`); sesCal(vakitSesi(a, ad)) }
           yay({ ad, saat, once })
         }
         tetikle(0); if (a.dk) tetikle(a.dk)

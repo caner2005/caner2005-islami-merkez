@@ -33,7 +33,7 @@ export function Karsilama() {
       {adim === 1 && <>
         <div className="karsilama-ic">🔔</div>
         <h2>Namaz vakti uyarısı</h2>
-        <p>Vakit girince ney nağmesiyle uyarılmak ister misiniz?</p>
+        <p>Vakit girince ezan sesiyle (ya da isterseniz ney nağmesiyle) uyarılmak ister misiniz?</p>
         <label className="row" style={{ justifyContent: 'center', fontWeight: 600 }}><input type="checkbox" checked={b.acik} onChange={e => uyariAc(e.target.checked)} /> Evet, vakitlerde uyar</label>
         {b.acik && <div className="row" style={{ justifyContent: 'center' }}><select value={b.ses} onChange={e => setB({ ...b, ses: e.target.value })}>{SESLER.map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}</select>{b.ses && <button onClick={() => sesCal(b.ses)}>▶ Dinle</button>}</div>}
         {!yerelMi() && <p className="muted"><small>Web sürümünde uyarı yalnız uygulama açıkken gelir.{android && <> Kapalıyken de uyarı için <a href={APK_URL}>Android uygulamasını indirin</a>.</>}</small></p>}
