@@ -94,7 +94,9 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
       {k.calis ? <button className="pri" onClick={k.duraklat}>⏸ Duraklat</button> : <button className="pri" onClick={k.surdur}>▶ {k.ayet ? 'Devam et' : 'Sureyi dinle'}</button>}
       {k.ayet !== 0 && <button onClick={k.durdur}>⏹</button>}
       <label><input type="checkbox" checked={k.devam} onChange={e => k.setDevam(e.target.checked)} /> Sonraki ayete geç</label>
-      <label>Tekrar <select value={k.tekrar} onChange={e => k.setTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10].map(n => <option key={n} value={n}>{n}×</option>)}</select></label>
+      <label>Sureyi tekrarla <select value={k.sureTekrar} onChange={e => k.setSureTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10, 20, 30, 40, 50, 100, 0].map(n => <option key={n} value={n}>{n === 0 ? 'Sürekli ∞' : n === 1 ? '1 kez' : n + ' kez'}</option>)}</select></label>
+      <label>Her ayeti <select value={k.tekrar} onChange={e => k.setTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10, 20].map(n => <option key={n} value={n}>{n} kez</option>)}</select></label>
+      {k.ayet !== 0 && k.sureTekrar !== 1 && <span className="badge">Tekrar: {k.tur}{k.sureTekrar ? ' / ' + k.sureTekrar : ''}</span>}
       {k.ayet > 0 && <span className="muted">Okunan: {k.ayet}. ayet</span>}{k.ayet === -1 && <span className="muted">Besmele</span>}
       {k.hata && <span style={{ color: '#c64b4b' }}>{k.hata}</span>}
     </div>

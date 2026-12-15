@@ -1,3 +1,5 @@
+import { Menu, Moon, Sun } from 'lucide-react'
+import { ModulIkon } from './lib/Ikon'
 import { useBildirimZamanlayici } from './lib/bildirim'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
@@ -41,19 +43,19 @@ function Shell() {
   useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [loc.pathname])
   return <>
     <header>
-      <button className="menu-btn" aria-label="Menü" onClick={() => setOpen(!open)}>☰</button>
+      <button className="menu-btn" aria-label="Menü" onClick={() => setOpen(!open)}><Menu size={22} /></button>
       <Link to="/" className="logo">☪ İslami <span>Dijital</span> Merkez</Link>
       <form onSubmit={e => { e.preventDefault(); if (q.trim()) nav('/ara?q=' + encodeURIComponent(q.trim())) }}>
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Sure, ayet, terim, dua ara…" aria-label="Arama" />
         <button>Ara</button>
       </form>
-      <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} title="Tema değiştir">{theme === 'dark' ? '☀️' : '🌙'}</button>
+      <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} title="Tema değiştir">{theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button>
     </header>
     {open && <div className="shade" onClick={() => setOpen(false)} />}
     <nav className={'side' + (open ? ' open' : '')}>
-      <NavLink to="/" end>🏠 Ana Sayfa</NavLink>
-      {MODULES.map(m => <NavLink key={m.path} to={m.path}>{m.ic} {m.ad}</NavLink>)}
-      <NavLink to="/ayarlar">⚙️ Ayarlar</NavLink>
+      <NavLink to="/" end><ModulIkon path="/" /> Ana Sayfa</NavLink>
+      {MODULES.map(m => <NavLink key={m.path} to={m.path}><ModulIkon path={m.path} /> {m.ad}</NavLink>)}
+      <NavLink to="/ayarlar"><ModulIkon path="/ayarlar" /> Ayarlar</NavLink>
     </nav>
     <main>
       <Suspense fallback={<Loading />}>

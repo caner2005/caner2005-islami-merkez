@@ -2,11 +2,9 @@ import { useMemo, useState } from 'react'
 import { loadQuran, type Sure } from '../lib/data'
 import { useLocal } from '../lib/store'
 import { Loading, Page, Tabs, useAsync } from '../lib/ui'
-import { sesUrl } from '../lib/audio'
-import { getLS } from '../lib/store'
+import { ayetCal } from '../lib/audio'
 
-let ses: HTMLAudioElement | null = null
-const dinle = (s: number, a: number) => { ses?.pause(); const u = sesUrl(getLS('kari', 'Alafasy_128kbps'), s, a); let d = 0; const x = ses = new Audio(u); x.onerror = () => { if (ses !== x) return; if (d < 3) { d++; setTimeout(() => { x.src = u + '?r=' + d; x.play().catch(() => {}) }, 800 * d) } else alert('Ses çalınamadı. İnternet bağlantınızı kontrol edin.') }; x.play().catch(() => {}) }
+const dinle = (s: number, a: number) => ayetCal(s, a)
 
 // Leitner tekrar sistemi: seviye arttıkça tekrar aralığı uzar (gün)
 const ARALIK = [0, 1, 3, 7, 14, 30]

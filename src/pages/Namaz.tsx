@@ -3,6 +3,7 @@ import { CalculationMethod, Coordinates, Madhab, PrayerTimes, Qibla } from 'adha
 import { SEHIRLER } from '../content/sehirler'
 import { ABDEST, NAMAZ_ADIMLAR, REKATLAR } from '../content/namaz'
 import { useLocal } from '../lib/store'
+import { NamazSekil, POZLAR } from '../lib/NamazSekil'
 import { bildirimGoster, varsayilanAyar, VAKIT_ADLARI, type BildirimAyar } from '../lib/bildirim'
 import { Page, Tabs } from '../lib/ui'
 
@@ -26,7 +27,9 @@ export default function Namaz() {
       <div style={{ overflowX: 'auto' }}><table><thead><tr><th>Vakit</th><th>İlk sünnet</th><th>Farz</th><th>Son sünnet</th><th>Diğer</th></tr></thead>
         <tbody>{REKATLAR.map(r => <tr key={r[0]}>{r.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody></table></div>
       <h2>İki rekâtlı bir namazın kılınışı (örnek: sabah namazının sünneti)</h2>
-      <Adimlar list={NAMAZ_ADIMLAR} /></>}
+      <Ozet />
+      <Adimlar list={NAMAZ_ADIMLAR} pozlar={NAMAZ_POZ} />
+      <p className="muted"><small>Çizimler erkeklerin namazdaki temel duruşlarını sade biçimde gösterir. Kadınlarda ellerin bağlanışı, secde ve oturuş şekli farklıdır; ayrıntılar metinde açıklanmıştır.</small></p></>}
   </Page>
 }
 
@@ -103,8 +106,14 @@ function Kible({ k }: { k: Konum }) {
   </div>
 }
 
-function Adimlar({ list }: { list: [string, string][] }) {
-  return <ol className="list">{list.map(([b, a], i) => <li key={i}><b>{i + 1}. {b}</b><br />{a}</li>)}</ol>
+function Adimlar({ list, pozlar }: { list: [string, string][]; pozlar?: (keyof typeof POZLAR | null)[] }) {
+  return <ol className="list">{list.map(([b, a], i) => <li key={i} className={pozlar?.[i] ? 'adim-sekilli' : ''}>
+    {pozlar?.[i] && <NamazSekil poz={pozlar[i]!} boy={120} />}<div><b>{i + 1}. {b}</b><br />{a}</div></li>)}</ol>
+}
+const NAMAZ_POZ: (keyof typeof POZLAR | null)[] = ['ayakta', 'ayakta', 'tekbir', 'kiyam', 'ruku', 'ayakta', 'secde', 'celse', 'kiyam', 'kade', 'selam', null]
+function Ozet() {
+  const l: [keyof typeof POZLAR, string][] = [['tekbir', 'Tekbir'], ['kiyam', 'Kıyam'], ['ruku', 'Rükû'], ['ayakta', 'Kavme'], ['secde', 'Secde'], ['celse', 'Celse'], ['kade', 'Ka\'de'], ['selam', 'Selam']]
+  return <div className="poz-seridi">{l.map(([p, ad]) => <figure key={ad}><NamazSekil poz={p} boy={96} /><figcaption>{ad}</figcaption></figure>)}</div>
 }
 
 function Bildirim() {

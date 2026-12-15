@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan'
 import { MODULES } from '../modules'
+import { ModulIkon } from '../lib/Ikon'
 import { getLS } from '../lib/store'
 import { loadHadis, loadQuran } from '../lib/data'
 import { Page, useAsync } from '../lib/ui'
@@ -38,7 +39,7 @@ export default function Home() {
     {hadis.data && <div className="card" style={{ borderLeft: '4px solid var(--gold)' }}><b>Günün Hadisi</b><p style={{ marginBottom: '.3rem' }}>{hadis.data[2]}</p><small>Nevevî, Kırk Hadis, No: {hadis.data[0]} · <Link to="/hadis">Hadis kütüphanesi →</Link></small></div>}
     {last && <div className="note">📌 Son okunan: <Link to={`/kuran?s=${last.s}&a=${last.a}`}>{last.ad} Suresi, {last.a}. ayet</Link> — kaldığınız yerden devam edin.</div>}
     <div className="grid">
-      {MODULES.map(m => <Link key={m.path} to={m.path} className="card"><span className="ic">{m.ic}</span><b>{m.ad}</b><small>{m.ac}</small></Link>)}
+      {MODULES.map(m => <Link key={m.path} to={m.path} className="card"><ModulIkon path={m.path} size={26} kutu /><b>{m.ad}</b><small>{m.ac}</small></Link>)}
     </div>
     <p className="source">Bu uygulama ücretsizdir, reklam içermez ve verilerinizi yalnızca kendi cihazınızda saklar. Dinî konularda nihai bilgi için ehil âlimlere ve Diyanet İşleri Başkanlığı kaynaklarına başvurunuz.</p>
   </Page>

@@ -1,3 +1,4 @@
+import { ModulIkon } from '../lib/Ikon'
 import { Link, useSearchParams } from 'react-router-dom'
 import { MODULES } from '../modules'
 import { TERIMLER } from '../content/terimler'
@@ -20,7 +21,7 @@ export default function Ara() {
   const kel = KELIMELER.filter(k => has(k[1] + ' ' + k[3]))
   const bos = !mod.length && !sure.length && !ayet.length && !terim.length && !dua.length && !kel.length
   return <Page title={`“${q}” için arama sonuçları`}>
-    {mod.length > 0 && <><h2>Modüller</h2><ul className="list">{mod.map(m => <li key={m.path}><Link to={m.path}>{m.ic} {m.ad}</Link></li>)}</ul></>}
+    {mod.length > 0 && <><h2>Modüller</h2><ul className="list">{mod.map(m => <li key={m.path}><Link to={m.path}><ModulIkon path={m.path} /> {m.ad}</Link></li>)}</ul></>}
     {sure.length > 0 && <><h2>Sureler</h2><ul className="list">{sure.map(s => <li key={s.i}><Link to={`/kuran?s=${s.i}`}>{s.i}. {s.t} ({s.m})</Link></li>)}</ul></>}
     {terim.length > 0 && <><h2>Terimler</h2><ul className="list">{terim.map(t => <li key={t[0]}><Link to={`/terimler?q=${encodeURIComponent(t[0])}`}><b>{t[0]}</b></Link>: {t[1]}</li>)}</ul></>}
     {kel.length > 0 && <><h2>Kur'an kelimeleri</h2><ul className="list">{kel.map(k => <li key={k[1]}><Link to="/kelime">{k[1]}</Link>: {k[3]}</li>)}</ul></>}

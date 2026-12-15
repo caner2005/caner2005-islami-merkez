@@ -24,8 +24,11 @@ export function useKiraat(s: number, toplam: number) {
   const [tekrar, setTekrarS] = useState(() => getLS('kiraatTekrar', 1))
   const [hata, setHata] = useState('')
   const sayac = useRef(1)
-  const st = useRef({ s, ayet, devam, tekrar, toplam, kari })
-  st.current = { s, ayet, devam, tekrar, toplam, kari }
+  const [sureTekrar, setSureTekrarS] = useState(() => getLS('sureTekrar', 1)) // 0 = sürekli
+  const [tur, setTur] = useState(1)
+  const turRef = useRef(1)
+  const st = useRef({ s, ayet, devam, tekrar, toplam, kari, sureTekrar })
+  st.current = { s, ayet, devam, tekrar, toplam, kari, sureTekrar }
 
   const cal = (a: number) => {
     const audio = el.current ?? (el.current = new Audio())
@@ -38,7 +41,9 @@ export function useKiraat(s: number, toplam: number) {
       if (c.ayet > 0 && sayac.current < c.tekrar) { sayac.current++; cal(c.ayet); return }
       sayac.current = 1
       if (c.ayet === -1) return cal(1)
-      if (c.devam && c.ayet < c.toplam) cal(c.ayet + 1); else { setCalis(false); setAyet(0) }
+      if (c.devam && c.ayet < c.toplam) cal(c.ayet + 1)
+      else if (c.devam && (c.sureTekrar === 0 || turRef.current < c.sureTekrar)) { turRef.current++; setTur(turRef.current); cal(c.s !== 1 && c.s !== 9 ? -1 : 1) }
+      else { setCalis(false); setAyet(0); turRef.current = 1; setTur(1) }
     }
     // Bağlantı anlık koptuysa 3 kez yeniden dene
     audio.onerror = () => {
@@ -49,15 +54,16 @@ export function useKiraat(s: number, toplam: number) {
     setHata(''); setAyet(a); st.current.ayet = a; setCalis(true)
     audio.play().catch(e => { if ((e as Error).name === 'NotAllowedError') { setCalis(false); setHata('Telefon sesi otomatik başlatmaya izin vermedi. ▶ düğmesine tekrar dokunun.') } })
   }
-  const baslat = (a: number) => { sayac.current = 1; cal(a === 1 && s !== 1 && s !== 9 ? -1 : a) }
+  const baslat = (a: number) => { sayac.current = 1; turRef.current = 1; setTur(1); cal(a === 1 && s !== 1 && s !== 9 ? -1 : a) }
   const duraklat = () => { el.current?.pause(); setCalis(false) }
   const surdur = () => { if (el.current && ayet && !hata) { el.current.play().catch(() => cal(ayet)); setCalis(true) } else if (ayet) cal(ayet); else baslat(1) }
-  const durdur = () => { el.current?.pause(); setCalis(false); setAyet(0) }
+  const durdur = () => { el.current?.pause(); setCalis(false); setAyet(0); turRef.current = 1; setTur(1) }
   useEffect(() => () => { el.current?.pause() }, [])
   useEffect(() => { durdur() }, [s]) // eslint-disable-line
   return {
     kari, setKari: (k: string) => { setLS('kari', k); setKariS(k); st.current.kari = k; if (ayet) { sayac.current = 1; cal(ayet) } },
-    ayet, calis, hata, devam, tekrar, baslat, duraklat, surdur, durdur,
+    ayet, calis, hata, devam, tekrar, baslat, tur, sureTekrar,
+    setSureTekrar: (v: number) => { setLS('sureTekrar', v); setSureTekrarS(v); if (v !== 1) { setLS('kiraatDevam', true); setDevamS(true) } }, duraklat, surdur, durdur,
     setDevam: (v: boolean) => { setLS('kiraatDevam', v); setDevamS(v) },
     setTekrar: (v: number) => { setLS('kiraatTekrar', v); setTekrarS(v) },
   }
@@ -65,3 +71,19 @@ export function useKiraat(s: number, toplam: number) {
 
 // Eski sürümün bozuk ses önbelleğini temizle
 if (typeof caches !== 'undefined') caches.delete('kiraat').catch(() => {})
+
+/** Tek bir ayeti seçili kâriden çalar (aynı anda tek ses; hata olursa 3 kez yeniden dener) */
+let tekEl: HTMLAudioElement | null = null
+export function ayetCal(s: number, a: number, bitti?: () => void) {
+  tekEl?.pause()
+  const u = sesUrl(getLS('kari', KARILER[0][0]), s, a); let d = 0
+  const x = tekEl = new Audio(u)
+  x.onended = () => bitti?.()
+  x.onerror = () => {
+    if (tekEl !== x) return
+    if (d < 3) { d++; setTimeout(() => { if (tekEl !== x) return; x.src = u + '?r=' + d; x.play().catch(() => {}) }, 800 * d) }
+    else { alert('Ses çalınamadı. İnternet bağlantınızı kontrol edin.'); bitti?.() }
+  }
+  x.play().catch(() => {})
+}
+export function sesDurdur() { tekEl?.pause(); tekEl = null }

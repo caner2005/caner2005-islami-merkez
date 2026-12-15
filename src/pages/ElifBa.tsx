@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Page, Tabs } from '../lib/ui'
 import { useLocal } from '../lib/store'
+import { Quiz, type Soru } from '../lib/Quiz'
+import { Volume2 } from 'lucide-react'
 
 // [harf, adı, okunuşu/ipucu]
 const HARFLER: [string, string, string][] = [
@@ -14,6 +16,28 @@ const HARFLER: [string, string, string][] = [
   ['ن', 'Nun', 'n'], ['و', 'Vav', 'v (dudaklar yuvarlanarak)'], ['ه', 'He', 'Göğüsten ince h'], ['ي', 'Ye', 'y'],
 ]
 const BAGLANMAZ = 'ادذرزو'
+// Türkçe okunuşta harflerin karşılığı ve kalın okunanlar
+const LATIN: Record<string, string> = { 'ا': '', 'ب': 'b', 'ت': 't', 'ث': 's', 'ج': 'c', 'ح': 'h', 'خ': 'h', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'ş', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': '\'', 'غ': 'ğ', 'ف': 'f', 'ق': 'k', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'و': 'v', 'ه': 'h', 'ي': 'y' }
+const KALIN = 'خصضطظغق'
+function heceler(h: string): [string, string, string][] {
+  const c = LATIN[h], k = KALIN.includes(h), e = k || h === 'ر' ? 'a' : 'e', i = k ? 'ı' : 'i', u = 'u'
+  if (h === 'ا') return [['اَ', 'e', 'Üstün'], ['اِ', 'i', 'Esre'], ['اُ', 'u', 'Ötre'], ['اٰ', 'â', 'Med']]
+  return [
+    [h + 'َ', c + e, 'Üstün'], [h + 'ِ', c + i, 'Esre'], [h + 'ُ', c + u, 'Ötre'],
+    [h + 'َا', c + 'â', 'Uzatma (elif)'], [h + 'ِي', c + 'î', 'Uzatma (ye)'], [h + 'ُو', c + 'û', 'Uzatma (vav)'],
+    ['اَ' + h + 'ْ', e + c, 'Cezm'], ['اِ' + h + 'ْ', i + c, 'Cezm'], ['اُ' + h + 'ْ', u + c, 'Cezm'],
+    [h + 'ًا', c + e + 'n', 'İki üstün'], [h + 'ٍ', c + i + 'n', 'İki esre'], [h + 'ٌ', c + u + 'n', 'İki ötre'],
+  ]
+}
+// [Arapça, okunuş, anlam] — kolaydan zora
+const KELIMELER: [string, [string, string, string][]][] = [
+  ['1. Üç harfli, harekeli', [['كَتَبَ', 'ketebe', 'yazdı'], ['خَلَقَ', 'halaka', 'yarattı'], ['جَعَلَ', 'ce\'ale', 'kıldı'], ['ذَهَبَ', 'zehebe', 'gitti'], ['فَتَحَ', 'fetaha', 'açtı'], ['سَمِعَ', 'semi\'a', 'işitti'], ['عَلِمَ', '\'alime', 'bildi'], ['نَصَرَ', 'nasara', 'yardım etti']]],
+  ['2. Tenvinli', [['حَسَنٌ', 'hasenun', 'güzel'], ['قَلَمٌ', 'kalemun', 'kalem'], ['وَلَدٌ', 'veledun', 'çocuk'], ['بَشَرٌ', 'beşerun', 'insan'], ['مَلَكٌ', 'melekun', 'melek'], ['قَمَرٌ', 'kamerun', 'ay']]],
+  ['3. Uzatmalı (med)', [['قَالَ', 'kâle', 'dedi'], ['بَابٌ', 'bâbun', 'kapı'], ['نُورٌ', 'nûrun', 'nur, ışık'], ['دِينٌ', 'dînun', 'din'], ['كِتَابٌ', 'kitâbun', 'kitap'], ['رَسُولٌ', 'rasûlun', 'elçi, peygamber'], ['سَلَامٌ', 'selâmun', 'esenlik']]],
+  ['4. Cezimli', [['قُلْ', 'kul', 'de ki'], ['مِنْ', 'min', '-den'], ['أَرْضٌ', 'ardun', 'yer, dünya'], ['يَوْمٌ', 'yevmun', 'gün'], ['عِلْمٌ', '\'ilmun', 'ilim'], ['مَسْجِدٌ', 'mescidun', 'mescit'], ['رَحْمَةٌ', 'rahmetun', 'rahmet']]],
+  ['5. Şeddeli', [['رَبٌّ', 'rabbun', 'Rab'], ['حَقٌّ', 'hakkun', 'hak, gerçek'], ['جَنَّةٌ', 'cennetun', 'cennet'], ['أُمَّةٌ', 'ümmetun', 'ümmet'], ['مُحَمَّدٌ', 'muhammedun', 'Hz. Muhammed']]],
+  ['6. Kur\'an\'dan ifadeler', [['اَللّٰهُ', 'allâhu', 'Allah'], ['اَلْحَمْدُ لِلّٰهِ', 'elhamdu lillâhi', 'hamd Allah\'a mahsustur'], ['اَلرَّحْمٰنِ الرَّح۪يمِ', 'errahmânirrahîm', 'Rahmân ve Rahîm olan'], ['رَبِّ الْعَالَم۪ينَ', 'rabbil\'âlemîn', 'âlemlerin Rabbi'], ['قُلْ هُوَ اللّٰهُ اَحَدٌ', 'kul huvallâhu ehad', 'De ki: O Allah birdir']]],
+]
 const HAREKE: [string, string, string, string][] = [
   ['Üstün (fetha)', 'بَ', 'be', 'Harfin üstüne konan eğik çizgi; "e" veya kalın harflerde "a" sesi verir.'],
   ['Esre (kesra)', 'بِ', 'bi', 'Harfin altına konan eğik çizgi; "i" veya kalın harflerde "ı" sesi verir.'],
@@ -59,7 +83,7 @@ export default function ElifBa() {
   const b = BAGLANMAZ.includes(h)
   const Ses = ({ t }: { t: string }) => ses.var_ ? <button className="star" title="Dinle (cihaz sesi)" onClick={() => ses.soyle(t)}>🔊</button> : null
   return <Page title="Elif-Ba (Çocuklar ve Yeni Başlayanlar)" source="Harf okunuşları Türkiye'deki geleneksel Elif-Ba öğretimine göredir. 🔊 düğmesi yalnızca cihazınızda Arapça ses varsa görünür ve cihazın yapay sesini kullanır; doğru telaffuz için bir hocadan öğrenmek ve hafızların kıraatini dinlemek en iyisidir.">
-    <Tabs value={tab} onChange={setTab} tabs={[['harf', 'Harfler'], ['hareke', 'Harekeler'], ['sure', 'Kısa Sureler']]} />
+    <Tabs value={tab} onChange={setTab} tabs={[['harf', 'Harfler'], ['hareke', 'Harekeler'], ['hece', 'Hece'], ['kelime', 'Kelime Oku'], ['test', 'Harf Testi'], ['sure', 'Kısa Sureler']]} />
     {tab === 'harf' && <>
       <div className="card" style={{ textAlign: 'center' }}>
         <div className="ar-box" style={{ fontSize: '5rem', lineHeight: 1.6, margin: 0 }} dir="rtl">{h}</div>
@@ -87,9 +111,40 @@ export default function ElifBa() {
       <div className="row" style={{ alignItems: 'center' }}><span className="ar-box" dir="rtl" style={{ fontSize: '2.4rem', margin: 0, padding: '0 1rem' }}>{ar}</span><span style={{ fontSize: '1.3rem' }}>Okunuşu: <b>{ok}</b></span></div>
       <p style={{ margin: 0 }}>{ac}</p>
     </div>)}
+    {tab === 'hece' && <>
+      <p className="muted">Harf seçin; harfin harekelerle nasıl okunduğunu görün. Önce Arapçayı okumaya çalışın, sonra altındaki okunuşla kontrol edin.</p>
+      <div className="row" style={{ direction: 'rtl', gap: '.3rem' }}>{HARFLER.map(([x], i) => <button key={i} onClick={() => setSec(i)} className={i === sec ? 'pri' : ''} style={{ fontFamily: 'var(--ar)', fontSize: '1.3rem', minWidth: 44 }}>{x}</button>)}</div>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(96px,1fr))' }}>{heceler(h).map(([ar, ok, tur], j) => <div key={j} className="card" style={{ margin: 0, textAlign: 'center', padding: '.5rem' }}>
+        <div className="ar-box" dir="rtl" style={{ fontSize: '2.2rem', margin: 0, padding: '.2rem' }}>{ar}</div><b style={{ fontSize: '1.15rem' }}>{ok}</b><small>{tur}</small><Ses t={ar} /></div>)}</div>
+    </>}
+    {tab === 'kelime' && <>
+      <p className="muted">Kelimeyi önce kendiniz okuyun, sonra "Okunuşu göster" ile kontrol edin.</p>
+      {KELIMELER.map(([grup, l]) => <div key={grup}><h3>{grup}</h3><div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))' }}>{l.map(([ar, ok, an]) => <Kelime key={ar} ar={ar} ok={ok} an={an} ses={ses.var_ ? ses.soyle : undefined} />)}</div></div>)}
+    </>}
+    {tab === 'test' && <HarfTesti />}
     {tab === 'sure' && <>
       <p className="muted">Ezberlemeye en kısa surelerden başlayın. Sureye dokununca Kur'an sayfası açılır; oradan ▶ ile hafızın sesinden dinleyebilir ve Hafızlık bölümünde tekrar edebilirsiniz.</p>
       <div className="grid">{KISA.map(([n, a, d]) => <Link key={n} to={`/kuran?s=${n}`} className="card" style={{ margin: 0, textDecoration: 'none', color: 'inherit' }}><b>{n}. {a} Suresi</b><br /><small className="muted">{d}</small></Link>)}</div>
     </>}
   </Page>
+}
+
+function Kelime({ ar, ok, an, ses }: { ar: string; ok: string; an: string; ses?: (t: string) => void }) {
+  const [acik, setAcik] = useState(false)
+  return <div className="card" style={{ margin: 0, textAlign: 'center' }}>
+    <div className="ar-box" dir="rtl" style={{ fontSize: '1.9rem', margin: 0, padding: '.3rem' }}>{ar}</div>
+    {acik ? <><b style={{ fontSize: '1.1rem' }}>{ok}</b><br /><small>{an}</small></> : <button onClick={() => setAcik(true)} style={{ marginTop: '.4rem' }}>Okunuşu göster</button>}
+    {ses && <button className="star" onClick={() => ses(ar)} title="Dinle (cihaz sesi)"><Volume2 size={16} /></button>}
+  </div>
+}
+
+function HarfTesti() {
+  const [tur, setTur] = useState(0)
+  const [sonuc, setSonuc] = useLocal<number | null>('elifbaTestEnIyi', null)
+  const sorular: Soru[] = useMemo(() => HARFLER.map(([h, ad]) => ({ s: h, ar: true, c: [ad, ...HARFLER.filter(x => x[1] !== ad).sort(() => Math.random() - .5).slice(0, 3).map(x => x[1])], d: 0 })).sort(() => Math.random() - .5).slice(0, 10), [tur])
+  return <div key={tur}>
+    <p className="muted">Gösterilen harfin adını bulun. 10 soru. {sonuc !== null && <>En iyi sonucunuz: <b>{sonuc}/10</b></>}</p>
+    <Quiz sorular={sorular} onEnd={d => { if (sonuc === null || d > sonuc) setSonuc(d) }} />
+    <button onClick={() => setTur(tur + 1)}>Yeni test</button>
+  </div>
 }

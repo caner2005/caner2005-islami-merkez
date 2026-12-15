@@ -6,7 +6,7 @@ export const MODULES = [
   { path: '/dua', ic: '🤲', ad: 'Dua ve Zikir', ac: '80+ dua, Esmâ-ül Hüsnâ, tesbih' },
   { path: '/namaz', ic: '🕌', ad: 'Namaz Rehberi', ac: 'Vakitler, kıble, abdest, kılınış' },
   { path: '/hafizlik', ic: '🧠', ad: 'Hafızlık Merkezi', ac: 'Ezber, tekrar ve ilerleme' },
-  { path: '/tecvid', ic: '🔤', ad: 'Tecvid Eğitimi', ac: '41 kural, vakıf işaretleri, test' },
+  { path: '/tecvid', ic: '🔤', ad: 'Tecvid Eğitimi', ac: '41 kural, sesli örnekler, test' },
   { path: '/tarih', ic: '🏛️', ad: 'İslam Tarihi', ac: 'Siyer, sahâbe, âlimler, 118 olay' },
   { path: '/yarisma', ic: '🏆', ad: 'Bilgi Yarışması', ac: '130 soru, 3 seviye, puan' },
   { path: '/tasarim', ic: '🎨', ad: 'Ayet/Hadis Tasarımcısı', ac: 'PNG/JPG görsel hazırla' },
@@ -14,7 +14,7 @@ export const MODULES = [
   { path: '/kelime', ic: '🔍', ad: 'Kur\'an Kelime Sözlüğü', ac: '114 kelime ve geçtiği ayetler' },
   { path: '/terimler', ic: '📘', ad: 'İslami Terimler', ac: '206 kavram, alfabetik' },
   { path: '/takvim', ic: '📅', ad: 'Dini Günler', ac: 'Kandiller, bayramlar, Ramazan' },
-  { path: '/elifba', ic: '👶', ad: 'Elif-Ba (Çocuk)', ac: 'Harfler, harekeler, kısa sureler' },
+  { path: '/elifba', ic: '👶', ad: 'Elif-Ba (Çocuk)', ac: 'Harfler, hece, kelime okuma, test' },
   { path: '/zekat', ic: '💰', ad: 'Zekât ve Fitre', ac: 'Nisap ve zekât hesaplayıcı' },
   { path: '/notlar', ic: '📝', ad: 'Notlarım', ac: 'Ayet, hadis ve dua notları' },
 ]
