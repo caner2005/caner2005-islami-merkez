@@ -7,19 +7,30 @@ import { getLS, setLS } from './store'
 export type BildirimAyar = { acik: boolean; dk: number; vakitler: string[]; ses: string; ozel?: Record<string, string> }
 export const VAKIT_ADLARI = ['İmsak', 'Güneş', 'Öğle', 'İkindi', 'Akşam', 'Yatsı']
 export const SESLER: [string, string][] = [
+  ['makam', 'Makamlı ezan · her vakte kendi makamı (önerilen)'],
+  ['sabah-saba', 'Sabah ezanı · Saba makamı (Fatih Koca, 4 dk)'], ['ogle-ussak', 'Öğle ezanı · Uşşak makamı (Nurettin Okumuş, 4 dk)'],
+  ['ikindi-rast', 'İkindi ezanı · Rast makamı (Nurettin Okumuş, 3,5 dk)'], ['aksam-segah', 'Akşam ezanı · Segâh makamı (Nurettin Okumuş, 2 dk)'],
+  ['yatsi-hicaz', 'Yatsı ezanı · Hicaz makamı (Nurettin Okumuş, 3,5 dk)'],
   ['ezan1', 'Ezan 1 · tam (2 dk 40 sn)'], ['ezan2', 'Ezan 2 · tam (2 dk 33 sn)'], ['ezan3', 'Ezan 3 · kısa okuyuş (1 dk 25 sn)'], ['ezan-giris', 'Ezan girişi · ilk tekbirler (31 sn)'],
   ['ney', 'Ney nağmesi (14 sn)'], ['ney-kisa', 'Kısa ney nağmesi (7 sn)'], ['zil', 'Yumuşak zil (7 sn)'], ['', 'Sessiz (yalnız bildirim)']]
-export const ezanMi = (ses: string) => ses.startsWith('ezan')
-const tamEzanMi = (ses: string) => /^ezan\d$/.test(ses)
-/** O vakte uygun sesler: Güneş namaz vakti değildir, ezan okunmaz; İmsak (sabah) için elimizde
- *  "es-salâtü hayrun mine'n-nevm" içeren sabah ezanı kaydı yok, bu yüzden yalnız ezan girişi verilir. */
-export const vakteUygun = (ad: string, ses: string) => ad === 'Güneş' ? !ezanMi(ses) : ad === 'İmsak' ? !tamEzanMi(ses) : true
-export function vakitSesi(a: BildirimAyar, ad: string) {
-  const s = a.ozel?.[ad] ?? a.ses
-  if (vakteUygun(ad, s)) return s
-  return ad === 'İmsak' ? 'ezan-giris' : 'ney-kisa'
+/** Her vakte geleneksel makamıyla okunmuş ezan */
+export const MAKAM: Record<string, string> = { İmsak: 'sabah-saba', Öğle: 'ogle-ussak', İkindi: 'ikindi-rast', Akşam: 'aksam-segah', Yatsı: 'yatsi-hicaz' }
+export const ezanMi = (ses: string) => ses.startsWith('ezan') || ses === 'makam' || Object.values(MAKAM).includes(ses)
+/** O vakte uygun sesler: Güneş namaz vakti değildir, ezan okunmaz; "es-salâtü hayrun mine'n-nevm"
+ *  içeren sabah ezanı yalnız imsakta, diğer tam ezanlar imsakta çalınmaz. */
+export const vakteUygun = (ad: string, ses: string) => {
+  if (ad === 'Güneş') return !ezanMi(ses)
+  if (ses === 'sabah-saba') return ad === 'İmsak'
+  if (ad === 'İmsak') return !ezanMi(ses) || ses === 'ezan-giris' || ses === 'makam'
+  return true
 }
-export const varsayilanAyar: BildirimAyar = { acik: false, dk: 0, vakitler: ['İmsak', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'], ses: 'ezan1' }
+export function vakitSesi(a: BildirimAyar, ad: string) {
+  let s = a.ozel?.[ad] ?? a.ses
+  if (s === 'makam') s = MAKAM[ad] || 'ney-kisa'
+  if (vakteUygun(ad, s)) return s
+  return ad === 'İmsak' ? 'sabah-saba' : 'ney-kisa'
+}
+export const varsayilanAyar: BildirimAyar = { acik: false, dk: 0, vakitler: ['İmsak', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'], ses: 'makam' }
 const ayar = () => ({ ...varsayilanAyar, ...getLS<Partial<BildirimAyar>>('bildirim', {}) })
 
 export function vakitler(gun: Date): [string, Date][] {
@@ -32,6 +43,7 @@ export function vakitler(gun: Date): [string, Date][] {
 let calan: HTMLAudioElement | null = null
 export function sesCal(ses: string) {
   sesDur(); if (!ses) return
+  if (ses === 'makam') ses = 'ogle-ussak'
   calan = new Audio(import.meta.env.BASE_URL + `ses/vakit-${ses}.mp3`); calan.play().catch(() => {})
 }
 export function sesDur() { calan?.pause(); calan = null }
@@ -82,5 +94,5 @@ export function useBildirimZamanlayici() {
 }
 export function denemeUyari(ses: string) {
   const saat = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-  bildirimGoster('Öğle vakti girdi (deneme)', `Öğle namazı vakti girdi (${saat}). Haydi namaza!`); sesCal(ses); yay({ ad: 'Öğle', saat, once: 0 })
+  bildirimGoster('Öğle vakti girdi (deneme)', `Öğle namazı vakti girdi (${saat}). Haydi namaza!`); sesCal(ses === 'makam' ? MAKAM['Öğle'] : ses); yay({ ad: 'Öğle', saat, once: 0 })
 }

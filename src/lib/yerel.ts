@@ -11,7 +11,7 @@ export const yerelMi = () => Capacitor.isNativePlatform()
 export type Hatirlatma = { ayet: boolean; ayetSaat: string; hatim: boolean; hatimSaat: string }
 export const varsayilanHatirlatma: Hatirlatma = { ayet: true, ayetSaat: '08:30', hatim: true, hatimSaat: '20:30' }
 // Her ses için ayrı bildirim kanalı (Android'de kanalın sesi sonradan değiştirilemez)
-const KANALLAR = SESLER.map(([ses, ad]) => [ses, 'Vakit uyarısı · ' + ad.split(' (')[0], ses ? 'vakit_' + ses.replace(/-/g, '_') + '.mp3' : undefined] as const)
+const KANALLAR = SESLER.filter(([ses]) => ses !== 'makam').map(([ses, ad]) => [ses, 'Vakit uyarısı · ' + ad.split(' (')[0], ses ? 'vakit_' + ses.replace(/-/g, '_') + '.mp3' : undefined] as const)
 const kanalId = (ses: string) => 'vakit-' + (ses || 'sessiz') + '-v1'
 
 let kanallarHazir = false
