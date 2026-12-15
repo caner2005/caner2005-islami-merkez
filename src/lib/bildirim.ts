@@ -44,7 +44,9 @@ let calan: HTMLAudioElement | null = null
 export function sesCal(ses: string) {
   sesDur(); if (!ses) return
   if (ses === 'makam') ses = 'ogle-ussak'
-  calan = new Audio(import.meta.env.BASE_URL + `ses/vakit-${ses}.mp3`); calan.play().catch(() => {})
+  // Android uygulamasında uzun ezanlar yalnız bildirim için (res/raw) paketlenir; ön dinleme siteden yapılır
+  const kok = Capacitor.isNativePlatform() && !/^(ney|ney-kisa|zil)$/.test(ses) ? 'https://caner2005.github.io/caner2005-islami-merkez/' : import.meta.env.BASE_URL
+  calan = new Audio(kok + `ses/vakit-${ses}.mp3`); calan.play().catch(() => {})
 }
 export function sesDur() { calan?.pause(); calan = null }
 

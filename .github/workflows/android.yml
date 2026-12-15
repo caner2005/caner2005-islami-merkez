@@ -23,6 +23,8 @@ jobs:
         env:
           CAP_BUILD: '1'
       - run: npx cap sync android
+      - name: Ezanların ikinci kopyasını çıkar (bildirim için res/raw'da zaten var)
+        run: find android/app/src/main/assets/public/ses -name 'vakit-*.mp3' ! -name 'vakit-ney*.mp3' ! -name 'vakit-zil.mp3' -delete && ls android/app/src/main/assets/public/ses
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
