@@ -27,6 +27,7 @@ export function normTr(s: string) {
 export const coz = (t: string) => {
   const o = [t]; let x = t
   if (/^[وف]/.test(x) && x.length > 3) { x = x.slice(1); o.push(x) }
+  if (x.startsWith('لل') && x.length > 4) o.push('ال' + x.slice(2), x.slice(2)) // li + el (لِلْمُؤْمِن۪ينَ)
   if (/^[بلك]/.test(x) && x.length > 4) { x = x.slice(1); o.push(x) }
   if (x.startsWith('ال') && x.length > 3) o.push(x.slice(2))
   return o
