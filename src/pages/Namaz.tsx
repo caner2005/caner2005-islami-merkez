@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalculationMethod, Coordinates, Madhab, PrayerTimes, Qibla } from 'adhan'
+import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan'
 import { SEHIRLER } from '../content/sehirler'
 import { ABDEST, NAMAZ_ADIMLAR, REKATLAR } from '../content/namaz'
 import { useLocal } from '../lib/store'
 import { NamazSekil, POZLAR } from '../lib/NamazSekil'
-import { bildirimGoster, varsayilanAyar, VAKIT_ADLARI, type BildirimAyar } from '../lib/bildirim'
+import { KiblePusula } from '../lib/Kible'
+import { denemeUyari, sesCal, sesDur, SESLER, varsayilanAyar, VAKIT_ADLARI, type BildirimAyar } from '../lib/bildirim'
 import { Page, Tabs } from '../lib/ui'
 
 type Konum = { ad: string; lat: number; lng: number; tz?: string }
@@ -77,33 +78,7 @@ function Vakitler({ k }: { k: Konum }) {
 }
 
 function Kible({ k }: { k: Konum }) {
-  const deg = Qibla(new Coordinates(k.lat, k.lng))
-  const [head, setHead] = useState<number | null>(null)
-  const [msg, setMsg] = useState('')
-  const start = async () => {
-    // iOS izin ister
-    const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }
-    if (D.requestPermission && (await D.requestPermission()) !== 'granted') return setMsg('Pusula izni verilmedi.')
-    const h = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
-      const v = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? 360 - e.alpha : null)
-      if (v != null) setHead(v)
-    }
-    window.addEventListener('deviceorientationabsolute', h as EventListener)
-    window.addEventListener('deviceorientation', h as EventListener)
-    setMsg('Telefonunuzu yere paralel tutun. Pusula bulunamazsa aşağıdaki açıyı kullanın.')
-  }
-  const rot = head == null ? deg : deg - head
-  return <div className="card" style={{ textAlign: 'center' }}>
-    <p>Kıble, <b>{k.ad}</b> için kuzeyden saat yönünde <b>{deg.toFixed(1)}°</b> açıdadır.</p>
-    <svg viewBox="0 0 200 200" width="240" height="240">
-      <circle cx="100" cy="100" r="92" fill="var(--g2)" stroke="var(--g)" strokeWidth="3" />
-      <g transform={`rotate(${head == null ? 0 : -head} 100 100)`}><text x="100" y="24" textAnchor="middle" fill="var(--tx)" fontWeight="700">K</text><text x="100" y="190" textAnchor="middle" fill="var(--tx)">G</text><text x="186" y="105" textAnchor="middle" fill="var(--tx)">D</text><text x="14" y="105" textAnchor="middle" fill="var(--tx)">B</text></g>
-      <g transform={`rotate(${rot} 100 100)`}><line x1="100" y1="100" x2="100" y2="30" stroke="var(--gold)" strokeWidth="6" strokeLinecap="round" /><text x="100" y="52" textAnchor="middle" fontSize="18">🕋</text></g>
-    </svg>
-    <p><button onClick={start}>🧭 Cihaz pusulasını kullan</button></p>
-    <p className="muted">{msg} {head != null && `Cihaz yönü: ${head.toFixed(0)}°`}</p>
-    <p className="muted">Pusula yoksa: kuzeyi bulun, ardından saat yönünde {deg.toFixed(0)}° dönün. Metal ve elektronik eşyalar pusulayı etkileyebilir.</p>
-  </div>
+  return <KiblePusula lat={k.lat} lng={k.lng} ad={k.ad} />
 }
 
 function Adimlar({ list, pozlar }: { list: [string, string][]; pozlar?: (keyof typeof POZLAR | null)[] }) {
@@ -117,24 +92,25 @@ function Ozet() {
 }
 
 function Bildirim() {
-  const [a, setA] = useLocal<BildirimAyar>('bildirim', varsayilanAyar)
+  const [a0, setA] = useLocal<BildirimAyar>('bildirim', varsayilanAyar)
+  const a = { ...varsayilanAyar, ...a0 }
   const destek = 'Notification' in window
   const [izin, setIzin] = useState(destek ? Notification.permission : 'denied')
   const ac = async (v: boolean) => {
-    if (v && destek && Notification.permission !== 'granted') { const r = await Notification.requestPermission(); setIzin(r); if (r !== 'granted') return }
+    if (v && destek && Notification.permission === 'default') setIzin(await Notification.requestPermission())
     setA({ ...a, acik: v })
   }
-  return <div className="card">
-    <h3 style={{ marginTop: 0 }}>🔔 Vakit bildirimi</h3>
-    {!destek ? <p>Bu tarayıcı bildirimleri desteklemiyor. iPhone'da önce uygulamayı "Ana Ekrana Ekle" ile kurup oradan açmanız gerekir (iOS 16.4 ve üstü).</p> : <>
-      <label className="row" style={{ margin: 0 }}><input type="checkbox" checked={a.acik && izin === 'granted'} onChange={e => ac(e.target.checked)} /> Namaz vakitlerinde bildirim gönder</label>
-      {izin === 'denied' && <p className="muted">Bildirim izni reddedilmiş. Tarayıcı/telefon ayarlarından bu site için bildirime izin verin.</p>}
-      <div className="row">
-        <label>Ne zaman: <select value={a.dk} onChange={e => setA({ ...a, dk: +e.target.value })}>{[0, 5, 10, 15, 20, 30, 45].map(d => <option key={d} value={d}>{d ? d + ' dk önce' : 'Vakit girince'}</option>)}</select></label>
-      </div>
-      <div className="row">{VAKIT_ADLARI.map(v => <label key={v}><input type="checkbox" checked={a.vakitler.includes(v)} onChange={e => setA({ ...a, vakitler: e.target.checked ? [...a.vakitler, v] : a.vakitler.filter(x => x !== v) })} /> {v}</label>)}</div>
-      {izin === 'granted' && <button onClick={() => bildirimGoster('Deneme bildirimi', 'Bildirimler çalışıyor.')}>Deneme bildirimi gönder</button>}
-      <p className="muted" style={{ marginBottom: 0 }}><small>Önemli: Ücretsiz ve sunucusuz çalıştığı için bildirimler, uygulama açıkken veya telefon onu arka planda kapatmadığı sürece gelir. Uygulama tamamen kapatılırsa (özellikle iPhone'da) bildirim gelmeyebilir; ezan vakti için tek dayanak olarak kullanmayınız.</small></p>
-    </>}
+  return <div className="card bildirim-kart">
+    <h3 style={{ marginTop: 0 }}>🔔 Vakit uyarısı (sesli)</h3>
+    <label className="row" style={{ margin: 0, fontWeight: 600 }}><input type="checkbox" checked={a.acik} onChange={e => ac(e.target.checked)} /> Namaz vakitleri girince sesli uyar</label>
+    {a.acik && destek && izin !== 'granted' && <p className="muted"><small>Bildirim izni verilmedi; uyarı yalnızca uygulama ekrandayken ses ve ekran uyarısıyla gelir. İzin için telefon ayarlarından bu uygulamaya bildirim izni verin.</small></p>}
+    <div className="row">
+      <label>Uyarı sesi: <select value={a.ses} onChange={e => setA({ ...a, ses: e.target.value })}>{SESLER.map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}</select></label>
+      {a.ses && <button onClick={() => sesCal(a.ses)}>▶ Dinle</button>}<button onClick={sesDur}>⏹</button>
+    </div>
+    <div className="row"><label>Ayrıca önceden hatırlat: <select value={a.dk} onChange={e => setA({ ...a, dk: +e.target.value })}>{[0, 5, 10, 15, 20, 30, 45].map(d => <option key={d} value={d}>{d ? d + ' dk önce' : 'Hatırlatma yok'}</option>)}</select></label></div>
+    <div className="row">{VAKIT_ADLARI.map(v => <label key={v}><input type="checkbox" checked={a.vakitler.includes(v)} onChange={e => setA({ ...a, vakitler: e.target.checked ? [...a.vakitler, v] : a.vakitler.filter(x => x !== v) })} /> {v}</label>)}</div>
+    <button onClick={() => denemeUyari(a.ses)}>Deneme uyarısı</button>
+    <p className="muted" style={{ marginBottom: 0 }}><small>Sesler bu uygulamaya özel hazırlanmış, ezan makamında (Hicaz) ney nağmeleridir; ezanın kendisi değildir. Önemli: Ücretsiz ve sunucusuz çalıştığı için uyarı, uygulama açıkken veya telefon onu arka planda kapatmadığı sürece gelir. Kapalıyken gelen bildirimlerde telefonun kendi bildirim sesi çalar. Vakit için tek dayanak olarak kullanmayınız.</small></p>
   </div>
 }

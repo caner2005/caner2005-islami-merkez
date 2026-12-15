@@ -1,6 +1,6 @@
 import { Menu, Moon, Sun } from 'lucide-react'
 import { ModulIkon } from './lib/Ikon'
-import { useBildirimZamanlayici } from './lib/bildirim'
+import { useBildirimZamanlayici, useVakitUyari } from './lib/bildirim'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES } from './modules'
@@ -59,6 +59,7 @@ function Shell() {
       {MODULES.map(m => <NavLink key={m.path} to={m.path}><ModulIkon path={m.path} /> {m.ad}</NavLink>)}
       <NavLink to="/ayarlar"><ModulIkon path="/ayarlar" /> Ayarlar</NavLink>
     </nav>
+    <VakitBanner />
     <main>
       <Suspense fallback={<Loading />}>
         <Routes>
@@ -72,3 +73,13 @@ function Shell() {
 }
 
 export default function App() { return <HashRouter><Shell /></HashRouter> }
+
+function VakitBanner() {
+  const [u, kapat] = useVakitUyari()
+  if (!u) return null
+  return <div className="vakit-banner" role="alert">
+    <div className="vb-ic">🕌</div>
+    <div style={{ flex: 1 }}><b>{u.once ? `${u.ad} vaktine ${u.once} dakika kaldı` : u.ad === 'Güneş' ? 'Güneş doğdu' : `${u.ad} vakti girdi`}</b><br /><small>{u.once ? `${u.ad} vakti ${u.saat}'de` : u.ad === 'Güneş' ? `Sabah namazının vakti çıktı (${u.saat})` : `Saat ${u.saat} · Haydi namaza!`}</small></div>
+    <button onClick={kapat}>Tamam</button>
+  </div>
+}

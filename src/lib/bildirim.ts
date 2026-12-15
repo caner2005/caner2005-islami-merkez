@@ -1,10 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan'
 import { getLS, setLS } from './store'
 
-export type BildirimAyar = { acik: boolean; dk: number; vakitler: string[] }
+export type BildirimAyar = { acik: boolean; dk: number; vakitler: string[]; ses: string }
 export const VAKIT_ADLARI = ['İmsak', 'Güneş', 'Öğle', 'İkindi', 'Akşam', 'Yatsı']
-export const varsayilanAyar: BildirimAyar = { acik: false, dk: 10, vakitler: ['İmsak', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'] }
+export const SESLER: [string, string][] = [['ney', 'Ney nağmesi (14 sn)'], ['ney-kisa', 'Kısa ney nağmesi (7 sn)'], ['zil', 'Yumuşak zil (7 sn)'], ['', 'Sessiz (yalnız bildirim)']]
+export const varsayilanAyar: BildirimAyar = { acik: false, dk: 0, vakitler: ['İmsak', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'], ses: 'ney' }
+const ayar = () => ({ ...varsayilanAyar, ...getLS<Partial<BildirimAyar>>('bildirim', {}) })
 
 export function vakitler(gun: Date): [string, Date][] {
   const k = getLS('konum', { ad: 'İstanbul', lat: 41.01, lng: 28.98 })
@@ -13,31 +15,56 @@ export function vakitler(gun: Date): [string, Date][] {
   return [['İmsak', pt.fajr], ['Güneş', pt.sunrise], ['Öğle', pt.dhuhr], ['İkindi', pt.asr], ['Akşam', pt.maghrib], ['Yatsı', pt.isha]]
 }
 
+let calan: HTMLAudioElement | null = null
+export function sesCal(ses: string) {
+  sesDur(); if (!ses) return
+  calan = new Audio(import.meta.env.BASE_URL + `ses/vakit-${ses}.mp3`); calan.play().catch(() => {})
+}
+export function sesDur() { calan?.pause(); calan = null }
+
 export async function bildirimGoster(baslik: string, govde: string) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return
-  const opt = { body: govde, icon: './icon.svg', tag: baslik }
+  const opt = { body: govde, icon: './icon.svg', badge: './icon.svg', tag: baslik, vibrate: [400, 200, 400, 200, 400], requireInteraction: true } as NotificationOptions
   const reg = await navigator.serviceWorker?.getRegistration().catch(() => undefined)
   if (reg) reg.showNotification(baslik, opt); else new Notification(baslik, opt)
 }
 
-/** Uygulama açıkken (ya da arka planda canlıyken) her 20 sn'de bir vakitleri kontrol eder */
+export type VakitUyari = { ad: string; saat: string; once: number } | null
+const dinleyiciler = new Set<(u: VakitUyari) => void>()
+const yay = (u: VakitUyari) => dinleyiciler.forEach(f => f(u))
+/** Uygulama içinde gösterilen vakit uyarısı */
+export function useVakitUyari() {
+  const [u, setU] = useState<VakitUyari>(null)
+  useEffect(() => { dinleyiciler.add(setU); return () => { dinleyiciler.delete(setU) } }, [])
+  return [u, () => { sesDur(); setU(null) }] as const
+}
+
+/** Uygulama açıkken (ya da arka planda canlıyken) her 15 sn'de bir vakitleri kontrol eder */
 export function useBildirimZamanlayici() {
   useEffect(() => {
     const kontrol = () => {
-      const a = getLS<BildirimAyar>('bildirim', varsayilanAyar)
-      if (!a.acik || !('Notification' in window) || Notification.permission !== 'granted') return
+      const a = ayar()
+      if (!a.acik) return
       const now = Date.now()
       for (const [ad, t] of vakitler(new Date())) {
         if (!a.vakitler.includes(ad)) continue
-        const hedef = t.getTime() - a.dk * 60000, anahtar = ad + t.toDateString()
-        if (now >= hedef && now - hedef < 5 * 60000 && getLS('bildirimSon', '') !== anahtar + a.dk) {
-          setLS('bildirimSon', anahtar + a.dk)
-          const saat = t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-          bildirimGoster(`${ad} vakti${a.dk ? ' yaklaşıyor' : ''}`, a.dk ? `${ad} vaktine ${a.dk} dakika kaldı (${saat}).` : `${ad} vakti girdi (${saat}).`)
+        const saat = t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+        const tetikle = (once: number) => {
+          const hedef = t.getTime() - once * 60000, anahtar = ad + t.toDateString() + ':' + once
+          if (now < hedef || now - hedef > 5 * 60000 || getLS<string[]>('bildirimGiden', []).includes(anahtar)) return
+          setLS('bildirimGiden', [...getLS<string[]>('bildirimGiden', []).slice(-30), anahtar])
+          if (once) { bildirimGoster(`${ad} vaktine ${once} dakika`, `${ad} vakti ${saat}'de girecek.`); sesCal(a.ses ? 'zil' : '') }
+          else { bildirimGoster(ad === 'Güneş' ? 'Güneş doğdu' : `${ad} vakti girdi`, ad === 'Güneş' ? `Sabah namazının vakti çıktı (${saat}).` : `${ad} namazı vakti girdi (${saat}). Haydi namaza!`); sesCal(a.ses) }
+          yay({ ad, saat, once })
         }
+        tetikle(0); if (a.dk) tetikle(a.dk)
       }
     }
-    kontrol(); const id = setInterval(kontrol, 20000)
+    kontrol(); const id = setInterval(kontrol, 15000)
     return () => clearInterval(id)
   }, [])
+}
+export function denemeUyari(ses: string) {
+  const saat = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+  bildirimGoster('Öğle vakti girdi (deneme)', `Öğle namazı vakti girdi (${saat}). Haydi namaza!`); sesCal(ses); yay({ ad: 'Öğle', saat, once: 0 })
 }
