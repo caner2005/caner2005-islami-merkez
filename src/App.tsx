@@ -65,10 +65,12 @@ function Shell() {
     </header>
     {open && <div className="shade" onClick={() => setOpen(false)} />}
     <nav className={'side' + (open ? ' open' : '')}>
-      <NavLink to="/" end><ModulIkon path="/" /> Ana Sayfa</NavLink>
-      {MODULES.map(m => <NavLink key={m.path} to={m.path}><ModulIkon path={m.path} /> {m.ad}</NavLink>)}
+      <div className="side-bas"><span className="side-logo">☪</span><div><b>İslami Dijital Merkez</b><small>Tüm bölümler</small></div></div>
+      <NavLink to="/" end className="alt-var"><ModulIkon path="/" /> Ana Sayfa</NavLink>
+      {MODULES.map(m => <NavLink key={m.path} to={m.path} className={ALT.some(a => a[0] === m.path) ? 'alt-var' : ''}><ModulIkon path={m.path} /> {m.ad}</NavLink>)}
       <NavLink to="/ayarlar"><ModulIkon path="/ayarlar" /> Ayarlar</NavLink>
     </nav>
+    <AltMenu />
     <VakitBanner />
     <Karsilama />
     <main>
@@ -85,6 +87,17 @@ function Shell() {
 }
 
 export default function App() { return <HashRouter><Shell /></HashRouter> }
+
+/** Alt menüde hep duran 5 bölüm; ortadaki büyük gösterilir */
+const ALT: [string, string][] = [['/', 'Ana Sayfa'], ['/namaz', 'Namaz'], ['/kuran', 'Kur\'an'], ['/hadis', 'Hadis'], ['/dua', 'Dua']]
+
+function AltMenu() {
+  return <nav className="alt-menu" aria-label="Ana bölümler">
+    {ALT.map(([p, ad], i) => <NavLink key={p} to={p} end={p === '/'} className={i === 2 ? 'orta' : ''}>
+      <span className="am-ic"><ModulIkon path={p} size={i === 2 ? 28 : 22} /></span><span className="am-ad">{ad}</span>
+    </NavLink>)}
+  </nav>
+}
 
 function VakitBanner() {
   const [u, kapat] = useVakitUyari()
