@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { loadQuran, loadSayfa } from '../lib/data'
 import { useHatim } from '../lib/hatim'
@@ -14,6 +14,11 @@ export default function Mushaf() {
   const p = Math.min(604, Math.max(1, Number(sp.get('p')) || ilkOkunmamis))
   const [sel, setSel] = useState('')
   useEffect(() => { setSel(''); window.scrollTo(0, 0) }, [p])
+  const dokun = useRef(0)
+  useEffect(() => { // klavyede ← sonraki, → önceki sayfa (mushaf sağdan sola)
+    const f = (e: KeyboardEvent) => { if ((e.target as HTMLElement).tagName === 'SELECT') return; if (e.key === 'ArrowLeft') setSp({ p: String(Math.min(604, p + 1)) }); if (e.key === 'ArrowRight') setSp({ p: String(Math.max(1, p - 1)) }) }
+    addEventListener('keydown', f); return () => removeEventListener('keydown', f)
+  }, [p, setSp])
   if (d.loading) return <Loading />
   if (!d.data) return <p>{d.err}</p>
   const [q, { pages, juzs }] = d.data
@@ -33,13 +38,18 @@ export default function Mushaf() {
       <select value={p} onChange={e => git(+e.target.value)}>{Array.from({ length: 604 }, (_, i) => <option key={i} value={i + 1}>Sayfa {i + 1}</option>)}</select>
       <select value="" onChange={e => git(sayfaOf(+e.target.value, 1))}><option value="">Sureye git…</option>{q.map(x => <option key={x.i} value={x.i}>{x.i}. {x.t}</option>)}</select>
     </div>
+    <div className="mushaf-sayfa" onTouchStart={e => { dokun.current = e.touches[0].clientX }} onTouchEnd={e => { const dx = e.changedTouches[0].clientX - dokun.current; if (Math.abs(dx) > 70) git(dx > 0 ? p + 1 : p - 1) }}>
+    <div className="mushaf-ust"><span>{cuz}. Cüz</span><span>{q[s0 - 1].t} Suresi</span></div>
     <div className="ar mushaf" style={{ minHeight: '60vh' }}>
       {ayetler.map(([s, a]) => <span key={s + ':' + a}>
-        {a === 1 && <span style={{ display: 'block', textAlign: 'center', margin: '.4rem 0', borderTop: '2px solid #c9a44c', borderBottom: '2px solid #c9a44c', fontSize: '.85em' }}>سُورَةُ {q[s - 1].n} <small style={{ fontFamily: 'system-ui', fontSize: '.5em' }}>({q[s - 1].t})</small></span>}
+        {a === 1 && <span className="sure-baslik">سُورَةُ {q[s - 1].n} <small>({q[s - 1].t})</small></span>}
         {a === 1 && s !== 1 && s !== 9 && <span style={{ display: 'block', textAlign: 'center' }}>بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</span>}
         <span className={'v' + (sel === s + ':' + a ? ' sel' : '')} onClick={() => setSel(sel === s + ':' + a ? '' : s + ':' + a)}>{q[s - 1].v[a - 1][0]}</span> <span className="n">﴿{AR(a)}﴾</span>{' '}
       </span>)}
     </div>
+    <div className="mushaf-alt">{AR(p)}</div>
+    </div>
+    <p className="muted" style={{ textAlign: 'center', margin: '.3rem 0' }}><small>Sayfa çevirmek için sağa/sola kaydırın (sağa kaydırma: sonraki sayfa)</small></p>
     {secili && <div className="sticky row" style={{ marginTop: '.6rem' }}><b>{q[secili[0] - 1].t} {secili[0]}:{secili[1]}</b><span style={{ flex: 1, minWidth: 200 }}>{q[secili[0] - 1].v[secili[1] - 1][1]}</span><Link to={`/kuran?s=${secili[0]}&a=${secili[1]}`}>Ayete git</Link><button onClick={() => setSel('')}>✕</button></div>}
     <div className="row" style={{ justifyContent: 'center', marginTop: '.8rem' }}>
       <button onClick={() => git(p - 1)} disabled={p <= 1}>‹ Önceki sayfa</button>

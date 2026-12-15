@@ -90,3 +90,11 @@ nav.side a{display:flex;align-items:center;gap:.55rem}
 .poz-seridi{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.4rem;margin-bottom:.8rem}
 .poz-seridi figure{margin:0;text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:.3rem}
 .poz-seridi figcaption{font-size:.8rem;font-weight:600;color:var(--g)}
+main .card p,main .list li,main .sticky p,.meal,main>p{font-size:calc(1rem * var(--trsize,1));line-height:var(--lh,1.6)}
+.mushaf-sayfa{background:#fbf5e6;border:3px double #b8913a;border-radius:10px;padding:.5rem;box-shadow:0 2px 0 #e9dcb6,0 6px 18px rgba(80,60,10,.12);touch-action:pan-y}
+.mushaf-sayfa .mushaf{border:1px solid #d9c38a;border-radius:4px;margin:0}
+.mushaf-ust{display:flex;justify-content:space-between;color:#7a5c1a;font-size:.82rem;font-weight:600;padding:0 .4rem .35rem}
+.mushaf-alt{text-align:center;color:#7a5c1a;font-family:var(--ar);font-size:1.1rem;padding-top:.2rem}
+.sure-baslik{display:block;text-align:center;margin:.5rem 0;padding:.15rem 0;border:2px solid #c9a44c;border-radius:8px;background:linear-gradient(90deg,#f3e3b5,#fbf5e6 30%,#fbf5e6 70%,#f3e3b5);font-size:.85em}
+.sure-baslik small{font-family:system-ui;font-size:.5em;color:#7a5c1a}
+[data-theme=dark] .mushaf-sayfa{background:#f3ead3}

@@ -1,5 +1,7 @@
 export type Sure = { i: number; n: string; t: string; m: string; y: string; v: [string, string][] }
-export type HadisData = { sections: Record<string, string>; h: [number, number, string, string][] }
+export type HadisSatir = [number, number, string, string] // [no, bölüm, metin, derece]
+export type HadisData = { sections: Record<string, string>; h: HadisSatir[] }
+export type HadisIndex = { b: [string, string, string, number, number, number][]; n: number } // [bölüm, Türkçe ad, İngilizce ad, adet, ilk no, son no]
 
 let quran: Promise<Sure[]> | null = null
 export function loadQuran() {
@@ -20,15 +22,6 @@ export const HADIS_KAYNAK = {
 } as const
 export type Koleksiyon = keyof typeof HADIS_KAYNAK
 
-const hc: Partial<Record<Koleksiyon, Promise<HadisData>>> = {}
-export function loadHadis(k: Koleksiyon) {
-  if (!hc[k]) {
-    hc[k] = fetch(import.meta.env.BASE_URL + `data/hadis-${k}.json`).then(r => { if (!r.ok) throw new Error('Hadis verisi yüklenemedi'); return r.json() })
-    hc[k]!.catch(() => delete hc[k])
-  }
-  return hc[k]!
-}
-
 const cache: Record<string, Promise<unknown>> = {}
 /** public/data altındaki bir JSON dosyasını bir kez yükler */
 export function loadJSON<T>(ad: string): Promise<T> {
@@ -44,3 +37,19 @@ export const MEALLER: Record<string, string> = {
 export const loadMeal = (id: string) => loadJSON<string[][]>('meal-' + id)
 export type SayfaBilgi = { pages: [number, number][]; juzs: [number, number][] }
 export const loadSayfa = () => loadJSON<SayfaBilgi>('sayfa')
+
+// Hadisler kitap (bölüm) bazında küçük dosyalardadır: data/hadis/{koleksiyon}/{bölüm}.json
+export const loadHadisIndex = (k: Koleksiyon) => loadJSON<HadisIndex>(`hadis/${k}/index`)
+export const loadHadisBolum = (k: Koleksiyon, b: string) => loadJSON<HadisSatir[]>(`hadis/${k}/${b}`)
+export const loadHadisAr = (k: Koleksiyon, b: string) => loadJSON<Record<string, string>>(`hadis/${k}/ar-${b}`)
+/** Bölümleri (6'şar paralel) yükleyip birleştirir; arama için */
+export async function loadHadisBolumler(k: Koleksiyon, bolumler: string[], ilerleme?: (yuzde: number) => void) {
+  const out: HadisSatir[][] = new Array(bolumler.length); let i = 0, biten = 0
+  const isci = async () => { while (i < bolumler.length) { const j = i++; out[j] = await loadHadisBolum(k, bolumler[j]); ilerleme?.(Math.round(++biten / bolumler.length * 100)) } }
+  await Promise.all(Array.from({ length: Math.min(6, bolumler.length) }, isci))
+  return out.flat()
+}
+export async function loadHadis(k: Koleksiyon): Promise<HadisData> {
+  const idx = await loadHadisIndex(k)
+  return { sections: Object.fromEntries(idx.b.map(b => [b[0], b[1]])), h: await loadHadisBolumler(k, idx.b.map(b => b[0])) }
+}

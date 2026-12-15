@@ -9,7 +9,7 @@ export const ABDEST: [string, string][] = [
   ['Başı meshetmek (farz)', 'Eller ıslatılarak başın en az dörtte biri meshedilir; sünnet olan başın tamamını meshetmektir.'],
   ['Kulakları ve boynu meshetmek', 'Şehadet parmaklarıyla kulakların içi, başparmaklarla arkası; ardından ellerin dış yüzüyle boyun meshedilir.'],
   ['Ayakları yıkamak (farz)', 'Önce sağ, sonra sol ayak topuklar dahil üç defa yıkanır, parmak araları sol elin küçük parmağıyla hilallenir.'],
-  ['Dua', 'Abdestten sonra kelime-i şehadet getirmek sünnettir (Müslim, Tahâret 17).'],
+  ['Dua', 'Abdestten sonra kelime-i şehadet getirmek abdestin âdâbındandır (Müslim, Tahâret 17).'],
 ]
 export const REKATLAR: string[][] = [
   ['Sabah', '2', '2', '—', '—'],
@@ -30,5 +30,5 @@ export const NAMAZ_ADIMLAR: [string, string][] = [
   ['İkinci rekât', 'Tekbirle ayağa kalkılır. Besmele, Fâtiha ve bir sure okunur; rükû ve iki secde aynı şekilde yapılır.'],
   ['Ka\'de-i ahîre (son oturuş)', 'Oturulur; Tahiyyât (Ettehiyyâtü), Salli-Bârik ve Rabbenâ duaları okunur.'],
   ['Selam', 'Önce sağa “Esselâmü aleyküm ve rahmetullâh”, sonra sola aynı şekilde selam verilir. Namaz tamamlanır.'],
-  ['Not', 'Üç ve dört rekâtlı namazlarda ikinci rekâttan sonra oturulup yalnız Tahiyyât okunur, ayağa kalkılır. Farzların üçüncü ve dördüncü rekâtlarında yalnız Fâtiha okunur.'],
+  ['Not', 'Üç ve dört rekâtlı namazlarda ikinci rekâttan sonra oturulup yalnız Tahiyyât okunur, ayağa kalkılır (ikindi ve yatsının ilk sünneti gibi gayr-i müekked sünnetlerde ilk oturuşta Salli-Bârik de okunur, üçüncü rekâtta Sübhâneke ile başlanır). Farzların üçüncü ve dördüncü rekâtlarında yalnız Fâtiha okunur.'],
 ]

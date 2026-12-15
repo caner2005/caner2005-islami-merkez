@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { KELIMELER } from '../content/kelimeler'
 import { loadQuran } from '../lib/data'
 import { anahtar, coz, normAr, normTr } from '../lib/store'
@@ -7,7 +7,7 @@ import { Loading, Page, useAsync } from '../lib/ui'
 
 
 export default function Kelime() {
-  const [q, setQ] = useState(''), [sec, setSec] = useState<number | null>(null)
+  const [q, setQ] = useState(useSearchParams()[0].get('q') || ''), [sec, setSec] = useState<number | null>(null)
   const list = KELIMELER.map((k, i) => [k, i] as const).filter(([k]) => !q || normTr(k[1] + ' ' + k[3]).includes(normTr(q)) || normAr(k[0]).includes(normAr(q)))
   return <Page title="Kur'an Kelime Sözlüğü" source="Anlamlar: Diyanet Kur'an Yolu Tefsiri ve klasik Arapça sözlükler (Râgıb el-İsfahânî, el-Müfredât) esas alınarak özetlenmiştir. “Geçtiği yerler” listesi, uygulamanın Kur'an metni üzerinde yaptığı otomatik taramadır; ön ekli hâller dahil edilir, nadiren benzer yazılışlı başka kelimeler de çıkabilir.">
     <input value={q} onChange={e => setQ(e.target.value)} placeholder="Türkçe anlam, okunuş veya Arapça kelime ara…" style={{ width: '100%', marginBottom: '.8rem' }} />

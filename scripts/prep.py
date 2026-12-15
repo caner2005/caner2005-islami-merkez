@@ -61,3 +61,7 @@ for c in ['nawawi','bukhari','muslim','tirmidhi','abudawud','nasai','ibnmajah','
   tr={x[0] for x in json.load(open(f'{O}/hadis-{c}.json'))['h']}
   ar={str(x['hadithnumber']):x['text'].strip() for x in json.load(open(f'{D}/ara-{c}.json'))['hadiths'] if x['hadithnumber'] in tr and x['text'].strip()}
   json.dump(ar,open(f'{O}/hadis-ar-{c}.json','w'),ensure_ascii=False,separators=(',',':'))
+
+# Hadis dosyalarını kitap bazında böl (hızlı yükleme için)
+import subprocess
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hadis_bol.py')], check=True)

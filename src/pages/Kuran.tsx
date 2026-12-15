@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { indirildiMi, sureIndir, sureSil } from '../lib/indir'
 import { loadMeal, loadQuran, MEALLER, type Sure } from '../lib/data'
 import { paylas } from '../lib/share'
 import { NotDugme } from '../lib/NotDugme'
@@ -98,6 +99,7 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
       <label>Her ayeti <select value={k.tekrar} onChange={e => k.setTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10, 20].map(n => <option key={n} value={n}>{n} kez</option>)}</select></label>
       {k.ayet !== 0 && k.sureTekrar !== 1 && <span className="badge">Tekrar: {k.tur}{k.sureTekrar ? ' / ' + k.sureTekrar : ''}</span>}
       {k.ayet > 0 && <span className="muted">Okunan: {k.ayet}. ayet</span>}{k.ayet === -1 && <span className="muted">Besmele</span>}
+      <IndirDugme kari={k.kari} s={s} toplam={su.v.length} />
       {k.hata && <span style={{ color: '#c64b4b' }}>{k.hata}</span>}
     </div>
     <div className="row">
@@ -115,7 +117,7 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
       <div className="row" style={{ marginBottom: 0 }}><span className="no">{i + 1}</span>{araclar(i + 1)}</div>
       {mod === 'meal' && <div className="ar ar-box">{v[0].split(' ').map((w, j) => <span key={j} className="w" onClick={() => setKel(w)}>{w} </span>)}<span className="n" style={{ color: 'var(--gold)', fontSize: '.8em' }}>﴿{AR_NUM(i + 1)}﴾</span></div>}
       {okunus && ok.data && <div className="muted" style={{ fontStyle: 'italic' }}>{ok.data[s - 1][i]}</div>}
-      <div>{meal(i + 1)}</div>
+      <div className="meal">{meal(i + 1)}</div>
     </div>)}
     {kel && <KelimeBilgi w={kel} q={q} kapat={() => setKel('')} />}
     <div className="row" style={{ marginTop: '1rem', justifyContent: 'center' }}>
@@ -135,4 +137,15 @@ function KelimeBilgi({ w, q, kapat }: { w: string; q: Sure[]; kapat: () => void 
     {sozluk ? <p style={{ margin: '.2rem 0' }}><b>{sozluk[1]}</b> (kök: {sozluk[2]}): {sozluk[3]}</p> : <p className="muted" style={{ margin: '.2rem 0' }}>Bu kelime uygulamanın sözlüğünde yok. Anlamı için ayetin mealine bakınız.</p>}
     <p style={{ margin: '.2rem 0' }}>Bu yazılışıyla Kur'an'da <b>{adet}</b> kez geçiyor. <Link to={`/kuran?t=ara&q=${encodeURIComponent(n)}`}>Geçtiği ayetleri gör →</Link></p>
   </div>
+}
+
+function IndirDugme({ kari, s, toplam }: { kari: string; s: number; toplam: number }) {
+  const [, yenile] = useState(0)
+  const [y, setY] = useState(-1)
+  const [hata, setHata] = useState('')
+  const var_ = indirildiMi(kari, s)
+  if (y >= 0) return <span className="muted">İndiriliyor… %{y}</span>
+  return var_
+    ? <span className="row" style={{ margin: 0 }}><span className="badge">✓ İnternetsiz dinlenebilir</span><button onClick={async () => { await sureSil(kari, s, toplam); yenile(x => x + 1) }}>Sil</button></span>
+    : <><button title="Bu sureyi seçili hafızın sesiyle telefona indirir" onClick={async () => { setHata(''); setY(0); try { await sureIndir(kari, s, toplam, setY) } catch (e) { setHata((e as Error).message) } setY(-1) }}>⬇ İndir</button>{hata && <span style={{ color: '#c64b4b' }}>{hata}</span>}</>
 }

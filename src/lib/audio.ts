@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getLS, setLS } from './store'
+import { indirildiMi, yerelSes } from './indir'
 
 // Ücretsiz ayet ayet kıraat arşivi: everyayah.com
 export const KARILER: [string, string][] = [
@@ -35,7 +36,9 @@ export function useKiraat(s: number, toplam: number) {
     const c = st.current
     const url = a === -1 ? sesUrl(c.kari, 1, 1) : sesUrl(c.kari, c.s, a)
     let deneme = 0
-    audio.src = url
+    const ind = indirildiMi(c.kari, c.s)
+    if (ind) yerelSes(url).then(y => { if (st.current.ayet !== a) return; audio.src = y || url; audio.play().catch(() => {}) })
+    else audio.src = url
     audio.onended = () => {
       const c = st.current
       if (c.ayet > 0 && sayac.current < c.tekrar) { sayac.current++; cal(c.ayet); return }
@@ -52,7 +55,7 @@ export function useKiraat(s: number, toplam: number) {
       setHata('Ses yüklenemedi. İnternet bağlantınızı kontrol edip ▶ ile tekrar deneyin veya başka bir kâri seçin.'); setCalis(false)
     }
     setHata(''); setAyet(a); st.current.ayet = a; setCalis(true)
-    audio.play().catch(e => { if ((e as Error).name === 'NotAllowedError') { setCalis(false); setHata('Telefon sesi otomatik başlatmaya izin vermedi. ▶ düğmesine tekrar dokunun.') } })
+    if (!ind) audio.play().catch(e => { if ((e as Error).name === 'NotAllowedError') { setCalis(false); setHata('Telefon sesi otomatik başlatmaya izin vermedi. ▶ düğmesine tekrar dokunun.') } })
   }
   const baslat = (a: number) => { sayac.current = 1; turRef.current = 1; setTur(1); cal(a === 1 && s !== 1 && s !== 9 ? -1 : a) }
   const duraklat = () => { el.current?.pause(); setCalis(false) }

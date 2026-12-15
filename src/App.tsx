@@ -35,11 +35,13 @@ function Shell() {
   useBildirimZamanlayici()
   const [theme, setTheme] = useLocal<'light' | 'dark'>('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   const [arSize] = useLocal('arSize', 1.7)
+  const [trSize] = useLocal('trSize', 1)
+  const [lh] = useLocal('satirAraligi', 1.6)
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const nav = useNavigate(), loc = useLocation()
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
-  useEffect(() => { document.documentElement.style.setProperty('--arsize', arSize + 'rem') }, [arSize])
+  useEffect(() => { const r = document.documentElement.style; r.setProperty('--arsize', arSize + 'rem'); r.setProperty('--trsize', String(trSize)); r.setProperty('--lh', String(lh)) }, [arSize, trSize, lh])
   useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [loc.pathname])
   return <>
     <header>
