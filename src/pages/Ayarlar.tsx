@@ -1,5 +1,9 @@
 import { useLocal } from '../lib/store'
 import { Page } from '../lib/ui'
+import { dosyaKaydet } from '../lib/dosya'
+import { setLS } from '../lib/store'
+import { yerelMi, varsayilanHatirlatma, type Hatirlatma } from '../lib/yerel'
+import { APK_URL } from '../lib/uygulama'
 import { hepsiniSil, indirilenler } from '../lib/indir'
 import { KARILER } from '../lib/audio'
 import { useState } from 'react'
@@ -13,7 +17,7 @@ export default function Ayarlar() {
   const disaAktar = () => {
     const d: Record<string, string> = {}
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith('idm:')) d[k] = localStorage.getItem(k)! }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' })); a.download = 'islami-merkez-yedek.json'; a.click()
+    dosyaKaydet('islami-merkez-yedek.json', new Blob([JSON.stringify(d)], { type: 'application/json' })); setLS('sonYedek', Date.now())
   }
   const iceAktar = async (f?: File) => {
     if (!f) return
@@ -28,6 +32,12 @@ export default function Ayarlar() {
       <p style={{ fontSize: `calc(1rem * ${tr})`, lineHeight: lh, background: 'var(--g2)', padding: '.6rem', borderRadius: 8 }}>Örnek metin: Rahmân ve Rahîm olan Allah'ın adıyla. Hamd, âlemlerin Rabbi Allah'a mahsustur.</p>
       <p className="ar ar-box">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</p>
     </div>
+    {yerelMi() ? <Hatirlatmalar /> : <div className="card android-kart">
+      <h2 style={{ marginTop: 0 }}>📱 Android uygulaması</h2>
+      <p>Android uygulamasında namaz vakti uyarıları <b>uygulama kapalıyken de</b> ney sesiyle gelir; günün ayeti ve hatim hatırlatmaları da eklenir. Ücretsizdir, reklamsızdır.</p>
+      <a className="btn pri" href={APK_URL}>⬇ Android uygulamasını indir (APK)</a>
+      <p className="muted"><small>Kurulum: İndirilen dosyaya dokunun. Telefon “bilinmeyen kaynaklardan yükleme” izni isterse, bu tarayıcıya izin verin ve “Yükle”ye dokunun. Uygulama, bu sitedeki aynı uygulamanın cihaza kurulan hâlidir; verileriniz (notlar, hatim vb.) yeni uygulamaya otomatik taşınmaz, Ayarlar’dan yedek alıp orada yükleyebilirsiniz. iPhone için bu sürüm yoktur.</small></p>
+    </div>}
     <div className="card">
       <h2>Verilerim</h2>
       <p className="muted">Favoriler, son okunanlar, ezber kayıtları, tesbih ve puanlarınız yalnızca bu cihazda saklanır. Başka cihaza taşımak için yedek alın.</p>
@@ -45,4 +55,15 @@ function IndirilenSureler() {
   return <div className="card"><b>İnternetsiz dinlenebilen sureler ({l.length})</b>
     <p style={{ margin: '.3rem 0' }}><small>{l.map(x => { const [k, s] = x.split('|'); return `${s}. sure (${KARILER.find(a => a[0] === k)?.[1] || k})` }).join(' · ')}</small></p>
     <button onClick={async () => { if (confirm('İndirilen tüm kıraatler silinsin mi?')) { await hepsiniSil(); setL([]) } }}>Hepsini sil</button></div>
+}
+
+function Hatirlatmalar() {
+  const [h0, setH] = useLocal<Hatirlatma>('hatirlatma', varsayilanHatirlatma)
+  const h = { ...varsayilanHatirlatma, ...h0 }
+  return <div className="card">
+    <h2 style={{ marginTop: 0 }}>⏰ Günlük hatırlatmalar</h2>
+    <div className="row"><label><input type="checkbox" checked={h.ayet} onChange={e => setH({ ...h, ayet: e.target.checked })} /> Günün ayeti</label><input type="time" value={h.ayetSaat} onChange={e => setH({ ...h, ayetSaat: e.target.value || '08:30' })} /></div>
+    <div className="row"><label><input type="checkbox" checked={h.hatim} onChange={e => setH({ ...h, hatim: e.target.checked })} /> Hatim hedefi hatırlatması (hedefe ulaşmadıysanız)</label><input type="time" value={h.hatimSaat} onChange={e => setH({ ...h, hatimSaat: e.target.value || '20:30' })} /></div>
+    <p className="muted"><small>Namaz vakti uyarıları Namaz Rehberi → Namaz Vakitleri sayfasından ayarlanır.</small></p>
+  </div>
 }

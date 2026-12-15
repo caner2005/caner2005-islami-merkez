@@ -115,3 +115,12 @@ main .card p,main .list li,main .sticky p,.meal,main>p{font-size:calc(1rem * var
 .tema-kutu canvas{width:100%;aspect-ratio:1;border-radius:9px;display:block}
 .tema-kutu.sec{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .tasarim-tuval{width:100%;height:auto;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.karsilama-arka{position:fixed;inset:0;z-index:80;background:rgba(6,30,21,.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:1rem}
+.karsilama{background:var(--card);color:var(--tx);border-radius:22px;padding:1.4rem 1.2rem;width:min(460px,100%);max-height:92vh;overflow:auto;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);border-top:5px solid var(--gold)}
+.karsilama h2{margin:.3rem 0;color:var(--g)}.karsilama .row{justify-content:center}
+.karsilama-ic{font-size:2.6rem;width:72px;height:72px;margin:.2rem auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--g2);color:var(--g)}
+.karsilama-nokta{display:flex;gap:6px;justify-content:center}.karsilama-nokta span{width:8px;height:8px;border-radius:50%;background:var(--bd)}.karsilama-nokta span.on{background:var(--g);width:22px;border-radius:4px}
+.android-kart{border-left:4px solid var(--g)}
+.gizli-kelime{font-family:var(--ar);font-size:1em;padding:0 .35rem;margin:0 .15rem;background:#e9dcb6;color:#9a7424;border:1px dashed #b8913a;border-radius:8px;line-height:1.6;vertical-align:middle}
+.ezber-test .acilan{color:#0f6b47;background:#e5f3ea;border-radius:6px}
+.dt-durum{text-align:center;border-left:4px solid var(--g)}.dt-durum.sen{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(201,166,70,.12),transparent)}

@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   base: './',
   plugins: [react(), VitePWA({
+    disable: process.env.CAP_BUILD === '1', // Android uygulamasında service worker gerekmez
     registerType: 'autoUpdate',
     manifest: { name: 'İslami Dijital Merkez', short_name: 'İslami Merkez', lang: 'tr', theme_color: '#0f6b4a', background_color: '#f7f8f5', display: 'standalone', icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }] },
     workbox: {

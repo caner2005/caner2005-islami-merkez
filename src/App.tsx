@@ -1,6 +1,8 @@
 import { Menu, Moon, Sun } from 'lucide-react'
 import { ModulIkon } from './lib/Ikon'
 import { useBildirimZamanlayici, useVakitUyari } from './lib/bildirim'
+import { planla, yerelMi } from './lib/yerel'
+import { Karsilama, YedekHatirlat } from './lib/Karsilama'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { MODULES } from './modules'
@@ -33,6 +35,14 @@ const pages: Record<string, ReturnType<typeof lazy>> = {
 
 function Shell() {
   useBildirimZamanlayici()
+  useEffect(() => { // Android: bildirimleri planla ve ilgili ayarlar değişince yenile
+    if (!yerelMi()) return
+    let t = 0; const yenile = () => { clearTimeout(t); t = window.setTimeout(planla, 1500) }
+    const ls = (e: Event) => { if (['bildirim', 'hatirlatma', 'hatim', 'konum'].includes((e as CustomEvent).detail)) yenile() }
+    const gorunur = () => { if (document.visibilityState === 'visible') yenile() }
+    planla(); addEventListener('idm-ls', ls); document.addEventListener('visibilitychange', gorunur)
+    return () => { removeEventListener('idm-ls', ls); document.removeEventListener('visibilitychange', gorunur) }
+  }, [])
   const [theme, setTheme] = useLocal<'light' | 'dark'>('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   const [arSize] = useLocal('arSize', 1.7)
   const [trSize] = useLocal('trSize', 1)
@@ -60,7 +70,9 @@ function Shell() {
       <NavLink to="/ayarlar"><ModulIkon path="/ayarlar" /> Ayarlar</NavLink>
     </nav>
     <VakitBanner />
+    <Karsilama />
     <main>
+      {loc.pathname === '/' && <YedekHatirlat />}
       <Suspense fallback={<Loading />}>
         <Routes>
           <Route path="/" element={<Home />} />

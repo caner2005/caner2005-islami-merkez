@@ -5,10 +5,12 @@ import { ABDEST, NAMAZ_ADIMLAR, REKATLAR } from '../content/namaz'
 import { useLocal } from '../lib/store'
 import { NamazSekil, POZLAR } from '../lib/NamazSekil'
 import { KiblePusula } from '../lib/Kible'
+import { KonumSec, type Konum } from '../lib/KonumSec'
+import { yerelIzin, yerelMi } from '../lib/yerel'
+import { APK_URL } from '../lib/uygulama'
 import { denemeUyari, sesCal, sesDur, SESLER, varsayilanAyar, VAKIT_ADLARI, type BildirimAyar } from '../lib/bildirim'
 import { Page, Tabs } from '../lib/ui'
 
-type Konum = { ad: string; lat: number; lng: number; tz?: string }
 let TZ: string | undefined
 const fmt = (d: Date) => d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: TZ })
 
@@ -34,22 +36,6 @@ export default function Namaz() {
   </Page>
 }
 
-function KonumSec({ k, setK }: { k: Konum; setK: (k: Konum) => void }) {
-  const [msg, setMsg] = useState('')
-  const gps = () => {
-    if (!navigator.geolocation) return setMsg('Cihazınız konum özelliğini desteklemiyor.')
-    setMsg('Konum alınıyor…')
-    navigator.geolocation.getCurrentPosition(p => { setK({ ad: 'Bulunduğum konum', lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4) }); setMsg('') }, e => setMsg('Konum alınamadı: ' + e.message))
-  }
-  return <div className="row">
-    <select value={SEHIRLER.some(s => s[0] === k.ad) ? k.ad : ''} onChange={e => { const s = SEHIRLER.find(x => x[0] === e.target.value); if (s) setK({ ad: s[0], lat: s[1], lng: s[2], tz: 'Europe/Istanbul' }) }}>
-      <option value="" disabled>Şehir seçin</option>
-      {[...SEHIRLER].sort((a, b) => a[0].localeCompare(b[0], 'tr')).map(s => <option key={s[0]}>{s[0]}</option>)}
-    </select>
-    <button onClick={gps}>📍 Konumumu kullan</button>
-    <span className="muted">{k.ad} ({k.lat}, {k.lng}) {msg}</span>
-  </div>
-}
 
 function Vakitler({ k }: { k: Konum }) {
   TZ = SEHIRLER.some(s => s[0] === k.ad) ? 'Europe/Istanbul' : undefined
@@ -96,14 +82,16 @@ function Bildirim() {
   const a = { ...varsayilanAyar, ...a0 }
   const destek = 'Notification' in window
   const [izin, setIzin] = useState(destek ? Notification.permission : 'denied')
+  const yerel = yerelMi()
   const ac = async (v: boolean) => {
-    if (v && destek && Notification.permission === 'default') setIzin(await Notification.requestPermission())
+    if (v && yerel) await yerelIzin()
+    else if (v && destek && Notification.permission === 'default') setIzin(await Notification.requestPermission())
     setA({ ...a, acik: v })
   }
   return <div className="card bildirim-kart">
     <h3 style={{ marginTop: 0 }}>🔔 Vakit uyarısı (sesli)</h3>
     <label className="row" style={{ margin: 0, fontWeight: 600 }}><input type="checkbox" checked={a.acik} onChange={e => ac(e.target.checked)} /> Namaz vakitleri girince sesli uyar</label>
-    {a.acik && destek && izin !== 'granted' && <p className="muted"><small>Bildirim izni verilmedi; uyarı yalnızca uygulama ekrandayken ses ve ekran uyarısıyla gelir. İzin için telefon ayarlarından bu uygulamaya bildirim izni verin.</small></p>}
+    {!yerel && a.acik && destek && izin !== 'granted' && <p className="muted"><small>Bildirim izni verilmedi; uyarı yalnızca uygulama ekrandayken ses ve ekran uyarısıyla gelir. İzin için telefon ayarlarından bu uygulamaya bildirim izni verin.</small></p>}
     <div className="row">
       <label>Uyarı sesi: <select value={a.ses} onChange={e => setA({ ...a, ses: e.target.value })}>{SESLER.map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}</select></label>
       {a.ses && <button onClick={() => sesCal(a.ses)}>▶ Dinle</button>}<button onClick={sesDur}>⏹</button>
@@ -111,6 +99,8 @@ function Bildirim() {
     <div className="row"><label>Ayrıca önceden hatırlat: <select value={a.dk} onChange={e => setA({ ...a, dk: +e.target.value })}>{[0, 5, 10, 15, 20, 30, 45].map(d => <option key={d} value={d}>{d ? d + ' dk önce' : 'Hatırlatma yok'}</option>)}</select></label></div>
     <div className="row">{VAKIT_ADLARI.map(v => <label key={v}><input type="checkbox" checked={a.vakitler.includes(v)} onChange={e => setA({ ...a, vakitler: e.target.checked ? [...a.vakitler, v] : a.vakitler.filter(x => x !== v) })} /> {v}</label>)}</div>
     <button onClick={() => denemeUyari(a.ses)}>Deneme uyarısı</button>
-    <p className="muted" style={{ marginBottom: 0 }}><small>Sesler bu uygulamaya özel hazırlanmış, ezan makamında (Hicaz) ney nağmeleridir; ezanın kendisi değildir. Önemli: Ücretsiz ve sunucusuz çalıştığı için uyarı, uygulama açıkken veya telefon onu arka planda kapatmadığı sürece gelir. Kapalıyken gelen bildirimlerde telefonun kendi bildirim sesi çalar. Vakit için tek dayanak olarak kullanmayınız.</small></p>
+    <p className="muted" style={{ marginBottom: 0 }}><small>Sesler bu uygulamaya özel hazırlanmış, ezan makamında (Hicaz) ney nağmeleridir; ezanın kendisi değildir. {yerel
+      ? 'Android uygulamasında uyarılar, uygulama kapalıyken de seçtiğiniz sesle gelir (önümüzdeki 7 gün planlanır; uygulamayı haftada bir açmanız yeterli). Telefon “pil tasarrufu” ayarı uygulamayı kısıtlıyorsa uyarı gecikebilir.'
+      : <>Web sürümünde uyarı yalnızca uygulama açıkken sesli gelir. <b>Kapalıyken de sesli uyarı için <a href={APK_URL}>Android uygulamasını indirin</a>.</b></>} Vakit için tek dayanak olarak kullanmayınız.</small></p>
   </div>
 }

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">İslami Dijital Merkez</string>
+    <string name="title_activity_main">İslami Dijital Merkez</string>
+    <string name="package_name">io.github.caner2005.islamimerkez</string>
+    <string name="custom_url_scheme">io.github.caner2005.islamimerkez</string>
+</resources>

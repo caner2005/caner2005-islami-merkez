@@ -15,3 +15,10 @@ export function useHatim() {
   const yeniHatim = (tamamlandi: boolean) => setH(x => ({ ...YENI, hedefGun: x.hedefGun, bitis: '', log: x.log, tamam: x.tamam + (tamamlandi ? 1 : 0), baslangic: Date.now() }))
   return { h, setH, isaretle, yeniHatim }
 }
+
+/** Bugün okunması gereken sayfa sayısı */
+export function gunlukHedef(h: Hatim) {
+  const kalan = 604 - h.okunan.length
+  const gunKalan = h.bitis ? Math.max(1, Math.ceil((+new Date(h.bitis) - +new Date(bugun())) / 86400000) + 1) : 0
+  return h.bitis ? Math.ceil(kalan / gunKalan) : h.hedefGun
+}

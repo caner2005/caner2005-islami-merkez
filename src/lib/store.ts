@@ -4,7 +4,7 @@ const P = 'idm:'
 export function getLS<T>(k: string, d: T): T {
   try { const v = localStorage.getItem(P + k); return v ? (JSON.parse(v) as T) : d } catch { return d }
 }
-export function setLS<T>(k: string, v: T) { localStorage.setItem(P + k, JSON.stringify(v)) }
+export function setLS<T>(k: string, v: T) { localStorage.setItem(P + k, JSON.stringify(v)); window.dispatchEvent(new CustomEvent('idm-ls', { detail: k })) }
 
 /** useState that persists to localStorage */
 export function useLocal<T>(k: string, d: T) {

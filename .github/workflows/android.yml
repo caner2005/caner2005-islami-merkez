@@ -1,0 +1,65 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Web derlemesi (service worker kapalı)
+        run: npm run build
+        env:
+          CAP_BUILD: '1'
+      - run: npx cap sync android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: İsteğe bağlı özel imza anahtarı (KEYSTORE_B64 sırrı varsa)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/ozel.keystore"
+            echo "IDM_KEYSTORE=$RUNNER_TEMP/ozel.keystore" >> "$GITHUB_ENV"
+          fi
+      - name: APK derle
+        working-directory: android
+        env:
+          IDM_STORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          IDM_KEY_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          [ -z "$IDM_STORE_PASS" ] && unset IDM_STORE_PASS IDM_KEY_PASS
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -PsurumKodu=${{ github.run_number }} -PsurumAdi=1.${{ github.run_number }}
+          cp app/build/outputs/apk/release/app-release.apk ../islami-merkez.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Android uygulaması 1.${{ github.run_number }}
+          make_latest: true
+          files: islami-merkez.apk
+          body: |
+            İslami Dijital Merkez — Android uygulaması (APK).
+            Telefonda bu sayfadan **islami-merkez.apk** dosyasını indirip açın; "Bilinmeyen kaynaklardan yüklemeye izin ver" sorulursa izin verin.
+            Yeni sürüm, eskisinin üzerine kurulur; verileriniz silinmez.
+      - name: Eski sürümleri temizle (son 3 kalsın)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName -q '.[].tagName' | grep '^apk-' | sort -t- -k2 -nr | tail -n +4 | while read t; do
+            gh release delete "$t" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          done

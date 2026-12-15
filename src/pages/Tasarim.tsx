@@ -4,6 +4,7 @@ import { loadQuran } from '../lib/data'
 import { useLocal } from '../lib/store'
 import { Page } from '../lib/ui'
 import { TEMALAR } from '../lib/tasarimTema'
+import { dosyaKaydet } from '../lib/dosya'
 
 const BOYUT: Record<string, [number, number]> = { 'Kare (1080×1080)': [1080, 1080], 'Hikâye (1080×1920)': [1080, 1920], 'Yatay (1200×675)': [1200, 675] }
 
@@ -67,7 +68,7 @@ export default function Tasarim() {
     ctx.shadowColor = 'transparent'
   }, [ar, tr, src, bg, boyut, fs, renk, hiza, img, karart, fontOk])
 
-  const indir = (t: 'png' | 'jpeg') => { const l = document.createElement('a'); l.download = `ayet-hadis-${Date.now()}.${t === 'png' ? 'png' : 'jpg'}`; l.href = cv.current!.toDataURL('image/' + t, .92); l.click() }
+  const indir = (t: 'png' | 'jpeg') => cv.current!.toBlob(b => b && dosyaKaydet(`ayet-hadis-${Date.now()}.${t === 'png' ? 'png' : 'jpg'}`, b), 'image/' + t, .92)
   const resim = (f?: File) => { if (!f) return; const i = new Image(); i.onload = () => setImg(i); i.src = URL.createObjectURL(f) }
 
   return <Page title="Ayet ve Hadis Tasarımcısı" source="Görsele mutlaka ayetin sure/ayet numarasını veya hadisin kaynağını ekleyin. Kaynak alanı otomatik doldurulur.">

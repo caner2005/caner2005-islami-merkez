@@ -67,6 +67,8 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
   const ok = useAsync(() => okunus ? loadMeal('latin') : Promise.resolve(null), [okunus])
   const meal = (i: number) => md.data?.[s - 1]?.[i - 1] ?? su.v[i - 1][1]
   const k = useKiraat(s, su?.v.length || 0)
+  const [takip, setTakip] = useLocal('kiraatTakip', true)
+  useEffect(() => { if (takip && k.ayet > 0) document.getElementById('a' + k.ayet)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }, [k.ayet, takip])
   useEffect(() => { if (k.ayet > 0) { document.getElementById('a' + k.ayet)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (k.calis) setLast({ s, a: k.ayet, ad: su.t }) } }, [k.ayet]) // eslint-disable-line
   useEffect(() => { setSel(0); if (a) setTimeout(() => document.getElementById('a' + a)?.scrollIntoView({ block: 'center' }), 50) }, [s, a, mod])
   useEffect(() => { if (!last || last.s !== s) setLast({ s, a: a || 1, ad: su.t }) }, [s]) // eslint-disable-line
@@ -95,6 +97,7 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
       {k.calis ? <button className="pri" onClick={k.duraklat}>⏸ Duraklat</button> : <button className="pri" onClick={k.surdur}>▶ {k.ayet ? 'Devam et' : 'Sureyi dinle'}</button>}
       {k.ayet !== 0 && <button onClick={k.durdur}>⏹</button>}
       <label><input type="checkbox" checked={k.devam} onChange={e => k.setDevam(e.target.checked)} /> Sonraki ayete geç</label>
+      <label title="Okunan ayete sayfa kendiliğinden kayar"><input type="checkbox" checked={takip} onChange={e => setTakip(e.target.checked)} /> Okunan ayeti takip et</label>
       <label>Sureyi tekrarla <select value={k.sureTekrar} onChange={e => k.setSureTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10, 20, 30, 40, 50, 100, 0].map(n => <option key={n} value={n}>{n === 0 ? 'Sürekli ∞' : n === 1 ? '1 kez' : n + ' kez'}</option>)}</select></label>
       <label>Her ayeti <select value={k.tekrar} onChange={e => k.setTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10, 20].map(n => <option key={n} value={n}>{n} kez</option>)}</select></label>
       {k.ayet !== 0 && k.sureTekrar !== 1 && <span className="badge">Tekrar: {k.tur}{k.sureTekrar ? ' / ' + k.sureTekrar : ''}</span>}

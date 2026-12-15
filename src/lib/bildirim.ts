@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan'
+import { Capacitor } from '@capacitor/core'
 import { getLS, setLS } from './store'
 
 export type BildirimAyar = { acik: boolean; dk: number; vakitler: string[]; ses: string }
@@ -53,7 +54,9 @@ export function useBildirimZamanlayici() {
           const hedef = t.getTime() - once * 60000, anahtar = ad + t.toDateString() + ':' + once
           if (now < hedef || now - hedef > 5 * 60000 || getLS<string[]>('bildirimGiden', []).includes(anahtar)) return
           setLS('bildirimGiden', [...getLS<string[]>('bildirimGiden', []).slice(-30), anahtar])
-          if (once) { bildirimGoster(`${ad} vaktine ${once} dakika`, `${ad} vakti ${saat}'de girecek.`); sesCal(a.ses ? 'zil' : '') }
+          const yerel = Capacitor.isNativePlatform() // Android uygulamasında ses ve bildirimi sistem çalar; burada yalnız ekran uyarısı
+          if (yerel) { /* yalnız ekran uyarısı */ }
+          else if (once) { bildirimGoster(`${ad} vaktine ${once} dakika`, `${ad} vakti ${saat}'de girecek.`); sesCal(a.ses ? 'zil' : '') }
           else { bildirimGoster(ad === 'Güneş' ? 'Güneş doğdu' : `${ad} vakti girdi`, ad === 'Güneş' ? `Sabah namazının vakti çıktı (${saat}).` : `${ad} namazı vakti girdi (${saat}). Haydi namaza!`); sesCal(a.ses) }
           yay({ ad, saat, once })
         }
