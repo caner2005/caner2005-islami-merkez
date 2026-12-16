@@ -61,7 +61,7 @@ const HAREKE: [string, string, string, string][] = [
   ['İki esre (tenvin)', 'بٍ', 'bin', 'Sonuna "n" sesi eklenerek okunur.'],
   ['İki ötre (tenvin)', 'بٌ', 'bun', 'Sonuna "n" sesi eklenerek okunur.'],
   ['Med (uzatma)', 'بَا بِي بُو', 'bâ bî bû', 'Harekeli harften sonra gelen elif, ye, vav sesi bir elif miktarı uzatır.'],
-  ['Medde', 'جَٓاءَ', 'câ-e', 'Dalgalı çizgi; sesi normalden daha fazla uzatır (2-5 elif).'],
+  ['Medde', 'جَٓاءَ', 'câ-e', 'Dalgalı çizgi; sesi normalden daha fazla uzatır (miktarı med çeşidine göre değişir, bk. Tecvid bölümü).'],
 ]
 const KISA: [number, string, string][] = [
   [1, 'Fâtiha', 'Her rekâtta okunan sure'], [112, 'İhlâs', 'Allah\'ın birliği'], [113, 'Felak', 'Sığınma duası'], [114, 'Nâs', 'Sığınma duası'],
