@@ -50,7 +50,7 @@ export const GORUS3: Record<string, Gorus> = {
   hanbeli: 'Mezhebin esas görüşüne göre üç talak sayılır ve bu şekilde boşamak haramdır.',
 },
 'Mahkemede boşanma kararı çıkınca dinen de boşanmış olunur mu?': {
-  hanefi: 'Klasik fıkıhta kadı; iktidarsızlık, liân ve îlâ gibi sınırlı sebeplerle eşleri ayırabilir. Kadının kocasının zararı veya nafakasızlık sebebiyle ayrılma talebi mezhepte dar tutulmuştur.',
+  hanefi: 'Klasik fıkıhta kadı; iktidarsızlık ve liân gibi sınırlı sebeplerle eşleri ayırabilir (îlâda ise dört ay dolunca kadı kararı olmadan bâin talak gerçekleşir). Kadının kocasının zararı veya nafakasızlık sebebiyle ayrılma talebi mezhepte dar tutulmuştur.',
   safii: 'Kadı; kocanın nafaka verememesi, cinsel iktidarsızlık ve bazı hastalıklar gibi sebeplerle nikâhı feshedebilir.',
   maliki: 'Kadının boşanma hakkını en geniş tutan mezheptir: kocanın zarar vermesi (şiddet, kötü muamele), nafaka vermemesi veya uzun süre kaybolması hâlinde kadı eşleri ayırır.',
   hanbeli: 'Kadı; nafaka verilmemesi, nikâha engel kusurlar ve kocanın uzun süre ortadan kaybolması gibi sebeplerle nikâhı feshedebilir.',
@@ -76,14 +76,14 @@ export const GORUS3: Record<string, Gorus> = {
 'Bir erkeğin ikinci bir eş alması günümüzde caiz midir?': {
   hanefi: 'Klasik fıkıhta eşler arasında adaleti sağlayabilecek ve geçimlerini karşılayabilecek erkeğin dörde kadar evlenmesi caizdir; adaletten korkan tek eşle yetinmelidir.',
   safii: 'Diğer mezheplerle aynı: dörde kadar caizdir; ancak mezhep, haksızlığa düşme ihtimali sebebiyle tek eşle yetinmeyi müstehap görür.',
-  maliki: 'Diğer mezheplerle aynı: adalet ve nafaka şartıyla dörde kadar caizdir. Nikâhta ikinci evlilik yapmama şartı konulursa bu şarta uyulması gerekir.',
+  maliki: 'Diğer mezheplerle aynı: adalet ve nafaka şartıyla dörde kadar caizdir. Nikâhta ikinci evlilik yapmama şartı konulması mekruh görülür; ancak ta\'lîk (evlenirse boş olsun) şeklinde bağlanırsa bağlayıcı olur.',
   hanbeli: 'Diğer mezheplerle aynı: dörde kadar caizdir. Nikâh akdinde kadın, kocanın üzerine evlenmemesini şart koşabilir; şarta uyulmazsa kadının nikâhı feshetme hakkı doğar.',
 },
 'Doğum kontrol yöntemlerini kullanmak caiz midir?': {
   hanefi: 'Klasik dönemdeki azl yöntemi hür eşin izniyle caizdir; bugünkü geçici yöntemler buna kıyas edilir.',
   safii: 'Azl, eşin izni olmasa da caizdir, ancak mekruh-ı tenzihîdir; geçici yöntemler buna kıyas edilir.',
   maliki: 'Azl, hür eşin izniyle caizdir; geçici yöntemler bu hükme kıyas edilir.',
-  hanbeli: 'Azl, hür eşin izniyle caizdir, izinsiz yapılması mekruhtur; geçici yöntemler buna kıyas edilir.',
+  hanbeli: 'Azl, hür eşin izniyle caizdir, izinsiz yapılması mezhebin muteber görüşüne göre haramdır; geçici yöntemler buna kıyas edilir.',
 },
 'Kürtaj (çocuk aldırmak) caiz midir?': {
   hanefi: 'Ruh üflenmeden (120 gün) önce geçerli bir özür bulunursa caiz görülmüş, özürsüz yapılması mekruh sayılmıştır. Ruh üflendikten sonra haramdır.',
@@ -216,7 +216,7 @@ export const GORUS3: Record<string, Gorus> = {
 },
 'Midye, karides ve kalamar yemek helal midir?': {
   hanefi: 'Deniz hayvanlarından yalnızca balık helaldir; midye ve kalamar mekruh-ı tahrîmîdir. Karidesi balık türünden sayıp helal görenler de vardır.',
-  safii: 'Mezhepte esas görüşe göre denizde yaşayan hayvanların tamamı helaldir; midye, karides ve kalamar yenir.',
+  safii: 'Mezhepte esas görüşe göre denizde yaşayan hayvanlar helaldir; midye, karides ve kalamar yenir. Kurbağa ile hem karada hem denizde yaşayan timsah ve yılan gibi hayvanlar ise haram sayılır.',
   maliki: 'Denizde yaşayan bütün hayvanlar helaldir.',
   hanbeli: 'Kurbağa, timsah ve yılan dışında deniz hayvanları helaldir; midye, karides ve kalamar yenir.',
 },

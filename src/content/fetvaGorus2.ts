@@ -262,7 +262,7 @@ export const GORUS2: Record<string, Gorus> = {
   hanbeli: 'Müstehaptır; peş peşe veya ayrı tutulması arasında fark yoktur.',
 },
 'Hangi günlerde oruç tutmak yasaktır?': {
-  hanefi: 'Ramazan ve Kurban bayramı günleri ile teşrik günlerinde oruç tahrîmen mekruhtur. Şek günü Ramazan niyetiyle ve tek başına cuma tutmak mekruhtur.',
+  hanefi: 'Ramazan ve Kurban bayramı günleri ile teşrik günlerinde oruç tahrîmen mekruhtur. Şek günü Ramazan niyetiyle oruç tutmak mekruhtur. Cuma gününü tek başına oruçla tahsis etmeyi bazı Hanefîler (Ebû Yûsuf) tenzîhen mekruh sayarken Ebû Hanîfe ve İmam Muhammed\'e göre mekruh değildir.',
   safii: 'İki bayram günü ve teşrik günlerinde tutmak haramdır; şek günü ve Şabanın ikinci yarısında âdet edinilmemiş nafile oruç da yasaktır.',
   maliki: 'İki bayram günü haramdır; Kurban bayramının 2. ve 3. günü kurban bulamayan temettu hacısı dışında tutulmaz. Tek başına cuma orucu mekruh değildir.',
   hanbeli: 'İki bayram ve teşrik günleri haramdır (kurban bulamayan hacı hariç). Tek başına cuma orucu mekruhtur.',
