@@ -13,7 +13,7 @@ export const MODULES = [
   { path: '/kutuphane', ic: '📚', ad: 'Dijital Kütüphane', ac: 'PDF kitaplar' },
   { path: '/kelime', ic: '🔍', ad: 'Kur\'an Kelime Sözlüğü', ac: '751 kelime ve geçtiği ayetler' },
   { path: '/fetva', ic: '❓', ad: 'Dinî Sorular (Fetva)', ac: 'Merak edilen sorular ve cevapları' },
-  { path: '/terimler', ic: '📘', ad: 'İslami Terimler', ac: '650 kavram, alfabetik' },
+  { path: '/terimler', ic: '📘', ad: 'İslami Terimler', ac: 'Yaklaşık 650 kavram, alfabetik' },
   { path: '/takvim', ic: '📅', ad: 'Dini Günler', ac: 'Kandiller, bayramlar, Ramazan' },
   { path: '/elifba', ic: '👶', ad: 'Elif-Ba (Çocuk)', ac: 'Harfler, hece, kelime okuma, test' },
   { path: '/zekat', ic: '💰', ad: 'Zekât ve Fitre', ac: 'Nisap ve zekât hesaplayıcı' },

@@ -34,7 +34,7 @@ for h in HARF:
     if aday: sonuc[h][k] = aday[1]
 MUK = {  # huruf-ı mukattaa: (sure, ayet, okunuş)
   'الم': (2, 1, 'Elif Lâm Mîm'), 'ص': (38, 1, 'Sâd'), 'ق': (50, 1, 'Kâf'), 'ن': (68, 1, 'Nûn'), 'طه': (20, 1, 'Tâ Hâ'),
-  'يس': (36, 1, 'Yâ Sîn'), 'طسم': (26, 1, 'Tâ Sîn Mîm'), 'حم': (40, 1, 'Hâ Mîm'), 'كهيعص': (19, 1, 'Kâf Hâ Yâ Ayn Sâd'), 'عسق': (42, 2, 'Ayn Sîn Kâf'), 'الر': (15, 1, 'Elif Lâm Râ'),
+  'يس': (36, 1, 'Yâ Sîn'), 'طسم': (26, 1, 'Tâ Sîn Mîm'), 'حم': (40, 1, 'Hâ Mîm'), 'كهيعص': (19, 1, 'Kâf Hâ Yâ Ayn Sâd'), 'الر': (15, 1, 'Elif Lâm Râ'),
 }
 muk = {}
 for iskelet, (s, a, ok) in MUK.items():

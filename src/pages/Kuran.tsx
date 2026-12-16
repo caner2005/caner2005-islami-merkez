@@ -66,6 +66,10 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
   const md = useAsync(() => mealId === 'diyanet' ? Promise.resolve(null) : loadMeal(mealId), [mealId])
   const ok = useAsync(() => okunus ? loadMeal('latin') : Promise.resolve(null), [okunus])
   const meal = (i: number) => md.data?.[s - 1]?.[i - 1] ?? su.v[i - 1][1]
+  // Bazı meallerde art arda ayetler birlikte çevrilmiştir; aynı meal her ayette tekrarlanmasın
+  const ortak = (i: number): [number, number] => { const m = meal(i); let b = i, e = i; while (b > 1 && meal(b - 1) === m) b--; while (e < su.v.length && meal(e + 1) === m) e++; return [b, e] }
+  const mealNot = (i: number) => { const [b, e] = ortak(i); return b === e ? '' : ` (${b}–${e}. ayetlerin ortak meali)` }
+  const mealKutu = (i: number) => { const [b, e] = ortak(i); if (b === e) return <div className="meal">{meal(i)}</div>; if (i === b) return <div className="meal">{meal(i)} <span className="muted" style={{ fontSize: '.85em' }}>({b}–{e}. ayetlerin ortak meali)</span></div>; return <div className="meal muted" style={{ fontSize: '.9em' }}>Bu ayetin meali, {b}–{e}. ayetlerle birlikte {b}. ayette verilmiştir.</div> }
   const k = useKiraat(s, su?.v.length || 0)
   const [takip, setTakip] = useLocal('kiraatTakip', true)
   const [kelimeTakip, setKelimeTakip] = useLocal('kelimeTakip', true)
@@ -83,7 +87,7 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
     <button className="star" title="Favori" onClick={() => tog(i)}>{isFav(i) ? '★' : '☆'}</button>
     <button className="star" title="Kaldığım yer" onClick={() => setLast({ s, a: i, ad: su.t })}>{last?.s === s && last.a === i ? '📌' : '📍'}</button>
     <Link className="star" title="Görsel hazırla" to={`/tasarim?s=${s}&a=${i}`}>🎨</Link>
-    <button className="star" title="Paylaş" onClick={() => paylas(`${su.v[i - 1][0]}\n\n${meal(i)}\n— ${su.t} Suresi, ${s}:${i} (${MEALLER[mealId]} meali)`)}>📤</button>
+    <button className="star" title="Paylaş" onClick={() => paylas(`${su.v[i - 1][0]}\n\n${meal(i)}\n— ${su.t} Suresi, ${s}:${i}${mealNot(i)} (${MEALLER[mealId]} meali)`)}>📤</button>
     <NotDugme k={`kuran:${s}:${i}`} baslik={`${su.t} ${s}:${i}`} link={`/kuran?s=${s}&a=${i}`} />
   </>
   return <Page title={`${su.i}. ${su.t} Suresi`} source={SRC}>
@@ -118,13 +122,13 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
     {besmele}
     {mod === 'mushaf' ? <>
       <div className="ar mushaf">{su.v.map((v, i) => <span key={i}><span id={'a' + (i + 1)} className={'v' + (sel === i + 1 || k.ayet === i + 1 || (!sel && !k.ayet && a === i + 1) ? ' sel' : '')} onClick={() => setSel(sel === i + 1 ? 0 : i + 1)}>{v[0].split(' ').map((w, j) => <span key={j} className="w">{j ? ' ' : ''}{w}</span>)}</span> <span className="n">﴿{AR_NUM(i + 1)}﴾</span> </span>)}</div>
-      {sel > 0 && <div className="sticky row" style={{ marginTop: '.6rem' }}><b>{su.t} {s}:{sel}</b>{araclar(sel)}<span style={{ flex: 1, minWidth: 200 }}>{meal(sel)}</span><button onClick={() => setSel(0)}>✕</button></div>}
+      {sel > 0 && <div className="sticky row" style={{ marginTop: '.6rem' }}><b>{su.t} {s}:{sel}</b>{araclar(sel)}<span style={{ flex: 1, minWidth: 200 }}>{meal(sel)}<span className="muted">{mealNot(sel)}</span></span><button onClick={() => setSel(0)}>✕</button></div>}
       <p className="muted">Bir ayete dokunarak mealini görebilir, favoriye ekleyebilir veya kaldığınız yer olarak işaretleyebilirsiniz.</p>
     </> : su.v.map((v, i) => <div key={i} id={'a' + (i + 1)} className={'ayet' + (a === i + 1 || k.ayet === i + 1 ? ' hl' : '')}>
       <div className="row" style={{ marginBottom: 0 }}><span className="no">{i + 1}</span>{araclar(i + 1)}</div>
       {mod === 'meal' && <div className="ar ar-box">{v[0].split(' ').map((w, j) => <span key={j} className="w" onClick={() => setKel(w)}>{w} </span>)}<span className="n" style={{ color: 'var(--gold)', fontSize: '.8em' }}>﴿{AR_NUM(i + 1)}﴾</span></div>}
       {okunus && ok.data && <div className="muted" style={{ fontStyle: 'italic' }}>{ok.data[s - 1][i]}</div>}
-      <div className="meal">{meal(i + 1)}</div>
+      {mealKutu(i + 1)}
     </div>)}
     {kel && <KelimeBilgi w={kel} q={q} kapat={() => setKel('')} />}
     <div className="row" style={{ marginTop: '1rem', justifyContent: 'center' }}>

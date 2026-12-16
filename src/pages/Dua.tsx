@@ -67,7 +67,7 @@ function KuranDua({ q, setQ }: { q: string; setQ: (s: string) => void }) {
       if (q && !normTr(ad + vs.map(v => v[1]).join(' ')).includes(normTr(q))) return null
       return <div className="card" key={ad}><b>{ad}</b><small> · {su.t} {s}:{a1}{a2 > a1 ? '-' + a2 : ''}</small>
         <div className="ar ar-box">{vs.map(v => v[0]).join(' ۝ ')}</div>
-        <p>{vs.map(v => v[1]).join(' ')}</p>
+        <p>{[...new Set(vs.map(v => v[1]))].join(' ')}</p>
         <small>📚 Kur'an, {su.t} {s}:{a1}{a2 > a1 ? '-' + a2 : ''} (Diyanet meali)</small> · <Link to={`/kuran?s=${s}&a=${a1}`}>Kur'an'da aç</Link>
         <div className="row" style={{ margin: '.3rem 0 0' }}><button className="star" title="Paylaş" onClick={() => paylas(`${ad}\n\n${vs.map(v => v[0]).join(' ')}\n\n${vs.map(v => v[1]).join(' ')}\n\n(${su.t} ${s}:${a1}${a2 > a1 ? '-' + a2 : ''})`)}>📤</button><NotDugme k={'dua:' + ad} baslik={ad} link={`/kuran?s=${s}&a=${a1}`} /></div>
       </div>
@@ -78,7 +78,7 @@ function KuranDua({ q, setQ }: { q: string; setQ: (s: string) => void }) {
 function Esma({ q, setQ }: { q: string; setQ: (s: string) => void }) {
   const l = ESMA.map((e, i) => [e, i] as const).filter(([e]) => !q || normTr(e[1] + ' ' + e[2]).includes(normTr(q)))
   return <>
-    <div className="note">Allah'ın güzel isimleri. “Allah'ın doksan dokuz ismi vardır; kim onları ezberleyip anlamınca yaşarsa cennete girer.” (Buhârî, Daavât 68; Müslim, Zikir 5). Bu sıralama Tirmizî, Daavât 82 rivayetine göredir.</div>
+    <div className="note">Allah'ın güzel isimleri. “Allah'ın doksan dokuz ismi vardır; kim onları ihsâ ederse (sayıp ezberler, anlamınca yaşarsa) cennete girer.” (Buhârî, Daavât 68; Müslim, Zikir 5). Bu sıralama Tirmizî, Daavât 82 rivayetine göredir.</div>
     <input value={q} onChange={e => setQ(e.target.value)} placeholder="İsim veya anlam ara…" style={{ width: '100%', marginBottom: '.8rem' }} />
     <div className="grid">{l.map(([e, i]) => <div className="card" key={i} style={{ textAlign: 'center', margin: 0 }}>
       <small className="muted">{i + 1}</small><div className="ar ar-box" style={{ textAlign: 'center', fontSize: '2rem', lineHeight: 1.8 }}>{e[0]}</div><b>{e[1]}</b><small>{e[2]}</small></div>)}</div>

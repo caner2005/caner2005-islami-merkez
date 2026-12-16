@@ -59,14 +59,14 @@ const HAREKE: [string, string, string, string][] = [
   ['Şedde', 'اَبَّ', 'ebbe', 'Harfi iki kere okutur: ilki cezimli, ikincisi harekeli.'],
   ['İki üstün (tenvin)', 'بً', 'ben', 'Sonuna "n" sesi eklenerek okunur.'],
   ['İki esre (tenvin)', 'بٍ', 'bin', 'Sonuna "n" sesi eklenerek okunur.'],
-  ['İki ötre (tenvin)', 'بٌ', 'bün', 'Sonuna "n" sesi eklenerek okunur.'],
+  ['İki ötre (tenvin)', 'بٌ', 'bun', 'Sonuna "n" sesi eklenerek okunur.'],
   ['Med (uzatma)', 'بَا بِي بُو', 'bâ bî bû', 'Harekeli harften sonra gelen elif, ye, vav sesi bir elif miktarı uzatır.'],
   ['Medde', 'جَٓاءَ', 'câ-e', 'Dalgalı çizgi; sesi normalden daha fazla uzatır (2-5 elif).'],
 ]
 const KISA: [number, string, string][] = [
   [1, 'Fâtiha', 'Her rekâtta okunan sure'], [112, 'İhlâs', 'Allah\'ın birliği'], [113, 'Felak', 'Sığınma duası'], [114, 'Nâs', 'Sığınma duası'],
   [108, 'Kevser', 'En kısa sure'], [103, 'Asr', 'Zamana yemin'], [105, 'Fîl', 'Fil olayı'], [106, 'Kureyş', 'Kureyş kabilesi'],
-  [107, 'Mâûn', 'Yardımlaşma'], [109, 'Kâfirûn', 'Din özgürlüğü'], [110, 'Nasr', 'Yardım ve fetih'], [111, 'Tebbet', 'Ebû Leheb'],
+  [107, 'Mâûn', 'Yardımlaşma'], [109, 'Kâfirûn', 'Tevhid ve şirkten uzak durma'], [110, 'Nasr', 'Yardım ve fetih'], [111, 'Tebbet', 'Ebû Leheb'],
   [97, 'Kadr', 'Kadir Gecesi'], [99, 'Zilzâl', 'Deprem'], [102, 'Tekâsür', 'Çoğalma yarışı'],
 ]
 

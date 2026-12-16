@@ -46,7 +46,7 @@ export default function Zekat() {
           <label>Kişi başı fitre (TL)<br /><input type="number" min={0} value={fitre || ''} onChange={e => setFitre(+e.target.value)} style={{ width: '100%' }} /></label>
           <label style={{ display: 'block', marginTop: '.5rem' }}>Kişi sayısı (kendiniz ve bakmakla yükümlü olduklarınız)<br /><input type="number" min={1} value={kisi} onChange={e => setKisi(Math.max(1, +e.target.value))} style={{ width: '100%' }} /></label>
           <p style={{ fontSize: '1.3rem' }}>Toplam fitre: <b>{tl(fitre * kisi)}</b></p>
-          <small>Fitre Ramazan Bayramı namazından önce verilmelidir. Zekât ve fitre; fakir, miskin, borçlu gibi Tevbe 9:60'ta sayılan kimselere verilir. Anne-baba, çocuklar ve eşe verilmez.</small>
+          <small>Fitrenin Ramazan Bayramı namazından önce (Ramazan içinde) verilmesi faziletlidir. Zekât ve fitre; fakir, miskin, borçlu gibi Tevbe 9:60'ta sayılan kimselere verilir. Anne-baba, çocuklar ve eşe verilmez.</small>
         </div>
       </div>
     </div>

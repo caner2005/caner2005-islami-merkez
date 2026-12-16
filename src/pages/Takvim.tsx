@@ -23,7 +23,7 @@ export function diniGunler(gunSayisi = 400): Gun[] {
     if (h.m === 9 && h.d === 1) ekle('Ramazan Başlangıcı', 'Ramazan orucunun ilk günü. İlk sahur önceki gece yapılır.')
     if (h.m === 9 && h.d === 26) ekle('Kadir Gecesi', '27 Ramazan gecesi (Kadr suresi). Kesin tarihi bilinmemekle birlikte bu gecede ihya edilir.', true)
     if (h.m === 9 && he.m === 10) ekle('Ramazan Bayramı Arefesi', 'Ramazan\'ın son günü.')
-    if (h.m === 10 && h.d >= 1 && h.d <= 3) ekle(`Ramazan Bayramı ${h.d}. Gün`, 'Bayram namazı sabah kılınır. Fitre bayram namazından önce verilmelidir.')
+    if (h.m === 10 && h.d >= 1 && h.d <= 3) ekle(`Ramazan Bayramı ${h.d}. Gün`, 'Bayram namazı sabah kılınır. Fitrenin bayram namazından önce verilmesi faziletlidir.')
     if (h.m === 12 && h.d === 9) ekle('Kurban Bayramı Arefesi', 'Arefe günü; sabah namazından itibaren teşrik tekbirleri başlar.')
     if (h.m === 12 && h.d >= 10 && h.d <= 13) ekle(`Kurban Bayramı ${h.d - 9}. Gün`, 'Kurban kesimi ilk üç gündür (Hanefî).')
   }
@@ -40,7 +40,7 @@ export default function Takvim() {
       const kalan = Math.round((+new Date(g.tarih).setHours(0, 0, 0, 0) - +bugun) / 86400000)
       return <li key={i} className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <span style={{ flex: 1, minWidth: 220 }}><b>{g.ad}</b><br /><small className="muted">{g.ac}</small></span>
-        <span style={{ textAlign: 'right' }}><b>{g.tarih.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' })}</b>{g.gece && <><br /><small>(o günü akşamı)</small></>}<br /><span className="badge">{kalan === 0 ? 'Bugün' : kalan === 1 ? 'Yarın' : kalan + ' gün kaldı'}</span></span>
+        <span style={{ textAlign: 'right' }}><b>{g.tarih.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' })}</b>{g.gece && <><br /><small>(o günün akşamı)</small></>}<br /><span className="badge">{kalan === 0 ? 'Bugün' : kalan === 1 ? 'Yarın' : kalan + ' gün kaldı'}</span></span>
       </li>
     })}</ul>
   </Page>
