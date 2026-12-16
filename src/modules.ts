@@ -11,7 +11,7 @@ export const MODULES = [
   { path: '/yarisma', ic: '🏆', ad: 'Bilgi Yarışması', ac: '130 soru, 3 seviye, puan' },
   { path: '/tasarim', ic: '🎨', ad: 'Ayet/Hadis Tasarımcısı', ac: 'PNG/JPG görsel hazırla' },
   { path: '/kutuphane', ic: '📚', ad: 'Dijital Kütüphane', ac: 'PDF kitaplar' },
-  { path: '/kelime', ic: '🔍', ad: 'Kur\'an Kelime Sözlüğü', ac: '311 kelime ve geçtiği ayetler' },
+  { path: '/kelime', ic: '🔍', ad: 'Kur\'an Kelime Sözlüğü', ac: '751 kelime ve geçtiği ayetler' },
   { path: '/fetva', ic: '❓', ad: 'Dinî Sorular (Fetva)', ac: 'Merak edilen sorular ve cevapları' },
   { path: '/terimler', ic: '📘', ad: 'İslami Terimler', ac: '650 kavram, alfabetik' },
   { path: '/takvim', ic: '📅', ad: 'Dini Günler', ac: 'Kandiller, bayramlar, Ramazan' },
