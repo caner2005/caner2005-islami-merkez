@@ -180,3 +180,15 @@ nav.side a.active{background:var(--g2);color:var(--g);font-weight:600;box-shadow
 .vakit-sesleri{margin:.2rem 0 .8rem;border:1px solid var(--bd);border-radius:12px;padding:.5rem .8rem;background:var(--g2)}
 .vakit-sesleri summary{cursor:pointer;font-weight:600;color:var(--g)}
 .vs-satir{margin:.5rem 0}.vs-satir b{min-width:4.5rem}.vs-satir select{flex:1;min-width:0}
+.w{border-radius:6px;transition:background .12s,color .12s,box-shadow .12s}
+.w.okunan{background:rgba(226,192,113,.55);box-shadow:0 0 0 3px rgba(226,192,113,.55);color:#5a3d00}
+.fetva{padding:.75rem .9rem}
+.fetva summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:.15rem}
+.fetva summary::-webkit-details-marker{display:none}
+.fetva summary b{color:var(--tx);font-weight:600;margin:0}
+.fetva summary:after{content:'＋';position:absolute;right:.9rem;top:.7rem;color:var(--gold);font-weight:700}
+.fetva{position:relative}.fetva[open] summary:after{content:'－'}
+.fetva summary{padding-right:1.6rem}
+.fetva .fk{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.fetva[open]{border-color:var(--gold)}
+.badge.gorus{background:#fbecd0;color:#7a5410;border:1px solid #e2c071}

@@ -8,9 +8,9 @@ import { KELIMELER } from '../content/kelimeler'
 import { anahtar, coz } from '../lib/store'
 import { normAr, normTr, useLocal } from '../lib/store'
 import { Loading, Page, Tabs, useAsync } from '../lib/ui'
-import { KARILER, useKiraat } from '../lib/audio'
+import { KARILER, KELIME_KARI, useKelimeTakip, useKiraat } from '../lib/audio'
 
-const SRC = <>Arapça metin ve Türkçe meal: Diyanet İşleri Başkanlığı meali (Tanzil.net üzerinden, <a href="https://github.com/risan/quran-json" target="_blank">quran-json</a>). Meal, ayetin anlamını tam olarak karşılamaz; bir yorumdur. Arapça metin Türk mushafı imlasına uyarlanmış, Shaikh Hamdullah Mushaf yazı tipiyle gösterilmektedir. Kıraat sesleri: <a href="https://everyayah.com" target="_blank">EveryAyah.com</a> (internet gerektirir).</>
+const SRC = <>Arapça metin ve Türkçe meal: Diyanet İşleri Başkanlığı meali (Tanzil.net üzerinden, <a href="https://github.com/risan/quran-json" target="_blank">quran-json</a>). Meal, ayetin anlamını tam olarak karşılamaz; bir yorumdur. Arapça metin Türk mushafı imlasına uyarlanmış, Shaikh Hamdullah Mushaf yazı tipiyle gösterilmektedir. Kıraat sesleri: <a href="https://everyayah.com" target="_blank">EveryAyah.com</a> (internet gerektirir). Kelime kelime takip zamanlaması: <a href="https://github.com/cpfair/quran-align" target="_blank">quran-align</a> (Collin Fair, CC BY 4.0); otomatik hizalamadır, bazı kelimelerde küçük kaymalar olabilir.</>
 type Fav = { s: number; a: number }
 
 export default function Kuran() {
@@ -68,6 +68,8 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
   const meal = (i: number) => md.data?.[s - 1]?.[i - 1] ?? su.v[i - 1][1]
   const k = useKiraat(s, su?.v.length || 0)
   const [takip, setTakip] = useLocal('kiraatTakip', true)
+  const [kelimeTakip, setKelimeTakip] = useLocal('kelimeTakip', true)
+  useKelimeTakip(k, s, kelimeTakip, takip)
   useEffect(() => { if (takip && k.ayet > 0) document.getElementById('a' + k.ayet)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }, [k.ayet, takip])
   useEffect(() => { if (k.ayet > 0) { document.getElementById('a' + k.ayet)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (k.calis) setLast({ s, a: k.ayet, ad: su.t }) } }, [k.ayet]) // eslint-disable-line
   useEffect(() => { setSel(0); if (a) setTimeout(() => document.getElementById('a' + a)?.scrollIntoView({ block: 'center' }), 50) }, [s, a, mod])
@@ -98,6 +100,8 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
       {k.ayet !== 0 && <button onClick={k.durdur}>⏹</button>}
       <label><input type="checkbox" checked={k.devam} onChange={e => k.setDevam(e.target.checked)} /> Sonraki ayete geç</label>
       <label title="Okunan ayete sayfa kendiliğinden kayar"><input type="checkbox" checked={takip} onChange={e => setTakip(e.target.checked)} /> Okunan ayeti takip et</label>
+      <label title="Okunan kelime renklenir"><input type="checkbox" checked={kelimeTakip} onChange={e => setKelimeTakip(e.target.checked)} /> Kelime kelime takip</label>
+      {kelimeTakip && !KELIME_KARI.includes(k.kari) && <small className="muted">Bu okuyucu için kelime takibi yok; Afasi, Husarî, Abdulbasit, Minşavî veya Sudeys'i seçin.</small>}
       <label>Sureyi tekrarla <select value={k.sureTekrar} onChange={e => k.setSureTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10, 20, 30, 40, 50, 100, 0].map(n => <option key={n} value={n}>{n === 0 ? 'Sürekli ∞' : n === 1 ? '1 kez' : n + ' kez'}</option>)}</select></label>
       <label>Her ayeti <select value={k.tekrar} onChange={e => k.setTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10, 20].map(n => <option key={n} value={n}>{n} kez</option>)}</select></label>
       {k.ayet !== 0 && k.sureTekrar !== 1 && <span className="badge">Tekrar: {k.tur}{k.sureTekrar ? ' / ' + k.sureTekrar : ''}</span>}
@@ -113,7 +117,7 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
     <Tabs tabs={[['meal', 'Arapça + Meal'], ['mushaf', 'Mushaf (sadece Arapça)'], ['tr', 'Sadece Meal']]} value={mod} onChange={setMod} />
     {besmele}
     {mod === 'mushaf' ? <>
-      <div className="ar mushaf">{su.v.map((v, i) => <span key={i}><span id={'a' + (i + 1)} className={'v' + (sel === i + 1 || k.ayet === i + 1 || (!sel && !k.ayet && a === i + 1) ? ' sel' : '')} onClick={() => setSel(sel === i + 1 ? 0 : i + 1)}>{v[0]}</span> <span className="n">﴿{AR_NUM(i + 1)}﴾</span> </span>)}</div>
+      <div className="ar mushaf">{su.v.map((v, i) => <span key={i}><span id={'a' + (i + 1)} className={'v' + (sel === i + 1 || k.ayet === i + 1 || (!sel && !k.ayet && a === i + 1) ? ' sel' : '')} onClick={() => setSel(sel === i + 1 ? 0 : i + 1)}>{v[0].split(' ').map((w, j) => <span key={j} className="w">{j ? ' ' : ''}{w}</span>)}</span> <span className="n">﴿{AR_NUM(i + 1)}﴾</span> </span>)}</div>
       {sel > 0 && <div className="sticky row" style={{ marginTop: '.6rem' }}><b>{su.t} {s}:{sel}</b>{araclar(sel)}<span style={{ flex: 1, minWidth: 200 }}>{meal(sel)}</span><button onClick={() => setSel(0)}>✕</button></div>}
       <p className="muted">Bir ayete dokunarak mealini görebilir, favoriye ekleyebilir veya kaldığınız yer olarak işaretleyebilirsiniz.</p>
     </> : su.v.map((v, i) => <div key={i} id={'a' + (i + 1)} className={'ayet' + (a === i + 1 || k.ayet === i + 1 ? ' hl' : '')}>

@@ -65,7 +65,7 @@ export function useKiraat(s: number, toplam: number) {
   useEffect(() => { durdur() }, [s]) // eslint-disable-line
   return {
     kari, setKari: (k: string) => { setLS('kari', k); setKariS(k); st.current.kari = k; if (ayet) { sayac.current = 1; cal(ayet) } },
-    ayet, calis, hata, devam, tekrar, baslat, tur, sureTekrar,
+    ayet, calis, hata, devam, tekrar, baslat, tur, sureTekrar, sesEl: () => el.current,
     setSureTekrar: (v: number) => { setLS('sureTekrar', v); setSureTekrarS(v); if (v !== 1) { setLS('kiraatDevam', true); setDevamS(true) } }, duraklat, surdur, durdur,
     setDevam: (v: boolean) => { setLS('kiraatDevam', v); setDevamS(v) },
     setTekrar: (v: number) => { setLS('kiraatTekrar', v); setTekrarS(v) },
@@ -90,3 +90,41 @@ export function ayetCal(s: number, a: number, bitti?: () => void) {
   x.play().catch(() => {})
 }
 export function sesDurdur() { tekEl?.pause(); tekEl = null }
+
+/** Kelime kelime takip verisi olan kâriler (quran-align, CC BY 4.0) */
+export const KELIME_KARI = ['Alafasy_128kbps', 'Husary_128kbps', 'Abdul_Basit_Murattal_192kbps', 'Minshawy_Murattal_128kbps', 'Abdurrahmaan_As-Sudais_192kbps']
+const zamanOnbellek: Record<string, Promise<number[][] | null>> = {}
+function zamanlar(kari: string, s: number) {
+  const k = kari + '/' + p3(s)
+  return zamanOnbellek[k] ??= fetch(import.meta.env.BASE_URL + 'data/kelime/' + k + '.json').then(r => r.ok ? r.json() : null).catch(() => { delete zamanOnbellek[k]; return null })
+}
+/** Okunan kelimeyi #a{ayet} içindeki .w öğelerinde "okunan" sınıfıyla işaretler (React'i her karede yeniden çizmeden) */
+export function useKelimeTakip(k: { kari: string; ayet: number; calis: boolean; sesEl: () => HTMLAudioElement | null }, s: number, acik: boolean, kaydir: boolean) {
+  useEffect(() => {
+    const temizle = () => document.querySelectorAll('.w.okunan').forEach(e => e.classList.remove('okunan'))
+    if (!acik || !k.calis || k.ayet < 1 || !KELIME_KARI.includes(k.kari)) { temizle(); return }
+    let iptal = false, id = 0, son = -1
+    zamanlar(k.kari, s).then(z => {
+      const t = z?.[k.ayet - 1]
+      if (iptal || !t || !t.length) return
+      const kelimeler = () => document.querySelectorAll<HTMLElement>('#a' + k.ayet + ' .w')
+      const adim = () => {
+        if (iptal) return
+        const ms = (k.sesEl()?.currentTime || 0) * 1000
+        let i = -1
+        for (let j = 0; j < t.length / 2; j++) { if (ms >= t[2 * j] - 60) i = j; else break }
+        if (i !== son) {
+          temizle(); son = i
+          const w = kelimeler()[i]
+          if (w) {
+            w.classList.add('okunan')
+            if (kaydir) { const r = w.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 110) w.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
+          }
+        }
+        id = requestAnimationFrame(adim)
+      }
+      adim()
+    })
+    return () => { iptal = true; cancelAnimationFrame(id); temizle() }
+  }, [k.kari, k.ayet, k.calis, s, acik, kaydir]) // eslint-disable-line
+}
