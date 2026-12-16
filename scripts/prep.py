@@ -35,7 +35,7 @@ def turk(s):
 q=json.load(open(S+'/qj/package/dist/quran_tr.json'))
 out=[{'i':s['id'],'n':s['name'],'t':s['translation'],'m':s['transliteration'],'y':s['type'],'v':[[turk(v['text']),v['translation']] for v in s['verses']]} for s in q]
 json.dump(out,open(O+'/quran.json','w'),ensure_ascii=False,separators=(',',':'))
-TR=[('Hasan Sahih','Hasen Sahih'),('Sahih - Agreed Upon','Sahih (müttefekun aleyh)'),('Isnaad','İsnadı'),('Lighairihi','li-ğayrihî'),('Mauquf','Mevkûf'),('Maqtu','Maktû'),('Daif Jiddan','Çok zayıf'),('Daif','Zayıf'),('Hasan','Hasen'),('Munkar','Münker'),('Mawdu','Mevzû'),('Shadh','Şâz'),('Sahih','Sahih')]
+TR=[('Very Daif','Çok Zayıf'),('Sahih Hadith','Sahih'),('Muquf','Mevkûf'),('Mutawatir','Mütevâtir'),('Mursal','Mürsel'),('Batil','Bâtıl'),('Malool','Muallel'),('Sanad','Senedi'),('Sahih Matn','Metni sahih'),('Sahih Bukhari','Sahih, Buhârî'),('Sahih Muslim','Sahih, Müslim'),('Hasan Sahih','Hasen Sahih'),('Sahih - Agreed Upon','Sahih (müttefekun aleyh)'),('Isnaad','İsnadı'),('Lighairihi','li-ğayrihî'),('Mauquf','Mevkûf'),('Maqtu','Maktû'),('Daif Jiddan','Çok zayıf'),('Daif','Zayıf'),('Hasan','Hasen'),('Munkar','Münker'),('Mawdu','Mevzû'),('Shadh','Şâz'),('Sahih','Sahih')]
 def grade(gs):
   if not gs: return ''
   g=next((x for x in gs if x['name']=='Al-Albani'),gs[0]); t=g['grade']
@@ -65,3 +65,4 @@ for c in ['nawawi','bukhari','muslim','tirmidhi','abudawud','nasai','ibnmajah','
 # Hadis dosyalarını kitap bazında böl (hızlı yükleme için)
 import subprocess
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hadis_bol.py')], check=True)
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hadis_temizle.py')], check=True)

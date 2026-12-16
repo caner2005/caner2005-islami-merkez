@@ -32,6 +32,20 @@ def temizle(t, var):
     t = re.sub(r"\s{2,}", ' ', t).strip()
     return t
 
+TIP = {'Maktû', 'Mevkûf', 'Mürsel'}
+def derece(g):
+    # "Zayıf İsnadı (Elbânî)" -> "İsnadı zayıf (Elbânî)", "Sahih İsnadı Maktû" -> "Maktû, isnadı sahih"
+    m = re.match(r"^(.*?)\s*(\(.*\))?$", g)
+    t, kim = m.group(1).strip(), m.group(2) or ''
+    if 'İsnadı' not in t: return g
+    once, sonra = [x.strip() for x in t.split('İsnadı', 1)]
+    if not once: return ('İsnadı ' + sonra.lower() + ' ' + kim).strip()
+    tip = [w for w in once.split() if w in TIP] + ([sonra] if sonra else [])
+    kalite = ' '.join(w for w in once.split() if w not in TIP).lower()
+    if not kalite: return g
+    yeni = (', '.join(tip) + ', isnadı ' if tip else 'İsnadı ') + kalite
+    return (yeni + ' ' + kim).strip()
+
 top = deg = 0
 ornek = []
 for k in sorted(glob.glob(D + '/*')):
@@ -42,6 +56,7 @@ for k in sorted(glob.glob(D + '/*')):
         dg = False
         for h in v:
             top += 1
+            if len(h) > 3 and h[3] != derece(h[3]): h[3] = derece(h[3]); dg = True
             y = temizle(h[2], var)
             if y != h[2]:
                 deg += 1; dg = True

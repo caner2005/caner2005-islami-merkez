@@ -89,7 +89,7 @@ function Kart({ h, kol, bolum, ar, fav, tog }: { h: HadisSatir; kol: Koleksiyon;
       <b>{kaynak}, Hadis No: {h[0]}</b>
       <span><button className="star" onClick={tog}>{fav ? '★' : '☆'}</button><button className="star" title="Paylaş" onClick={() => paylas(`${h[2]}\n\n(${kaynak}, ${h[0]})`)}>📤</button><Link className="star" to={`/tasarim?h=${encodeURIComponent(h[2].slice(0, 400))}&src=${encodeURIComponent(kaynak + ', ' + h[0])}`}>🎨</Link></span>
     </div>
-    <div className="row" style={{ margin: 0 }}>{h[3] ? <span className={'badge' + (/Zayıf|Mevzû|Münker/.test(h[3]) ? ' z' : '')} title="Hadis âliminin derecelendirmesi">{h[3]}</span> : (kol === 'bukhari' || kol === 'muslim') && <span className="badge">Sahih (Sahîhayn)</span>}
+    <div className="row" style={{ margin: 0 }}>{h[3] ? <span className={'badge' + (/zayıf|mevzû|münker|bâtıl|muallel/i.test(h[3]) ? ' z' : '')} title="Hadis âliminin derecelendirmesi">{h[3]}</span> : (kol === 'bukhari' || kol === 'muslim') && <span className="badge">Sahih (Sahîhayn)</span>}
       {bolum && <small>Bölüm: {bolum}</small>}</div>
     {ar && <div className="ar-box" dir="rtl" lang="ar" style={{ fontSize: '1.35rem' }}>{ar}</div>}
     <p style={{ marginBottom: 0 }}>{h[2]}</p>

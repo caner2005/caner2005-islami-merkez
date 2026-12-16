@@ -64,12 +64,17 @@ function KuranDua({ q, setQ }: { q: string; setQ: (s: string) => void }) {
     <input value={q} onChange={e => setQ(e.target.value)} placeholder="Dua ara…" style={{ width: '100%', marginBottom: '.8rem' }} />
     {KURAN_DUALARI.map(([ad, s, a1, a2]) => {
       const su = data[s - 1], vs = su.v.slice(a1 - 1, a2)
+      // Diyanet mealinde bazı ayetler komşularıyla birlikte çevrilmiştir; meal dua aralığının dışına taşıyorsa belirt
+      let gb = a1, ge = a2
+      while (gb > 1 && su.v[gb - 2][1] === su.v[a1 - 1][1]) gb--
+      while (ge < su.v.length && su.v[ge][1] === su.v[a2 - 1][1]) ge++
+      const mealMetni = [...new Set(vs.map(v => v[1]))].join(' ')
       if (q && !normTr(ad + vs.map(v => v[1]).join(' ')).includes(normTr(q))) return null
       return <div className="card" key={ad}><b>{ad}</b><small> · {su.t} {s}:{a1}{a2 > a1 ? '-' + a2 : ''}</small>
         <div className="ar ar-box">{vs.map(v => v[0]).join(' ۝ ')}</div>
-        <p>{[...new Set(vs.map(v => v[1]))].join(' ')}</p>
+        <p>{mealMetni}{(gb < a1 || ge > a2) && <small className="muted"> (Bu meal, {gb}–{ge}. ayetlerin ortak mealidir.)</small>}</p>
         <small>📚 Kur'an, {su.t} {s}:{a1}{a2 > a1 ? '-' + a2 : ''} (Diyanet meali)</small> · <Link to={`/kuran?s=${s}&a=${a1}`}>Kur'an'da aç</Link>
-        <div className="row" style={{ margin: '.3rem 0 0' }}><button className="star" title="Paylaş" onClick={() => paylas(`${ad}\n\n${vs.map(v => v[0]).join(' ')}\n\n${vs.map(v => v[1]).join(' ')}\n\n(${su.t} ${s}:${a1}${a2 > a1 ? '-' + a2 : ''})`)}>📤</button><NotDugme k={'dua:' + ad} baslik={ad} link={`/kuran?s=${s}&a=${a1}`} /></div>
+        <div className="row" style={{ margin: '.3rem 0 0' }}><button className="star" title="Paylaş" onClick={() => paylas(`${ad}\n\n${vs.map(v => v[0]).join(' ')}\n\n${mealMetni}\n\n(${su.t} ${s}:${a1}${a2 > a1 ? '-' + a2 : ''})`)}>📤</button><NotDugme k={'dua:' + ad} baslik={ad} link={`/kuran?s=${s}&a=${a1}`} /></div>
       </div>
     })}
   </>
