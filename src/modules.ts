@@ -7,7 +7,7 @@ export const MODULES = [
   { path: '/namaz', ic: '🕌', ad: 'Namaz Rehberi', ac: 'Vakitler, kıble, abdest, kılınış' },
   { path: '/hafizlik', ic: '🧠', ad: 'Hafızlık Merkezi', ac: 'Ezber, tekrar ve ilerleme' },
   { path: '/tecvid', ic: '🔤', ad: 'Tecvid Eğitimi', ac: '41 kural, sesli örnekler, test' },
-  { path: '/tarih', ic: '🏛️', ad: 'İslam Tarihi', ac: 'Siyer, sahâbe, âlimler, 118 olay' },
+  { path: '/tarih', ic: '🏛️', ad: 'İslam Tarihi', ac: 'Siyer, sahâbe, âlimler, 308 olay' },
   { path: '/yarisma', ic: '🏆', ad: 'Bilgi Yarışması', ac: '130 soru, 3 seviye, puan' },
   { path: '/tasarim', ic: '🎨', ad: 'Ayet/Hadis Tasarımcısı', ac: 'PNG/JPG görsel hazırla' },
   { path: '/kutuphane', ic: '📚', ad: 'Dijital Kütüphane', ac: 'PDF kitaplar' },
