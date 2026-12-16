@@ -199,3 +199,13 @@ nav.side a.active{background:var(--g2);color:var(--g);font-weight:600;box-shadow
 .hafiz-dugme small{font-size:.72rem;color:#7a5410}
 .hafiz-dugme.calisiyor{background:#f3e2b3;box-shadow:0 0 0 3px rgba(226,192,113,.5)}
 .mahrec-kart .ar{color:var(--g)}
+.kaynak-sec{display:flex;gap:.3rem;flex-wrap:wrap;margin:.6rem 0 .2rem}
+.kaynak-sec button{border-radius:999px;padding:.22rem .7rem;font-size:.85rem}
+.kaynak-sec button.on{background:var(--g);border-color:var(--g);color:#fff}
+.kaynak-sec button.bos:not(.on){opacity:.55}
+.kaynak-ad{display:block;color:var(--gold);font-weight:600;font-size:.78rem}
+.fetva .link{border:0;background:none;color:var(--g);padding:0;text-decoration:underline;font-size:.9rem}
+.karsilastir{margin:.5rem 0;display:grid;gap:.45rem;font-size:.92rem}
+.karsilastir>div{background:var(--g2);border-radius:10px;padding:.45rem .65rem}
+.karsilastir b{display:inline;color:var(--g)}
+.kaynak-genel{gap:.3rem;font-size:.9rem}.kaynak-genel button{border-radius:999px;padding:.25rem .75rem}
