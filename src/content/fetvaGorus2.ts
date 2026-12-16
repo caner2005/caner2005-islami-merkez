@@ -35,7 +35,7 @@ export const GORUS2: Record<string, Gorus> = {
 'Unutarak yiyip içmek orucu bozar mı?': {
   hanefi: 'Bozmaz. Unutarak yiyen kişi hatırlayınca hemen bırakır ve orucuna devam eder.',
   safii: 'Bozmaz; az veya çok olması fark etmez (en sahih görüş). Hatırlayınca bırakıp devam eder.',
-  maliki: 'Farz oruçta unutarak yiyip içmek orucu bozar ve kaza gerekir, keffaret gerekmez. Nafile oruçta bozmaz.',
+  maliki: 'Farz oruçta unutarak yiyip içmek orucu bozar ve kaza gerekir, kefaret gerekmez. Nafile oruçta bozmaz.',
   hanbeli: 'Unutarak yiyip içmek bozmaz. (Ancak mezhepte unutarak cinsel ilişkinin orucu bozduğu kabul edilir.)',
 },
 'Oruçluyken diş fırçalanır mı?': {
@@ -120,22 +120,22 @@ export const GORUS2: Record<string, Gorus> = {
   hanbeli: 'Diğer mezheplerle aynı: ihtilam orucu bozmaz.',
 },
 'Oruçluyken eşini öpmek orucu bozar mı?': {
-  hanefi: 'Meni gelmedikçe bozmaz; kendine güvenmeyen için mekruhtur. Meni gelirse kaza gerekir, keffaret gerekmez.',
+  hanefi: 'Meni gelmedikçe bozmaz; kendine güvenmeyen için mekruhtur. Meni gelirse kaza gerekir, kefaret gerekmez.',
   safii: 'Meni gelmedikçe bozmaz; şehvetini harekete geçirecek kişiye haramdır. Meni gelirse kaza gerekir.',
-  maliki: 'Mekruhtur. Mezi gelirse kaza, öpmeye devam ederek meni gelirse kaza ile birlikte keffaret gerekir.',
-  hanbeli: 'Meni veya mezi gelirse oruç bozulur ve kaza gerekir; keffaret gerekmez.',
+  maliki: 'Mekruhtur. Mezi gelirse kaza, öpmeye devam ederek meni gelirse kaza ile birlikte kefaret gerekir.',
+  hanbeli: 'Meni veya mezi gelirse oruç bozulur ve kaza gerekir; kefaret gerekmez.',
 },
-'Oruç keffareti hangi durumlarda gerekir?': {
-  hanefi: 'Ramazan orucunu mazeretsiz olarak bilerek yemek, içmek veya cinsel ilişki ile bozan kişiye kaza ile birlikte keffaret gerekir.',
-  safii: 'Keffaret yalnızca Ramazan orucunu bilerek cinsel ilişki ile bozana gerekir; yeme içmede sadece kaza gerekir.',
-  maliki: 'Ramazan orucunu mazeretsiz ve bilerek yeme, içme veya cinsel ilişki ile bozana keffaret gerekir.',
-  hanbeli: 'Keffaret yalnızca Ramazan gündüzünde cinsel ilişki ile gerekir; mezhepte unutarak olsa bile keffaret gerektiği kabul edilir.',
+'Oruç kefareti hangi durumlarda gerekir?': {
+  hanefi: 'Ramazan orucunu mazeretsiz olarak bilerek yemek, içmek veya cinsel ilişki ile bozan kişiye kaza ile birlikte kefaret gerekir.',
+  safii: 'Kefaret yalnızca Ramazan orucunu bilerek cinsel ilişki ile bozana gerekir; yeme içmede sadece kaza gerekir.',
+  maliki: 'Ramazan orucunu mazeretsiz ve bilerek yeme, içme veya cinsel ilişki ile bozana kefaret gerekir.',
+  hanbeli: 'Kefaret yalnızca Ramazan gündüzünde cinsel ilişki ile gerekir; mezhepte unutarak olsa bile kefaret gerektiği kabul edilir.',
 },
-'Oruç keffareti nasıl ödenir?': {
+'Oruç kefareti nasıl ödenir?': {
   hanefi: 'Sırasıyla: köle azat etmek, gücü yetmezse peş peşe 60 gün oruç, buna da gücü yetmezse 60 fakiri doyurmak.',
   safii: 'Sırasıyla köle azadı, peş peşe 60 gün oruç, 60 fakire birer müd yiyecek vermek.',
   maliki: 'Köle azadı, 60 gün oruç veya 60 fakiri doyurmak arasında serbesttir; en faziletlisi fakirleri doyurmaktır.',
-  hanbeli: 'Sırasıyla köle azadı, peş peşe 60 gün oruç, 60 fakiri doyurmak; hiçbirine gücü yetmezse keffaret düşer.',
+  hanbeli: 'Sırasıyla köle azadı, peş peşe 60 gün oruç, 60 fakiri doyurmak; hiçbirine gücü yetmezse kefaret düşer.',
 },
 'Kaza orucu ne zaman ve nasıl tutulur?': {
   hanefi: 'Yasak günler dışında her zaman tutulur, peş peşe olması şart değildir. Gelecek Ramazana kadar geciktirmek fidye gerektirmez.',
@@ -202,9 +202,9 @@ export const GORUS2: Record<string, Gorus> = {
   hanbeli: 'Oruca başlar; ciddi zarar korkusu doğarsa bozar ve kaza eder.',
 },
 'Sigara içmek orucu bozar mı?': {
-  hanefi: 'Sonraki dönem Hanefî âlimleri sigaranın orucu bozduğunu belirtmiş; bilerek içene kaza ile birlikte keffaret gerektiğini söylemiştir.',
+  hanefi: 'Sonraki dönem Hanefî âlimleri sigaranın orucu bozduğunu belirtmiş; bilerek içene kaza ile birlikte kefaret gerektiğini söylemiştir.',
   safii: 'Sonraki dönem Şâfiî âlimlerine göre bilerek sigara içmek orucu bozar ve kaza gerekir.',
-  maliki: 'Sigara orucu bozar; Ramazanda bilerek içene kaza ile birlikte keffaret de gerekir.',
+  maliki: 'Sigara orucu bozar; Ramazanda bilerek içene kaza ile birlikte kefaret de gerekir.',
   hanbeli: 'Sonraki dönem Hanbelî âlimlerine göre sigara orucu bozar ve kaza gerekir.',
 },
 'Oruçluyken parfüm sürmek veya güzel koku koklamak orucu bozar mı?': {
@@ -238,7 +238,7 @@ export const GORUS2: Record<string, Gorus> = {
   hanbeli: 'Su içeri girmedikçe bozmaz; suya dalarken içeri su kaçarsa oruç bozulur.',
 },
 'İftar vakti girdi sanıp erken orucunu açan kişinin orucu ne olur?': {
-  hanefi: 'Orucu bozulur; kaza gerekir, keffaret gerekmez. Günün kalanını oruçlu gibi geçirir.',
+  hanefi: 'Orucu bozulur; kaza gerekir, kefaret gerekmez. Günün kalanını oruçlu gibi geçirir.',
   safii: 'Diğer mezheplerle aynı: oruç bozulur ve kaza gerekir.',
   maliki: 'Diğer mezheplerle aynı: oruç bozulur ve kaza gerekir.',
   hanbeli: 'Diğer mezheplerle aynı: oruç bozulur ve kaza gerekir.',
@@ -772,34 +772,34 @@ export const GORUS2: Record<string, Gorus> = {
   hanefi: 'Allah rızası için meşru bir ibadeti kendine gerekli kılmaktır; yerine getirilmesi vaciptir. Günah olan şey adanmaz.',
   safii: 'Diğer mezheplerle aynı: meşru adağı yerine getirmek gerekir, günah adağı geçersizdir.',
   maliki: 'Diğer mezheplerle aynı: meşru adağı yerine getirmek gerekir, günah adağı geçersizdir.',
-  hanbeli: 'Diğer mezheplerle aynı: meşru adağı yerine getirmek gerekir; günah adağında yemin keffareti gerekir.',
+  hanbeli: 'Diğer mezheplerle aynı: meşru adağı yerine getirmek gerekir; günah adağında yemin kefareti gerekir.',
 },
 'Şartlı adak ne zaman yerine getirilir?': {
-  hanefi: 'Şart gerçekleşince yerine getirilir; gerçekleşmesi istenmeyen bir şarta bağlanmışsa yemin keffareti de yeterli görülmüştür.',
-  safii: 'Şart gerçekleşince yerine getirilir; öfkeyle yapılan adakta adağı yapmak ile yemin keffareti arasında serbesttir.',
+  hanefi: 'Şart gerçekleşince yerine getirilir; gerçekleşmesi istenmeyen bir şarta bağlanmışsa yemin kefareti de yeterli görülmüştür.',
+  safii: 'Şart gerçekleşince yerine getirilir; öfkeyle yapılan adakta adağı yapmak ile yemin kefareti arasında serbesttir.',
   maliki: 'Şart gerçekleşince adağı yerine getirmek gerekir.',
-  hanbeli: 'Şart gerçekleşince yerine getirilir; öfkeyle yapılan adakta adağı yapmak ile yemin keffareti arasında serbesttir.',
+  hanbeli: 'Şart gerçekleşince yerine getirilir; öfkeyle yapılan adakta adağı yapmak ile yemin kefareti arasında serbesttir.',
 },
 'Adak kurbanının etinden adayan kişi yiyebilir mi?': {
   hanefi: 'Yiyemez; adak kurbanının eti fakirlere aittir, adayan ve bakmakla yükümlü olduğu kişiler yiyemez.',
   safii: 'Adak kurbanından adayan kişi yiyemez, tamamı tasadduk edilir.',
 },
-'Yemin keffareti nedir, nasıl ödenir?': {
+'Yemin kefareti nedir, nasıl ödenir?': {
   hanefi: 'On fakiri doyurmak, giydirmek veya köle azat etmek; buna gücü yetmeyen peş peşe üç gün oruç tutar. Değeri de verilebilir.',
   safii: 'On fakire birer müd yiyecek, giydirme veya köle azadı; gücü yetmeyen üç gün oruç tutar, peş peşe olması şart değildir.',
   maliki: 'On fakire birer müd yiyecek, giydirme veya köle azadı; gücü yetmeyen üç gün oruç tutar, peş peşe olması şart değildir.',
   hanbeli: 'On fakiri doyurmak, giydirmek veya köle azadı; gücü yetmeyen peş peşe üç gün oruç tutar.',
 },
-'Hangi yeminler keffaret gerektirmez?': {
-  hanefi: 'Doğru sanarak geçmişe dair yapılan yemin (lağv) ve bile bile yalan yemin (gamûs) keffaret gerektirmez; gamûs büyük günahtır, tövbe gerekir.',
-  safii: 'Kasıtsız ağızdan çıkan yemin (lağv) keffaret gerektirmez; bile bile yalan yemin ise keffaret gerektirir.',
-  maliki: 'Doğru sanarak yapılan yemin (lağv) ve bile bile yalan yemin (gamûs) keffaret gerektirmez; gamûs büyük günahtır.',
-  hanbeli: 'Lağv yemin ve mu\'temed görüşe göre gamûs yemin keffaret gerektirmez; gamûs büyük günahtır.',
+'Hangi yeminler kefaret gerektirmez?': {
+  hanefi: 'Doğru sanarak geçmişe dair yapılan yemin (lağv) ve bile bile yalan yemin (gamûs) kefaret gerektirmez; gamûs büyük günahtır, tövbe gerekir.',
+  safii: 'Kasıtsız ağızdan çıkan yemin (lağv) kefaret gerektirmez; bile bile yalan yemin ise kefaret gerektirir.',
+  maliki: 'Doğru sanarak yapılan yemin (lağv) ve bile bile yalan yemin (gamûs) kefaret gerektirmez; gamûs büyük günahtır.',
+  hanbeli: 'Lağv yemin ve mu\'temed görüşe göre gamûs yemin kefaret gerektirmez; gamûs büyük günahtır.',
 },
 'Hayırlı bir işi yapmamak için yemin eden kişi ne yapmalı?': {
-  hanefi: 'Hayırlı olanı yapar, yeminini bozar ve keffaret öder; keffaret yemini bozduktan sonra ödenir.',
-  safii: 'Hayırlı olanı yapar ve keffaret öder; oruç dışındaki keffaretler yemini bozmadan önce de verilebilir.',
-  maliki: 'Hayırlı olanı yapar ve keffaret öder; keffaret yemini bozmadan önce veya sonra verilebilir.',
-  hanbeli: 'Hayırlı olanı yapar ve keffaret öder; keffaret yemini bozmadan önce de verilebilir.',
+  hanefi: 'Hayırlı olanı yapar, yeminini bozar ve kefaret öder; kefaret yemini bozduktan sonra ödenir.',
+  safii: 'Hayırlı olanı yapar ve kefaret öder; oruç dışındaki kefaretler yemini bozmadan önce de verilebilir.',
+  maliki: 'Hayırlı olanı yapar ve kefaret öder; kefaret yemini bozmadan önce veya sonra verilebilir.',
+  hanbeli: 'Hayırlı olanı yapar ve kefaret öder; kefaret yemini bozmadan önce de verilebilir.',
 },
 }
