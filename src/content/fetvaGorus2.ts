@@ -262,7 +262,7 @@ export const GORUS2: Record<string, Gorus> = {
   hanbeli: 'Müstehaptır; peş peşe veya ayrı tutulması arasında fark yoktur.',
 },
 'Hangi günlerde oruç tutmak yasaktır?': {
-  hanefi: 'Ramazan ve Kurban bayramı günleri ile teşrik günlerinde oruç tahrîmen mekruhtur. Şek günü Ramazan niyetiyle oruç tutmak mekruhtur. Cuma gününü tek başına oruçla tahsis etmeyi bazı Hanefîler (Ebû Yûsuf) tenzîhen mekruh sayarken Ebû Hanîfe ve İmam Muhammed\'e göre mekruh değildir.',
+  hanefi: 'Ramazan ve Kurban bayramı günleri ile teşrik günlerinde oruç tahrîmen mekruhtur. Şek günü Ramazan niyetiyle oruç tutmak mekruhtur. Cuma gününü tek başına oruçla tahsis etmek sonraki dönem Hanefî kaynaklarında tenzîhen mekruh sayılmıştır; Ebû Hanîfe ve İmam Muhammed\'den ise bunun mekruh olmadığı nakledilir.',
   safii: 'İki bayram günü ve teşrik günlerinde tutmak haramdır; şek günü ve Şabanın ikinci yarısında âdet edinilmemiş nafile oruç da yasaktır.',
   maliki: 'İki bayram günü haramdır; Kurban bayramının 2. ve 3. günü kurban bulamayan temettu hacısı dışında tutulmaz. Tek başına cuma orucu mekruh değildir.',
   hanbeli: 'İki bayram ve teşrik günleri haramdır (kurban bulamayan hacı hariç). Tek başına cuma orucu mekruhtur.',
@@ -697,7 +697,7 @@ export const GORUS2: Record<string, Gorus> = {
   hanbeli: 'Sığır ve deveye yedi kişi ortak olabilir.',
 },
 'Hangi kusurlar hayvanın kurban olmasına engeldir?': {
-  hanefi: 'Belirgin körlük, hastalık, topallık ve aşırı zayıflık ile kulak veya kuyruğun üçte birinden fazlasının kesik olması engeldir.',
+  hanefi: 'Belirgin körlük, hastalık, topallık ve aşırı zayıflık ile kulak veya kuyruğun bir kısmının kesik olması engeldir; bu kısım Ebû Hanîfe\'den gelen bir rivayete göre üçte birden, İmam Ebû Yûsuf ve İmam Muhammed\'e göre yarıdan fazlasıdır.',
   safii: 'Belirgin körlük, hastalık, topallık ve zayıflık ile kulaktan az da olsa bir parçanın kesik olması engeldir.',
   maliki: 'Belirgin körlük, hastalık, topallık, zayıflık ve kulağın üçte birinden fazlasının kesik olması engeldir.',
   hanbeli: 'Belirgin körlük, hastalık, topallık, zayıflık ve kulak veya boynuzun yarısından fazlasının gitmesi engeldir.',
