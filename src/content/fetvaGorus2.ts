@@ -310,10 +310,10 @@ export const GORUS2: Record<string, Gorus> = {
   hanbeli: 'Ramazanın son on gününün tek gecelerindedir; en kuvvetli ihtimal 27. gecedir.',
 },
 'Vefat eden kişinin oruç borcu ne olur?': {
-  hanefi: 'Vasiyet ettiyse terikenin üçte birinden her gün için fidye verilir; vasiyet yoksa vârislerin vermesi teberrudur. Başkası onun yerine oruç tutamaz.',
-  safii: 'Velisi onun yerine oruç tutabilir veya terikeden her gün için bir müd fidye verilir; vasiyet şartı aranmaz.',
-  maliki: 'Başkası yerine oruç tutamaz; vasiyet ettiyse terikenin üçte birinden fidye verilir.',
-  hanbeli: 'Ramazan borcu için terikeden her gün bir fakir doyurulur; adak orucunu ise velinin tutması müstehaptır.',
+  hanefi: 'Vasiyet ettiyse terekenin üçte birinden her gün için fidye verilir; vasiyet yoksa vârislerin vermesi teberrudur. Başkası onun yerine oruç tutamaz.',
+  safii: 'Velisi onun yerine oruç tutabilir veya terekeden her gün için bir müd fidye verilir; vasiyet şartı aranmaz.',
+  maliki: 'Başkası yerine oruç tutamaz; vasiyet ettiyse terekenin üçte birinden fidye verilir.',
+  hanbeli: 'Ramazan borcu için terekeden her gün bir fakir doyurulur; adak orucunu ise velinin tutması müstehaptır.',
 },
 'Çocuklar kaç yaşında oruç tutmaya başlamalı?': {
   hanefi: 'Güç yetirirse yedi yaşında teşvik edilir, on yaşında oruca alıştırılmak üzere daha sıkı tutulur.',
@@ -614,7 +614,7 @@ export const GORUS2: Record<string, Gorus> = {
 'Bedel hac nedir, kimler adına yapılabilir?': {
   hanefi: 'Ölüm veya sürekli acizlik hâlinde başkası adına yapılır; kendi haccını yapmamış kişinin bedel gitmesi mekruhtur.',
   safii: 'Malî gücü olup bedenen âciz olan bedel göndermekle yükümlüdür; bedel giden kişinin önce kendi haccını yapmış olması şarttır.',
-  maliki: 'Yaşayan kişi adına bedel hac meşhur görüşe göre geçerli değildir; ölen kişi vasiyet ederse terikenin üçte birinden yaptırılır.',
+  maliki: 'Yaşayan kişi adına bedel hac meşhur görüşe göre geçerli değildir; ölen kişi vasiyet ederse terekenin üçte birinden yaptırılır.',
   hanbeli: 'Âciz olan bedel gönderir; bedel giden kişi önce kendi haccını yapmış olmalıdır.',
 },
 'İhramlıyken hangi şeyler yasaktır?': {
@@ -666,10 +666,10 @@ export const GORUS2: Record<string, Gorus> = {
   hanbeli: 'Diğer mezheplerle aynı: haccın parçası değildir, Mescid-i Nebevî\'yi ziyaret müstehaptır.',
 },
 'Haccı farz olduğu hâlde gitmeden vefat eden kişi için ne yapılır?': {
-  hanefi: 'Vasiyet ettiyse terikenin üçte birinden bedel hac yaptırılır; vasiyet yoksa vârislerin yaptırması teberrudur.',
-  safii: 'Vasiyet olmasa da borç gibi terikeden bedel hac yaptırılır.',
-  maliki: 'Vasiyet ettiyse terikenin üçte birinden yaptırılır.',
-  hanbeli: 'Vasiyet olmasa da terikenin tamamından bedel hac yaptırılır.',
+  hanefi: 'Vasiyet ettiyse terekenin üçte birinden bedel hac yaptırılır; vasiyet yoksa vârislerin yaptırması teberrudur.',
+  safii: 'Vasiyet olmasa da borç gibi terekeden bedel hac yaptırılır.',
+  maliki: 'Vasiyet ettiyse terekenin üçte birinden yaptırılır.',
+  hanbeli: 'Vasiyet olmasa da terekenin tamamından bedel hac yaptırılır.',
 },
 'Kişi kaç kez umre yapabilir?': {
   hanefi: 'Sınırı yoktur; Arefe günü ve bayramın dört gününde umre mekruhtur.',
