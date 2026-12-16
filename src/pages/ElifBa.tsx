@@ -4,6 +4,19 @@ import { Page, Tabs } from '../lib/ui'
 import { useLocal } from '../lib/store'
 import { Quiz, type Soru } from '../lib/Quiz'
 import { Volume2 } from 'lucide-react'
+import { kesitCal } from '../lib/audio'
+import { ES_KARI, HARF_ORNEK, MUKATTAA } from '../content/elifbaSes'
+import { HARF_MAHREC, KALIN_HARFLER, MAHRECLER } from '../content/mahrec'
+
+/** Hafız sesinden (Husarî) kelime kesiti çalan düğme */
+function HafizDugme({ o, etiket }: { o?: [number, number, number, number, string]; etiket: string }) {
+  const [c, setC] = useState(false)
+  if (!o) return null
+  return <button className={'hafiz-dugme' + (c ? ' calisiyor' : '')} onClick={() => { setC(true); kesitCal(ES_KARI, o[0], o[1], o[2], o[3], () => setC(false)) }} title={`${o[0]}:${o[1]} ayetinden`}>
+    <span className="ar" style={{ fontSize: '1.5rem', lineHeight: 1.6 }}>{o[4]}</span><small>{c ? '🔊 çalıyor…' : '🔊 ' + etiket}</small>
+  </button>
+}
+const mukattaaFor = (h: string) => Object.entries(MUKATTAA).filter(([k]) => k.includes(h === 'ا' ? 'ا' : h))
 
 // [harf, adı, okunuşu/ipucu]
 const HARFLER: [string, string, string][] = [
@@ -82,13 +95,19 @@ export default function ElifBa() {
   const [h, ad, ip] = HARFLER[sec]
   const b = BAGLANMAZ.includes(h)
   const Ses = ({ t }: { t: string }) => ses.var_ ? <button className="star" title="Dinle (cihaz sesi)" onClick={() => ses.soyle(t)}>🔊</button> : null
-  return <Page title="Elif-Ba (Çocuklar ve Yeni Başlayanlar)" source="Harf okunuşları Türkiye'deki geleneksel Elif-Ba öğretimine göredir. 🔊 düğmesi yalnızca cihazınızda Arapça ses varsa görünür ve cihazın yapay sesini kullanır; doğru telaffuz için bir hocadan öğrenmek ve hafızların kıraatini dinlemek en iyisidir.">
-    <Tabs value={tab} onChange={setTab} tabs={[['harf', 'Harfler'], ['hareke', 'Harekeler'], ['hece', 'Hece'], ['kelime', 'Kelime Oku'], ['test', 'Harf Testi'], ['sure', 'Kısa Sureler']]} />
+  return <Page title="Elif-Ba (Çocuklar ve Yeni Başlayanlar)" source={<>Harf okunuşları Türkiye'deki geleneksel Elif-Ba öğretimine, mahreç bilgileri geleneksel tecvid öğretimine göredir. Hafız sesleri: Mahmud Halil el-Husarî'nin kıraatinden (<a href="https://everyayah.com" target="_blank">everyayah.com</a>) kesilen kelimelerdir; kelime zamanlaması <a href="https://github.com/cpfair/quran-align" target="_blank">quran-align</a> (CC BY 4.0) verisinden otomatik alınmıştır, bazı kesitlerde ses bir an erken/geç başlayabilir. Kelimeler ayet içinde okunduğu için önceki kelimeye bağlanma (vasl) duyulabilir. Küçük 🔊 düğmesi cihazın yapay sesini kullanır. Doğru telaffuzu bir hocadan öğrenmek en iyisidir.</>}>
+    <Tabs value={tab} onChange={setTab} tabs={[['harf', 'Harfler'], ['mahrec', 'Mahreçler'], ['hareke', 'Harekeler'], ['hece', 'Hece'], ['kelime', 'Kelime Oku'], ['test', 'Harf Testi'], ['sure', 'Kısa Sureler']]} />
     {tab === 'harf' && <>
       <div className="card" style={{ textAlign: 'center' }}>
         <div className="ar-box" style={{ fontSize: '5rem', lineHeight: 1.6, margin: 0 }} dir="rtl">{h}</div>
         <h2 style={{ margin: '.3rem 0' }}>{ad} <Ses t={h} /></h2>
         <p style={{ margin: 0 }}>{ip}</p>
+        <div className="mahrec-kutu"><strong>Çıkış yeri (mahreç):</strong> {HARF_MAHREC[h]}{KALIN_HARFLER.includes(h) && <> · <strong>kalın</strong> okunur</>} <button className="link" onClick={() => setTab('mahrec')}>ayrıntı →</button></div>
+        <div className="hafiz-satir">
+          <small className="muted" style={{ width: '100%' }}>Hafız Husarî'nin okuyuşundan, bu harfle başlayan kelimeler:</small>
+          <HafizDugme o={HARF_ORNEK[h]?.u} etiket="üstün" /><HafizDugme o={HARF_ORNEK[h]?.e} etiket="esre" /><HafizDugme o={HARF_ORNEK[h]?.o} etiket="ötre" />
+          {mukattaaFor(h).map(([k, m]) => <HafizDugme key={k} o={[m[0], m[1], m[2], m[3], m[4]]} etiket={'harf adı: ' + m[5]} />)}
+        </div>
         <div className="row" style={{ justifyContent: 'center', direction: 'rtl', fontSize: '2rem', fontFamily: 'var(--ar)' }}>
           {[['Tek', h], ['Başta', b ? h : h + '‍'], ['Ortada', b ? '‍' + h : '‍' + h + '‍'], ['Sonda', '‍' + h]].map(([l, f]) =>
             <span key={l} style={{ padding: '0 .7rem', textAlign: 'center' }}>{f}<br /><small style={{ fontSize: '.8rem', fontFamily: 'system-ui' }}>{l}</small></span>)}
@@ -102,9 +121,19 @@ export default function ElifBa() {
       </div>
       <p className="muted">{ogr.length} / 28 harf öğrenildi</p>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(64px,1fr))', direction: 'rtl' }}>
-        {HARFLER.map(([x, a], i) => <button key={i} onClick={() => setSec(i)} style={{ fontFamily: 'var(--ar)', fontSize: '1.8rem', lineHeight: 1.5, background: i === sec ? 'var(--g)' : ogr.includes(i) ? '#e7f3ea' : '#fbf5e6', color: i === sec ? '#fff' : '#222' }}>
+        {HARFLER.map(([x, a], i) => <button key={i} onClick={() => { setSec(i); window.scrollTo({ top: 0, behavior: 'smooth' }) }} style={{ fontFamily: 'var(--ar)', fontSize: '1.8rem', lineHeight: 1.5, background: i === sec ? 'var(--g)' : ogr.includes(i) ? '#e7f3ea' : '#fbf5e6', color: i === sec ? '#fff' : '#222' }}>
           {x}<br /><small style={{ fontSize: '.7rem', fontFamily: 'system-ui' }}>{a}</small></button>)}
       </div>
+    </>}
+    {tab === 'mahrec' && <>
+      <p className="muted">Mahreç, harfin ağızda ve boğazda çıktığı yerdir. Harfi doğru okumak için önce yerini bilmek gerekir. Her harfe dokunarak hafızdan dinleyebilirsiniz.</p>
+      {MAHRECLER.map(m => <div key={m.ad} className="card mahrec-kart">
+        <div className="row" style={{ marginBottom: '.3rem', justifyContent: 'space-between' }}><b>{m.ad}</b><span className="ar" style={{ fontSize: '1.8rem', lineHeight: 1.4 }} dir="rtl">{m.harfler}</span></div>
+        <small className="muted">{m.yer}</small>
+        <p style={{ margin: '.3rem 0' }}>{m.nasil}</p>
+        <div className="hafiz-satir">{m.harfler.split(' ').filter(x => HARF_ORNEK[x === 'ء' ? 'ا' : x]).map(x => <HafizDugme key={x} o={HARF_ORNEK[x === 'ء' ? 'ا' : x].u || HARF_ORNEK[x === 'ء' ? 'ا' : x].e} etiket={x} />)}</div>
+      </div>)}
+      <p className="muted">Kalın okunan harfler (isti'lâ harfleri): <span className="ar" dir="rtl">{KALIN_HARFLER}</span>. Diğer harfler ince okunur; Ra ve "Allah" lafzındaki Lam duruma göre kalın veya ince okunur.</p>
     </>}
     {tab === 'hareke' && HAREKE.map(([a, ar, ok, ac]) => <div className="card" key={a}>
       <b>{a}</b> <Ses t={ar} />
@@ -114,6 +143,7 @@ export default function ElifBa() {
     {tab === 'hece' && <>
       <p className="muted">Harf seçin; harfin harekelerle nasıl okunduğunu görün. Önce Arapçayı okumaya çalışın, sonra altındaki okunuşla kontrol edin.</p>
       <div className="row" style={{ direction: 'rtl', gap: '.3rem' }}>{HARFLER.map(([x], i) => <button key={i} onClick={() => setSec(i)} className={i === sec ? 'pri' : ''} style={{ fontFamily: 'var(--ar)', fontSize: '1.3rem', minWidth: 44 }}>{x}</button>)}</div>
+      <div className="hafiz-satir"><small className="muted" style={{ width: '100%' }}>{ad} harfini hafızdan dinleyin:</small><HafizDugme o={HARF_ORNEK[h]?.u} etiket="üstün" /><HafizDugme o={HARF_ORNEK[h]?.e} etiket="esre" /><HafizDugme o={HARF_ORNEK[h]?.o} etiket="ötre" /></div>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(96px,1fr))' }}>{heceler(h).map(([ar, ok, tur], j) => <div key={j} className="card" style={{ margin: 0, textAlign: 'center', padding: '.5rem' }}>
         <div className="ar-box" dir="rtl" style={{ fontSize: '2.2rem', margin: 0, padding: '.2rem' }}>{ar}</div><b style={{ fontSize: '1.15rem' }}>{ok}</b><small>{tur}</small><Ses t={ar} /></div>)}</div>
     </>}

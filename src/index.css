@@ -192,3 +192,10 @@ nav.side a.active{background:var(--g2);color:var(--g);font-weight:600;box-shadow
 .fetva .fk{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);font-weight:700}
 .fetva[open]{border-color:var(--gold)}
 .badge.gorus{background:#fbecd0;color:#7a5410;border:1px solid #e2c071}
+.mahrec-kutu{background:var(--g2);border-radius:10px;padding:.45rem .7rem;margin:.5rem 0;font-size:.92rem;text-align:left}
+.mahrec-kutu .link{border:0;background:none;color:var(--g);padding:0;text-decoration:underline}
+.hafiz-satir{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;margin:.5rem 0}
+.hafiz-dugme{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:.2rem .7rem .35rem;background:#fbf5e6;border-color:#e2c071;color:#3b2a06}
+.hafiz-dugme small{font-size:.72rem;color:#7a5410}
+.hafiz-dugme.calisiyor{background:#f3e2b3;box-shadow:0 0 0 3px rgba(226,192,113,.5)}
+.mahrec-kart .ar{color:var(--g)}

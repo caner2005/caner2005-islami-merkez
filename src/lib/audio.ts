@@ -128,3 +128,14 @@ export function useKelimeTakip(k: { kari: string; ayet: number; calis: boolean; 
     return () => { iptal = true; cancelAnimationFrame(id); temizle() }
   }, [k.kari, k.ayet, k.calis, s, acik, kaydir]) // eslint-disable-line
 }
+
+/** Bir ayet sesinden yalnız [bas, son] ms aralığını çalar (Elif-Ba harf örnekleri için) */
+let kesitEl: HTMLAudioElement | null = null, kesitZ = 0
+export function kesitCal(kari: string, s: number, a: number, bas: number, son: number, bitti?: () => void) {
+  kesitEl?.pause(); clearInterval(kesitZ)
+  const x = kesitEl = new Audio(sesUrl(kari, s, a)); x.preload = 'auto'
+  const b = Math.max(0, bas - 60) / 1000, e = (son + 160) / 1000
+  x.addEventListener('loadedmetadata', () => { x.currentTime = b; x.play().catch(() => {}) }, { once: true })
+  kesitZ = window.setInterval(() => { if (kesitEl !== x) return clearInterval(kesitZ); if (x.currentTime >= e || x.ended) { x.pause(); clearInterval(kesitZ); bitti?.() } }, 25)
+  x.onerror = () => { clearInterval(kesitZ); alert('Ses yüklenemedi. İnternet bağlantınızı kontrol edin.'); bitti?.() }
+}
