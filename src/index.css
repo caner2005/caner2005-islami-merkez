@@ -211,12 +211,20 @@ nav.side a.active{background:var(--g2);color:var(--g);font-weight:600;box-shadow
 .kaynak-genel{gap:.3rem;font-size:.9rem}.kaynak-genel button{border-radius:999px;padding:.25rem .75rem}
 
 /* Kıraat Ezgisi */
-.ezgi-kutu{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
-.ezgi-kutu canvas{display:block;max-width:none;border:0;border-radius:0}
-.ezgi-lejant{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-bottom:.4rem;font-size:.9rem}
-.ezgi-lejant>span{display:inline-block;width:18px;height:4px;border-radius:2px}
-.ezgi-kelimeler{display:flex;flex-wrap:wrap;gap:.3rem .6rem;justify-content:flex-start;margin-top:.4rem}
-.ezgi-kelime{display:inline-flex;flex-direction:column;align-items:center;line-height:1.3}
-.ezgi-kelime .ar-k{font-family:var(--ar);font-size:1.5rem}
-.ezgi-kelime small{font-size:1.1rem;color:var(--gold)}
-.ezgi-puan{margin-top:.6rem;padding:.6rem .8rem;border-radius:10px;background:var(--g2)}
+.ezgi-panel{position:sticky;top:calc(var(--hdr,56px) + .3rem);z-index:5;background:#0b2a20;border-radius:14px;padding:.5rem;box-shadow:var(--golge);margin:.6rem 0}
+.ezgi-ust{display:flex;align-items:center;justify-content:space-between;gap:.5rem;color:#e8f3ec;padding:0 .3rem .4rem;font-size:.95rem}
+.ezgi-gb{background:#7a3d12;color:#ffd9bf;border-radius:999px;padding:.1rem .7rem;font-weight:600}
+.ezgi-gb.iyi{background:#1f6b3a;color:#cff5da}
+.ezgi-tuval{border-radius:10px;overflow:hidden;line-height:0}
+.ezgi-tuval canvas{display:block;width:100%;max-width:none;border:0;border-radius:0;cursor:grab}
+.ezgi-dugmeler{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
+.ezgi-dugmeler button{background:#163d30;border-color:#2a5a49;color:#e8f3ec}
+.ezgi-dugmeler .ezgi-oynat{background:var(--gold);border-color:var(--gold);color:#1b140a;font-weight:700;flex:1;min-width:9rem}
+.ezgi-tekrar{color:#cfe3d8;font-size:.9rem;display:flex;align-items:center;gap:.3rem}
+.ezgi-ipucu{color:#9fbcae;font-size:.8rem;margin:.4rem .3rem 0}
+.ezgi-puanlar{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem 0}
+.ezgi-puan-rozet{padding:.15rem .6rem;border-radius:999px;background:#f6dcd2;color:#7a2d14;font-size:.9rem}
+.ezgi-puan-rozet.orta{background:#f7ecc9;color:#6b5210}
+.ezgi-puan-rozet.iyi{background:#d4efdc;color:#16532c}
+.ezgi-lejant2>div{margin:.3rem 0;line-height:1.8}
+.kuran-ezgi{position:sticky;top:calc(var(--hdr,56px) + .3rem);z-index:5;background:#0b2a20;border-radius:14px;padding:.4rem;margin:.5rem 0;box-shadow:var(--golge)}

@@ -3,7 +3,7 @@
 import { sesUrl } from './audio'
 
 export const SR = 8000          // analiz örnekleme hızı (insan sesi perdesi için yeterli)
-export const ADIM = 0.02        // 20 ms'de bir ölçüm
+export const ADIM = 0.01        // 10 ms'de bir ölçüm (dalgalanmalar görünsün)
 const PENCERE = 400             // 50 ms pencere
 const MIN_HZ = 70, MAX_HZ = 520
 const TMIN = Math.floor(SR / MAX_HZ), TMAX = Math.ceil(SR / MIN_HZ)
@@ -55,39 +55,59 @@ export function semiton(hz: number[]): number[] {
   return hz.map(h => h > 0 ? 12 * Math.log2(h / 100) : NaN)
 }
 
-/** Oktav sıçramalarını düzeltir ve kısa boşlukları/titreşimleri yumuşatır */
+
+/** Oktav hatalarını düzeltir, tek noktaları atar ve 3'lü ortanca ile çok hafif süzer (dalgalanmalar korunur) */
 export function temizle(st: number[]): number[] {
   const y = st.slice()
-  // oktav hatası: komşuların ortancasından ~12 yarım ses saparsa katla
   for (let i = 0; i < y.length; i++) {
     if (isNaN(y[i])) continue
-    const k = y.slice(Math.max(0, i - 6), i + 7).filter(v => !isNaN(v)).sort((a, b) => a - b)
+    const k = y.slice(Math.max(0, i - 12), i + 13).filter(v => !isNaN(v)).sort((a, b) => a - b)
     const m = k[k.length >> 1]
     while (y[i] - m > 8) y[i] -= 12
     while (m - y[i] > 8) y[i] += 12
   }
-  // komşusu az olan noktalar için genel ortancaya göre de oktav düzelt
   const hepsi = y.filter(v => !isNaN(v)).sort((a, b) => a - b), gm = hepsi[hepsi.length >> 1]
   if (hepsi.length) for (let i = 0; i < y.length; i++) { if (isNaN(y[i])) continue; while (y[i] - gm > 9) y[i] -= 12; while (gm - y[i] > 9) y[i] += 12 }
-  // tek başına kalan noktaları at (gürültü)
-  for (let i = 0; i < y.length; i++) if (!isNaN(y[i]) && isNaN(y[i - 1] ?? NaN) && isNaN(y[i + 1] ?? NaN)) y[i] = NaN
-  // 5'li ortanca süzgeç
-  const z = y.slice()
+  // çevresinden kopuk kısa sıçramaları at (≤ 120 ms, çevre ortancasından > 4 yarım ses sapan)
+  const sapan = new Uint8Array(y.length)
   for (let i = 0; i < y.length; i++) {
     if (isNaN(y[i])) continue
-    const k = y.slice(Math.max(0, i - 2), i + 3).filter(v => !isNaN(v)).sort((a, b) => a - b)
-    z[i] = k[k.length >> 1]
+    const k = y.slice(Math.max(0, i - 15), i + 16).filter(v => !isNaN(v)).sort((a, b) => a - b)
+    if (k.length >= 8 && Math.abs(y[i] - k[k.length >> 1]) > 4) sapan[i] = 1
   }
-  // ünsüzlerin yarattığı kısa boşlukları (≤160 ms) iki yandaki perde yakınsa doğrusal birleştir
-  for (let i = 1; i < z.length; i++) {
-    if (!isNaN(z[i]) || isNaN(z[i - 1])) continue
-    let j = i
-    while (j < z.length && isNaN(z[j])) j++
-    if (j < z.length && j - i <= 8 && Math.abs(z[j] - z[i - 1]) < 3)
-      for (let k = i; k < j; k++) z[k] = z[i - 1] + (z[j] - z[i - 1]) * (k - i + 1) / (j - i + 1)
+  for (let i = 0; i < y.length; i++) {
+    if (!sapan[i]) continue
+    let j = i; while (j < y.length && sapan[j]) j++
+    if (j - i <= 12) for (let k = i; k < j; k++) y[k] = NaN
     i = j
   }
+  // 1-2 karelik yalnız parçaları at (gürültü)
+  for (let i = 0; i < y.length; i++) {
+    if (isNaN(y[i]) || !isNaN(y[i - 1] ?? NaN)) continue
+    let j = i; while (j < y.length && !isNaN(y[j])) j++
+    if (j - i <= 2) for (let k = i; k < j; k++) y[k] = NaN
+    i = j
+  }
+  const z = y.slice()
+  for (let i = 1; i < y.length - 1; i++) {
+    if (isNaN(y[i]) || isNaN(y[i - 1]) || isNaN(y[i + 1])) continue
+    z[i] = [y[i - 1], y[i], y[i + 1]].sort((a, b) => a - b)[1]
+  }
   return z
+}
+
+/** Ünsüzlerin yarattığı boşlukları (≤ 350 ms) doğrusal doldurur; dolgu=1 olan kareler tahmindir */
+export function doldur(z: number[]): { st: number[]; dolgu: Uint8Array } {
+  const st = z.slice(), dolgu = new Uint8Array(z.length)
+  for (let i = 1; i < st.length; i++) {
+    if (!isNaN(st[i]) || isNaN(st[i - 1])) continue
+    let j = i
+    while (j < st.length && isNaN(st[j])) j++
+    if (j < st.length && (j - i) * ADIM <= 0.35 && Math.abs(st[j] - st[i - 1]) < 6)
+      for (let k = i; k < j; k++) { st[k] = st[i - 1] + (st[j] - st[i - 1]) * (k - i + 1) / (j - i + 1); dolgu[k] = 1 }
+    i = j
+  }
+  return { st, dolgu }
 }
 
 /** Ortancaya göre ortalar: ses yüksekliği farklı olan kişiler şekil olarak karşılaştırılabilsin */
@@ -103,7 +123,62 @@ export function perdeDizisi(x8: Float32Array): number[] {
   return r
 }
 
-export type Ezgi = { st: number[]; sure: number }
+/** MIDI nota numarası (69 = La 440 Hz); perdesizse NaN */
+export const midi = (hz: number) => hz > 0 ? 69 + 12 * Math.log2(hz / 440) : NaN
+export const midiHz = (m: number) => 440 * Math.pow(2, (m - 69) / 12)
+const NOTALAR = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si']
+export const notaAdi = (m: number) => NOTALAR[((Math.round(m) % 12) + 12) % 12]
+
+export type Isaret = { t: number; tip: 'yuksel' | 'alcal' | 'uzat' | 'dalga' | 'nefes' | 'zirve'; metin: string; sure?: number }
+/** Hafızın ezgisinden "burada şunu yap" işaretleri çıkarır */
+export function isaretler(st: number[], dolgu: Uint8Array): Isaret[] {
+  const r: Isaret[] = []
+  const n = st.length, F = (s: number) => Math.round(s / ADIM)
+  const ekle = (x: Isaret, ara = 0.45) => { if (!r.some(y => Math.abs(y.t - x.t) < ara && y.tip !== 'nefes' && x.tip !== 'nefes')) r.push(x) }
+  // nefes / durak: 350 ms'den uzun sessizlik
+  for (let i = 1; i < n; i++) {
+    if (!isNaN(st[i]) || isNaN(st[i - 1])) continue
+    let j = i; while (j < n && isNaN(st[j])) j++
+    if (j < n && (j - i) * ADIM > 0.35 && i * ADIM > 0.5 && (n - j) * ADIM > 0.5) r.push({ t: i * ADIM, tip: 'nefes', metin: '⏸ nefes', sure: (j - i) * ADIM })
+    i = j
+  }
+  // uzatma (med): 0,9 sn'den uzun, ±0,8 yarım ses içinde kalan düz ses
+  for (let i = 0; i < n; i++) {
+    if (isNaN(st[i])) continue
+    let j = i, top = 0, say = 0
+    while (j < n && !isNaN(st[j]) && Math.abs(st[j] - (say ? top / say : st[j])) < 0.8) { top += st[j]; say++; j++ }
+    if ((j - i) * ADIM >= 0.9) { ekle({ t: i * ADIM, tip: 'uzat', metin: '━ uzat', sure: (j - i) * ADIM }, 0.3); i = j }
+  }
+  // dalgalandırma: 0,7 sn içinde ≥ 4 yön değişimi, her biri ≥ 0,6 yarım ses
+  const W = F(0.7)
+  for (let i = 0; i + W < n; i += F(0.1)) {
+    const p = st.slice(i, i + W)
+    if (p.some(v => isNaN(v))) continue
+    let don = 0, yon = 0, uc = p[0]
+    for (const v of p) {
+      if (yon >= 0 && v < uc - 0.6) { if (yon > 0) don++; yon = -1; uc = v }
+      else if (yon <= 0 && v > uc + 0.6) { if (yon < 0) don++; yon = 1; uc = v }
+      else if ((yon > 0 && v > uc) || (yon < 0 && v < uc)) uc = v
+    }
+    if (don >= 4) { ekle({ t: i * ADIM, tip: 'dalga', metin: '〰 dalgalandır', sure: 0.7 }, 0.9); i += W }
+  }
+  // yükseliş / alçalış: 0,45 sn içinde ≥ 2,5 yarım ses
+  const D = F(0.45)
+  for (let i = 0; i + D < n; i += F(0.05)) {
+    const a = st[i], b = st[i + D]
+    if (isNaN(a) || isNaN(b) || dolgu[i] || dolgu[i + D]) continue
+    if (b - a >= 2.5) ekle({ t: i * ADIM, tip: 'yuksel', metin: '↑ yükselt' })
+    else if (a - b >= 2.5) ekle({ t: i * ADIM, tip: 'alcal', metin: '↓ alçalt' })
+  }
+  // en yüksek nokta
+  let zi = -1
+  for (let i = 0; i < n; i++) if (!isNaN(st[i]) && !dolgu[i] && (zi < 0 || st[i] > st[zi])) zi = i
+  if (zi >= 0) ekle({ t: zi * ADIM, tip: 'zirve', metin: '▲ en yüksek' }, 0.3)
+  return r.sort((a, b) => a.t - b.t)
+}
+
+/** st: MIDI nota dizisi (perdesiz = NaN), url: çalmak için ses adresi */
+export type Ezgi = { st: number[]; dolgu: Uint8Array; isaret: Isaret[]; sure: number; url: string }
 const onbellek: Record<string, Promise<Ezgi>> = {}
 
 async function sesVerisi(url: string): Promise<ArrayBuffer> {
@@ -117,17 +192,19 @@ async function sesVerisi(url: string): Promise<ArrayBuffer> {
   return r.arrayBuffer()
 }
 
-/** Hafızın bir ayetteki ezgi çizgisi (yarım ses, ortalanmış) */
+/** Hafızın bir ayetteki ezgi çizgisi */
 export function hafizEzgisi(kari: string, s: number, a: number): Promise<Ezgi> {
   const k = kari + '/' + s + '/' + a
   return onbellek[k] ??= (async () => {
     const buf = await sesVerisi(sesUrl(kari, s, a))
+    const url = URL.createObjectURL(new Blob([buf.slice(0)], { type: 'audio/mpeg' }))
     const ctx = new OfflineAudioContext(1, 1, 44100)
     const ses = await ctx.decodeAudioData(buf)
-    const ham = ses.getChannelData(0)
-    const x8 = indirge(ham, ses.sampleRate)
-    const st = ortala(temizle(semiton(perdeDizisi(x8))))
-    return { st, sure: ses.duration }
+    const x8 = indirge(ses.getChannelData(0), ses.sampleRate)
+    const hz = perdeDizisi(x8)
+    const t = temizle(hz.map(midi))
+    const { st, dolgu } = doldur(t)
+    return { st, dolgu, isaret: isaretler(st, dolgu), sure: ses.duration, url }
   })().catch(e => { delete onbellek[k]; throw e })
 }
 

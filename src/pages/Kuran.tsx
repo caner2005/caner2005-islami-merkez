@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { indirildiMi, sureIndir, sureSil } from '../lib/indir'
 import { loadMeal, loadQuran, MEALLER, type Sure } from '../lib/data'
@@ -9,6 +9,7 @@ import { anahtar, coz } from '../lib/store'
 import { normAr, normTr, useLocal } from '../lib/store'
 import { Loading, Page, Tabs, useAsync } from '../lib/ui'
 import { KARILER, KELIME_KARI, useKelimeTakip, useKiraat } from '../lib/audio'
+const KuranEzgi = lazy(() => import('../lib/KuranEzgi'))
 
 const SRC = <>Arapça metin ve Türkçe meal: Diyanet İşleri Başkanlığı meali (Tanzil.net üzerinden, <a href="https://github.com/risan/quran-json" target="_blank">quran-json</a>). Meal, ayetin anlamını tam olarak karşılamaz; bir yorumdur. Arapça metin Türk mushafı imlasına uyarlanmış, Shaikh Hamdullah Mushaf yazı tipiyle gösterilmektedir. Kıraat sesleri: <a href="https://everyayah.com" target="_blank">EveryAyah.com</a> (internet gerektirir). Kelime kelime takip zamanlaması: <a href="https://github.com/cpfair/quran-align" target="_blank">quran-align</a> (Collin Fair, CC BY 4.0); otomatik hizalamadır, bazı kelimelerde küçük kaymalar olabilir.</>
 type Fav = { s: number; a: number }
@@ -73,6 +74,7 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
   const k = useKiraat(s, su?.v.length || 0)
   const [takip, setTakip] = useLocal('kiraatTakip', true)
   const [kelimeTakip, setKelimeTakip] = useLocal('kelimeTakip', true)
+  const [ezgiAcik, setEzgiAcik] = useLocal('kuranEzgi', false)
   useKelimeTakip(k, s, kelimeTakip, takip)
   useEffect(() => { if (takip && k.ayet > 0) document.getElementById('a' + k.ayet)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }, [k.ayet, takip])
   useEffect(() => { if (k.ayet > 0) { document.getElementById('a' + k.ayet)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (k.calis) setLast({ s, a: k.ayet, ad: su.t }) } }, [k.ayet]) // eslint-disable-line
@@ -111,8 +113,10 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
       {k.ayet !== 0 && k.sureTekrar !== 1 && <span className="badge">Tekrar: {k.tur}{k.sureTekrar ? ' / ' + k.sureTekrar : ''}</span>}
       {k.ayet > 0 && <span className="muted">Okunan: {k.ayet}. ayet</span>}{k.ayet === -1 && <span className="muted">Besmele</span>}
       <IndirDugme kari={k.kari} s={s} toplam={su.v.length} />
+      <button className={ezgiAcik ? 'pri' : ''} title="Okunan ayetin ses yüksekliğini (perdesini) canlı çizgi olarak göster" onClick={() => setEzgiAcik(!ezgiAcik)}>🎵 Ezgi {ezgiAcik ? 'açık' : 'göster'}</button>
       {k.hata && <span style={{ color: '#c64b4b' }}>{k.hata}</span>}
     </div>
+    {ezgiAcik && <Suspense fallback={null}><KuranEzgi kari={k.kari} s={s} ayet={k.ayet} calis={k.calis} sesEl={k.sesEl} metin={i => su.v[i - 1]?.[0] ?? ''} /></Suspense>}
     <div className="row">
       <label>Meal: <select value={mealId} onChange={e => setMealId(e.target.value)}>{Object.entries(MEALLER).map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}</select></label>
       <label><input type="checkbox" checked={okunus} onChange={e => setOkunus(e.target.checked)} /> Latin harfli okunuş</label>
