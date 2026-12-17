@@ -209,3 +209,14 @@ nav.side a.active{background:var(--g2);color:var(--g);font-weight:600;box-shadow
 .karsilastir>div{background:var(--g2);border-radius:10px;padding:.45rem .65rem}
 .karsilastir b{display:inline;color:var(--g)}
 .kaynak-genel{gap:.3rem;font-size:.9rem}.kaynak-genel button{border-radius:999px;padding:.25rem .75rem}
+
+/* Kıraat Ezgisi */
+.ezgi-kutu{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
+.ezgi-kutu canvas{display:block;max-width:none;border:0;border-radius:0}
+.ezgi-lejant{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-bottom:.4rem;font-size:.9rem}
+.ezgi-lejant>span{display:inline-block;width:18px;height:4px;border-radius:2px}
+.ezgi-kelimeler{display:flex;flex-wrap:wrap;gap:.3rem .6rem;justify-content:flex-start;margin-top:.4rem}
+.ezgi-kelime{display:inline-flex;flex-direction:column;align-items:center;line-height:1.3}
+.ezgi-kelime .ar-k{font-family:var(--ar);font-size:1.5rem}
+.ezgi-kelime small{font-size:1.1rem;color:var(--gold)}
+.ezgi-puan{margin-top:.6rem;padding:.6rem .8rem;border-radius:10px;background:var(--g2)}

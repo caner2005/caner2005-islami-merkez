@@ -6,6 +6,7 @@ export const MODULES = [
   { path: '/dua', ic: '🤲', ad: 'Dua ve Zikir', ac: '80+ dua, Esmâ-ül Hüsnâ, tesbih' },
   { path: '/namaz', ic: '🕌', ad: 'Namaz Rehberi', ac: 'Vakitler, kıble, abdest, kılınış' },
   { path: '/hafizlik', ic: '🧠', ad: 'Hafızlık Merkezi', ac: 'Ezber, tekrar ve ilerleme' },
+  { path: '/ezgi', ic: '🎵', ad: 'Kıraat Ezgisi', ac: 'Sesin yükselip alçaldığı yerleri gör, kendi okuyuşunu karşılaştır' },
   { path: '/tecvid', ic: '🔤', ad: 'Tecvid Eğitimi', ac: '41 kural, sesli örnekler, test' },
   { path: '/tarih', ic: '🏛️', ad: 'İslam Tarihi', ac: 'Siyer, sahâbe, âlimler, 308 olay' },
   { path: '/yarisma', ic: '🏆', ad: 'Bilgi Yarışması', ac: '130 soru, 3 seviye, puan' },

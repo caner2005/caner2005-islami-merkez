@@ -94,7 +94,7 @@ export function sesDurdur() { tekEl?.pause(); tekEl = null }
 /** Kelime kelime takip verisi olan kâriler (quran-align, CC BY 4.0) */
 export const KELIME_KARI = ['Alafasy_128kbps', 'Husary_128kbps', 'Abdul_Basit_Murattal_192kbps', 'Minshawy_Murattal_128kbps', 'Abdurrahmaan_As-Sudais_192kbps']
 const zamanOnbellek: Record<string, Promise<number[][] | null>> = {}
-function zamanlar(kari: string, s: number) {
+export function zamanlar(kari: string, s: number) {
   const k = kari + '/' + p3(s)
   return zamanOnbellek[k] ??= fetch(import.meta.env.BASE_URL + 'data/kelime/' + k + '.json').then(r => r.ok ? r.json() : null).catch(() => { delete zamanOnbellek[k]; return null })
 }
