@@ -240,3 +240,21 @@ nav.side a.active{background:var(--g2);color:var(--g);font-weight:600;box-shadow
 .kissa-ayet{flex-basis:100%;background:var(--g2);border-radius:10px;padding:.5rem .8rem;margin:.2rem 0 .4rem}
 .kissa-cocuk p:first-child{font-size:1.2rem;line-height:1.9}
 .kissa-ayet .meal b,.kissa-kart b{display:inline}.kissa-kart b{display:block}
+.meal-calar{background:var(--g-k,#063a28);color:#eaf4ee;border-radius:14px;padding:.7rem .8rem;margin:.4rem 0}
+.meal-calar-ust{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.meal-calar-ust small{color:#b9d3c7}
+.meal-calar input[type=range]{width:100%;accent-color:#e2c071;margin:.5rem 0 0;padding:0;border:0;background:none}
+.meal-calar-zaman{display:flex;justify-content:space-between;font-size:.8rem;color:#b9d3c7}
+.meal-calar-dugme{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.3rem;flex-wrap:wrap}
+.meal-calar-dugme button,.meal-calar-dugme select{background:#14503a;border-color:#2a6b53;color:#eaf4ee}
+.meal-calar-dugme .meal-oynat{background:#e2c071;border-color:#e2c071;color:#1b140a;font-size:1.3rem;width:3.2rem;height:3.2rem;border-radius:50%;padding:0}
+.meal-yapiskan{position:sticky;top:calc(var(--hdr,56px) + .3rem);z-index:5}
+.meal-liste li{display:flex;align-items:center;gap:.3rem;padding:0}
+.meal-liste li.on{background:var(--g2);border-radius:10px}
+.meal-satir{flex:1;display:flex;align-items:center;gap:.7rem;text-align:left;border:0;background:none;padding:.55rem .4rem}
+.meal-no{min-width:2rem;height:2rem;border-radius:50%;background:var(--g2);color:var(--g);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.meal-ad{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.meal-ad b{color:var(--g)}
+.meal-git{text-decoration:none;padding:.4rem}
+.link-btn{background:none;border:0;color:var(--g);text-decoration:underline;padding:0;cursor:pointer}
+.card .meal-calar b,.meal-calar b{color:#fff;display:inline}

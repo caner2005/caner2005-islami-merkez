@@ -34,10 +34,16 @@ const pages: Record<string, ReturnType<typeof lazy>> = {
   '/fetva': lazy(() => import('./pages/Fetva')),
   '/ezgi': lazy(() => import('./pages/Ezgi')),
   '/kissalar': lazy(() => import('./pages/Kissalar')),
+  '/meal-dinle': lazy(() => import('./pages/SesliMeal')),
 }
 
 function Shell() {
   useBildirimZamanlayici()
+  useEffect(() => { // yapışkan paneller başlığın altında dursun: başlık yüksekliği CSS değişkeninde
+    const h = document.querySelector('header'); if (!h) return
+    const ayarla = () => document.documentElement.style.setProperty('--hdr', h.getBoundingClientRect().height + 'px')
+    ayarla(); const ro = new ResizeObserver(ayarla); ro.observe(h); return () => ro.disconnect()
+  }, [])
   useEffect(() => { // Android: bildirimleri planla ve ilgili ayarlar değişince yenile
     if (!yerelMi()) return
     let t = 0; const yenile = () => { clearTimeout(t); t = window.setTimeout(planla, 1500) }

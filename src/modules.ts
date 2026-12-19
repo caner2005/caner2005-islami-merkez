@@ -1,5 +1,6 @@
 export const MODULES = [
   { path: '/kuran', ic: '📖', ad: 'Kur\'an-ı Kerim', ac: '114 sure, Arapça metin, Türkçe meal' },
+  { path: '/meal-dinle', ic: '🎧', ad: 'Sesli Meal', ac: '26 farklı sesten Türkçe meal, sure sure ve cüz cüz' },
   { path: '/mushaf', ic: '📗', ad: 'Mushaf (Sayfa Sayfa)', ac: '604 sayfa, cüz cüz okuma' },
   { path: '/hatim', ic: '✅', ad: 'Hatim Takibi', ac: 'Günlük hedef, ilerleme, Ramazan planı' },
   { path: '/hadis', ic: '📜', ad: 'Hadis Kütüphanesi', ac: 'Kütüb-i Sitte ve Muvatta, 30.000+ hadis' },
