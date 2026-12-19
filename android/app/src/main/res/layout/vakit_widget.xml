@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/kok"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_zemin"
+    android:padding="12dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/baslik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Öğle vaktine kalan" android:textColor="#E2C071" android:textSize="12sp" android:maxLines="1" />
+            <Chronometer android:id="@+id/sayac" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="28sp" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
+            <TextView android:id="@+id/konum" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="İstanbul" android:textColor="#B9D3C7" android:textSize="11sp" android:maxLines="1" />
+            <TextView android:id="@+id/hedefSaat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Öğle 12:15" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/vakitler" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+            <LinearLayout android:id="@+id/s0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="3dp" android:paddingBottom="3dp">
+                <TextView android:id="@+id/a0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#9FBCAE" android:textSize="10sp" android:maxLines="1" />
+                <TextView android:id="@+id/v0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F1F7F3" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/s1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="3dp" android:paddingBottom="3dp">
+                <TextView android:id="@+id/a1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#9FBCAE" android:textSize="10sp" android:maxLines="1" />
+                <TextView android:id="@+id/v1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F1F7F3" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/s2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="3dp" android:paddingBottom="3dp">
+                <TextView android:id="@+id/a2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#9FBCAE" android:textSize="10sp" android:maxLines="1" />
+                <TextView android:id="@+id/v2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F1F7F3" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/s3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="3dp" android:paddingBottom="3dp">
+                <TextView android:id="@+id/a3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#9FBCAE" android:textSize="10sp" android:maxLines="1" />
+                <TextView android:id="@+id/v3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F1F7F3" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/s4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="3dp" android:paddingBottom="3dp">
+                <TextView android:id="@+id/a4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#9FBCAE" android:textSize="10sp" android:maxLines="1" />
+                <TextView android:id="@+id/v4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F1F7F3" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/s5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="3dp" android:paddingBottom="3dp">
+                <TextView android:id="@+id/a5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#9FBCAE" android:textSize="10sp" android:maxLines="1" />
+                <TextView android:id="@+id/v5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F1F7F3" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="7dp" android:layout_marginBottom="6dp" android:background="@drawable/widget_cizgi" />
+
+    <TextView android:id="@+id/ayetBaslik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Günün Ayeti" android:textColor="#E2C071" android:textSize="11sp" android:maxLines="1" />
+    <TextView android:id="@+id/ayet" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Beni anın ki ben de sizi anayım. Bana şükredin, nankörlük etmeyin." android:textColor="#F1F7F3" android:textSize="13sp" android:maxLines="3" android:ellipsize="end" android:lineSpacingExtra="2dp" />
+</LinearLayout>

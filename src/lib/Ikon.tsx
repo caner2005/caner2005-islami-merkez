@@ -1,4 +1,4 @@
-import { AudioLines, AudioWaveform, MessageCircleQuestion, Baby, BookA, BookCheck, BookMarked, BookOpen, Brain, CalendarDays, HandCoins, HandHeart, House, Landmark, Languages, Library, NotebookPen, Palette, ScrollText, Settings, Trophy, type LucideProps } from 'lucide-react'
+import { AudioLines, AudioWaveform, BookUser, MessageCircleQuestion, Baby, BookA, BookCheck, BookMarked, BookOpen, Brain, CalendarDays, HandCoins, HandHeart, House, Landmark, Languages, Library, NotebookPen, Palette, ScrollText, Settings, Trophy, type LucideProps } from 'lucide-react'
 import type { ComponentType } from 'react'
 
 /** Lucide çizgi stiline uygun cami ikonu */
@@ -16,7 +16,7 @@ const IKON: Record<string, [ComponentType<LucideProps>, string]> = {
   '/hafizlik': [Brain, '#5b4b9a'], '/tecvid': [AudioLines, '#1e6a8a'], '/tarih': [Landmark, '#8a4f2a'],
   '/yarisma': [Trophy, '#b8860b'], '/tasarim': [Palette, '#a3456b'], '/kutuphane': [Library, '#6b5a2e'],
   '/kelime': [Languages, '#2b6f9e'], '/terimler': [BookA, '#4a6b2a'], '/takvim': [CalendarDays, '#9a3f3f'],
-  '/elifba': [Baby, '#d0732a'], '/zekat': [HandCoins, '#a57d12'], '/notlar': [NotebookPen, '#55606e'], '/fetva': [MessageCircleQuestion, '#7a4f9a'], '/ezgi': [AudioWaveform, '#1f7a8c'], '/ayarlar': [Settings, '#55606e'],
+  '/elifba': [Baby, '#d0732a'], '/zekat': [HandCoins, '#a57d12'], '/notlar': [NotebookPen, '#55606e'], '/fetva': [MessageCircleQuestion, '#7a4f9a'], '/ezgi': [AudioWaveform, '#1f7a8c'], '/kissalar': [BookUser, '#6b8e23'], '/ayarlar': [Settings, '#55606e'],
 }
 
 export function ModulIkon({ path, size = 20, kutu = false }: { path: string; size?: number; kutu?: boolean }) {

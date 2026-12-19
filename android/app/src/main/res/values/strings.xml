@@ -4,4 +4,6 @@
     <string name="title_activity_main">İslami Dijital Merkez</string>
     <string name="package_name">io.github.caner2005.islamimerkez</string>
     <string name="custom_url_scheme">io.github.caner2005.islamimerkez</string>
+    <string name="widget_ad">Namaz Vakti ve Günün Ayeti</string>
+    <string name="widget_aciklama">Sıradaki namaz vaktine kalan süre, bugünün vakitleri ve günün ayeti</string>
 </resources>

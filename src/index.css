@@ -228,3 +228,15 @@ nav.side a.active{background:var(--g2);color:var(--g);font-weight:600;box-shadow
 .ezgi-puan-rozet.iyi{background:#d4efdc;color:#16532c}
 .ezgi-lejant2>div{margin:.3rem 0;line-height:1.8}
 .kuran-ezgi{position:sticky;top:calc(var(--hdr,56px) + .3rem);z-index:5;background:#0b2a20;border-radius:14px;padding:.4rem;margin:.5rem 0;box-shadow:var(--golge)}
+.kissa-kart{display:flex;flex-direction:column;gap:.15rem;text-decoration:none;color:var(--tx)}
+.kissa-kart .ar{font-size:1.7rem;color:var(--gold);line-height:1.6;text-align:right}
+.kissa-baslik{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid var(--bd);margin:.4rem 0 .6rem}
+.kissa-baslik h2{margin:.2rem 0}.kissa-baslik .ar{font-size:2rem;color:var(--gold)}
+.kissa-bolum h3{margin:0 0 .3rem;color:var(--g);font-size:1.05rem}
+.kissa-bolum p{margin:.2rem 0 .5rem;line-height:1.7}
+.kissa-cipler{display:flex;flex-wrap:wrap;gap:.35rem}
+.kissa-cip{font-size:.85rem;padding:.2rem .6rem;border-radius:999px}
+.kissa-cip.on{background:var(--g);border-color:var(--g);color:#fff}
+.kissa-ayet{flex-basis:100%;background:var(--g2);border-radius:10px;padding:.5rem .8rem;margin:.2rem 0 .4rem}
+.kissa-cocuk p:first-child{font-size:1.2rem;line-height:1.9}
+.kissa-ayet .meal b,.kissa-kart b{display:inline}.kissa-kart b{display:block}

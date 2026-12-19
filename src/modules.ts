@@ -8,6 +8,7 @@ export const MODULES = [
   { path: '/hafizlik', ic: '🧠', ad: 'Hafızlık Merkezi', ac: 'Ezber, tekrar ve ilerleme' },
   { path: '/ezgi', ic: '🎵', ad: 'Kıraat Ezgisi', ac: 'Sesin yükselip alçaldığı yerleri gör, kendi okuyuşunu karşılaştır' },
   { path: '/tecvid', ic: '🔤', ad: 'Tecvid Eğitimi', ac: '41 kural, sesli örnekler, test' },
+  { path: '/kissalar', ic: '🌿', ad: 'Peygamber Kıssaları', ac: 'Kur\'an\'daki 25 peygamber, ayetleriyle; çocuklar için kısa anlatım' },
   { path: '/tarih', ic: '🏛️', ad: 'İslam Tarihi', ac: 'Siyer, sahâbe, âlimler, 308 olay' },
   { path: '/yarisma', ic: '🏆', ad: 'Bilgi Yarışması', ac: '130 soru, 3 seviye, puan' },
   { path: '/tasarim', ic: '🎨', ad: 'Ayet/Hadis Tasarımcısı', ac: 'PNG/JPG görsel hazırla' },

@@ -6,6 +6,7 @@ import { SESLER, varsayilanAyar, vakitler, vakitSesi, type BildirimAyar } from '
 import { gunlukHedef, bugun, type Hatim } from './hatim'
 import { AYETLER, gunNo } from '../content/gunluk'
 import { loadQuran } from './data'
+import { widgetGuncelle } from './widget'
 
 export const yerelMi = () => Capacitor.isNativePlatform()
 export type Hatirlatma = { ayet: boolean; ayetSaat: string; hatim: boolean; hatimSaat: string }
@@ -34,6 +35,7 @@ let calisiyor = false
 export async function planla() {
   if (!yerelMi() || calisiyor) return
   calisiyor = true
+  widgetGuncelle()
   try {
     await kanallar()
     const bekleyen = await LocalNotifications.getPending()

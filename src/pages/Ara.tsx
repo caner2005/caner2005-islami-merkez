@@ -8,6 +8,7 @@ import { DUALAR } from '../content/dualar'
 import { KELIMELER } from '../content/kelimeler'
 import { TARIH } from '../content/tarih'
 import { KURALLAR } from '../content/tecvid'
+import { KISSALAR } from '../content/kissalar'
 import { loadHadis, loadQuran } from '../lib/data'
 import { anahtar, normAr, normTr } from '../lib/store'
 import { Loading, Page, useAsync } from '../lib/ui'
@@ -34,9 +35,10 @@ export default function Ara() {
   const kel = KELIMELER.filter(k => arapca ? k[4].some(f => anahtar(normAr(f)) === anahtar(normAr(q))) : has(k[1] + ' ' + k[3]))
   const tarih = arapca ? [] : Object.entries(TARIH).flatMap(([id, b]) => b.olaylar.filter(o => has(o[0] + ' ' + o[1] + ' ' + o[2])).map(o => ({ id, b: b.ad, o })))
   const fetva = arapca || n.length < 3 ? [] : FETVALAR.map((f, i) => ({ f, i })).filter(({ f }) => has(f.s)).concat(FETVALAR.map((f, i) => ({ f, i })).filter(({ f }) => !has(f.s) && has(f.c)))
+  const kissa = arapca ? [] : KISSALAR.filter(k => has(k.ad + ' ' + k.kisa + ' ' + k.bolumler.map(b => b.b + ' ' + b.m).join(' ')))
   const tecvid = arapca ? [] : KURALLAR.filter(k => has(k.ad + ' ' + k.ac))
   const hadis = arapca || n.length < 3 ? [] : nev.data?.h.filter(h => normTr(h[2]).includes(n)) || []
-  const gruplar: [string, string, number][] = [['mod', 'Bölümler', mod.length], ['sure', 'Sureler', sure.length], ['ayet', 'Ayetler', ayet.length], ['hadis', 'Hadisler (Kırk Hadis)', hadis.length], ['dua', 'Dualar', dua.length], ['kel', 'Kelimeler', kel.length], ['fetva', 'Dinî Sorular', fetva.length], ['terim', 'Terimler', terim.length], ['tarih', 'İslam Tarihi', tarih.length], ['tecvid', 'Tecvid', tecvid.length]]
+  const gruplar: [string, string, number][] = [['mod', 'Bölümler', mod.length], ['sure', 'Sureler', sure.length], ['ayet', 'Ayetler', ayet.length], ['hadis', 'Hadisler (Kırk Hadis)', hadis.length], ['dua', 'Dualar', dua.length], ['kel', 'Kelimeler', kel.length], ['fetva', 'Dinî Sorular', fetva.length], ['terim', 'Terimler', terim.length], ['kissa', 'Peygamber Kıssaları', kissa.length], ['tarih', 'İslam Tarihi', tarih.length], ['tecvid', 'Tecvid', tecvid.length]]
   const bos = gruplar.every(g => !g[2])
   const B = ({ id, ad }: { id: string; ad: string }) => <h2 id={'g-' + id}>{ad} <small className="muted">({gruplar.find(g => g[0] === id)![2]})</small></h2>
   return <Page title={`“${q}” için arama sonuçları`}>
@@ -51,6 +53,7 @@ export default function Ara() {
     {kel.length > 0 && <><B id="kel" ad="Kelimeler" /><ul className="list">{kel.map(k => <li key={k[1]}><Link to={`/kelime?q=${encodeURIComponent(k[1])}`}>{k[1]}</Link> <span className="ar" style={{ fontSize: '1.2em' }}>{k[0]}</span>: {k[3]}</li>)}</ul></>}
     {fetva.length > 0 && <><B id="fetva" ad="Dinî Sorular" /><ul className="list">{fetva.slice(0, 15).map(({ f, i }) => <li key={i}><Link to={`/fetva?n=${i}&q=${encodeURIComponent(q)}`}><b>{f.s}</b></Link> <small className="muted">· {f.k}</small></li>)}</ul></>}
     {terim.length > 0 && <><B id="terim" ad="Terimler" /><ul className="list">{terim.slice(0, 15).map(t => <li key={t[0]}><Link to={`/terimler?q=${encodeURIComponent(t[0])}`}><b>{t[0]}</b></Link>: {t[1]}</li>)}</ul></>}
+    {kissa.length > 0 && <><B id="kissa" ad="Peygamber Kıssaları" /><ul className="list">{kissa.map(k => <li key={k.id}><Link to={`/kissalar?k=${k.id}`}><b>{k.ad}</b></Link>: {k.kisa}</li>)}</ul></>}
     {tarih.length > 0 && <><B id="tarih" ad="İslam Tarihi" /><ul className="list">{tarih.slice(0, 15).map(({ b, o }, i) => <li key={i}><Link to="/tarih"><b>{o[0]} · {o[1]}</b></Link> <small className="muted">({b})</small><br />{o[2]}</li>)}</ul></>}
     {tecvid.length > 0 && <><B id="tecvid" ad="Tecvid" /><ul className="list">{tecvid.map(k => <li key={k.ad}><Link to="/tecvid"><b>{k.ad}</b></Link>: {k.ac}</li>)}</ul></>}
     {q && !arapca && <p><Link className="btn" to={`/hadis?q=${encodeURIComponent(q)}`}>Tüm hadis kitaplarında “{q}” ara →</Link></p>}

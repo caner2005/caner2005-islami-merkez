@@ -32,9 +32,15 @@ export default function Ayarlar() {
       <p style={{ fontSize: `calc(1rem * ${tr})`, lineHeight: lh, background: 'var(--g2)', padding: '.6rem', borderRadius: 8 }}>Örnek metin: Rahmân ve Rahîm olan Allah'ın adıyla. Hamd, âlemlerin Rabbi Allah'a mahsustur.</p>
       <p className="ar ar-box">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</p>
     </div>
+    {yerelMi() && <div className="card">
+      <h2 style={{ marginTop: 0 }}>🧩 Ana ekran widget'ı</h2>
+      <p>Sıradaki namaz vaktine kalan süreyi, bugünün vakitlerini ve günün ayetini uygulamayı açmadan ana ekranda görebilirsiniz.</p>
+      <ol style={{ margin: 0 }}><li>Ana ekranda boş bir yere parmağınızı basılı tutun.</li><li><b>Widget'lar</b>'a dokunun.</li><li><b>İslami Dijital Merkez</b> altındaki <b>Namaz Vakti ve Günün Ayeti</b>'ni ana ekrana sürükleyin.</li></ol>
+      <p className="muted"><small>Widget, uygulama son açıldığında hesaplanan 30 günlük vakitlerle çalışır; konumu değiştirdiğinizde kendiliğinden güncellenir.</small></p>
+    </div>}
     {yerelMi() ? <Hatirlatmalar /> : <div className="card android-kart">
       <h2 style={{ marginTop: 0 }}>📱 Android uygulaması</h2>
-      <p>Android uygulamasında namaz vakti uyarıları <b>uygulama kapalıyken de</b> seçtiğiniz ezan ya da ney sesiyle gelir; günün ayeti ve hatim hatırlatmaları da eklenir. Ücretsizdir, reklamsızdır.</p>
+      <p>Android uygulamasında namaz vakti uyarıları <b>uygulama kapalıyken de</b> seçtiğiniz ezan ya da ney sesiyle gelir; günün ayeti ve hatim hatırlatmaları da eklenir. Ana ekrana namaz vakti ve günün ayeti widget'ı da ekleyebilirsiniz. Ücretsizdir, reklamsızdır.</p>
       <a className="btn pri" href={APK_URL}>⬇ Android uygulamasını indir (APK)</a>
       <p className="muted"><small>Kurulum: İndirilen dosyaya dokunun. Telefon “bilinmeyen kaynaklardan yükleme” izni isterse, bu tarayıcıya izin verin ve “Yükle”ye dokunun. Uygulama, bu sitedeki aynı uygulamanın cihaza kurulan hâlidir; verileriniz (notlar, hatim vb.) yeni uygulamaya otomatik taşınmaz, Ayarlar’dan yedek alıp orada yükleyebilirsiniz. iPhone için bu sürüm yoktur.</small></p>
     </div>}
