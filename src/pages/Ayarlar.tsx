@@ -7,6 +7,7 @@ import { APK_URL } from '../lib/uygulama'
 import { hepsiniSil, indirilenler } from '../lib/indir'
 import { KARILER } from '../lib/audio'
 import { useState } from 'react'
+import { MezhepSec } from '../lib/mezhep'
 
 export default function Ayarlar() {
   const [theme, setTheme] = useLocal<'light' | 'dark'>('theme', 'light')
@@ -24,6 +25,7 @@ export default function Ayarlar() {
     try { const d = JSON.parse(await f.text()); Object.entries(d).forEach(([k, v]) => k.startsWith('idm:') && localStorage.setItem(k, String(v))); alert('Yedek yüklendi.'); location.reload() } catch { alert('Geçersiz yedek dosyası.') }
   }
   return <Page title="Ayarlar">
+    <div className="card"><h2 style={{ marginTop: 0 }}>Mezhebim</h2><p className="muted">Dinî hükümler bu seçime göre gösterilir.</p><MezhepSec /></div>
     <div className="card">
       <div className="row"><b>Tema:</b><button className={theme === 'light' ? 'pri' : ''} onClick={() => { setTheme('light'); location.reload() }}>☀️ Aydınlık</button><button className={theme === 'dark' ? 'pri' : ''} onClick={() => { setTheme('dark'); location.reload() }}>🌙 Karanlık</button></div>
       <label>Arapça yazı boyutu: {ar.toFixed(1)} <input type="range" min={1.2} max={3} step={0.1} value={ar} onChange={e => { setAr(+e.target.value); css('--arsize', e.target.value + 'rem') }} /></label>

@@ -258,3 +258,43 @@ nav.side a.active{background:var(--g2);color:var(--g);font-weight:600;box-shadow
 .meal-git{text-decoration:none;padding:.4rem}
 .link-btn{background:none;border:0;color:var(--g);text-decoration:underline;padding:0;cursor:pointer}
 .card .meal-calar b,.meal-calar b{color:#fff;display:inline}
+
+
+/* ---------- Kare bölüm kartları ve mezhep seçimi ---------- */
+.kare-izgara{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin-bottom:1.2rem}
+.kare{position:relative;aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.1rem;padding:.5rem .35rem;border-radius:20px;border:1px solid var(--bd);background:var(--card);color:var(--tx);text-decoration:none;box-shadow:var(--golge);transition:transform .15s,box-shadow .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.kare:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,45,35,.12)}
+.kare:active{transform:scale(.96)}
+.kare:focus-visible,.mezhep-kare:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.kare .ikon-kutu{width:44px;height:44px;margin-bottom:.3rem;flex-shrink:0}
+.kare b{font-size:.84rem;font-weight:650;line-height:1.2;overflow-wrap:break-word;max-width:100%}
+.kare small{color:var(--mu);font-size:.72rem;line-height:1.2}
+.kare.duzen{border-style:dashed}.kare.duzen.on{border-style:solid;border-color:var(--g);background:var(--g2)}
+.kare-isaret{position:absolute;top:.4rem;right:.4rem;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--g2);color:var(--mu)}
+.kare.on .kare-isaret{background:var(--g);color:#fff}
+[data-theme=dark] .kare.on .kare-isaret{color:#0f1714}
+.bolum-baslik{font-size:1.02rem;margin:.2rem 0 .6rem;color:var(--g)}
+.bolum-ust{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.6rem}
+.bolum-ust .bolum-baslik{margin:0}
+.bolum-ust .chip,.geri{display:inline-flex;align-items:center;gap:.3rem}
+.bolum-ust .chip{padding:.35rem .8rem}
+.mezhep-izgara{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.6rem;margin:.4rem 0 .9rem}
+.mezhep-kare{grid-column:span 2;aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.1rem;padding:.4rem .25rem;border-radius:20px;border:2px solid var(--bd);background:var(--card);box-shadow:var(--golge)}
+/* telefonda 3 + 2: ikinci sıra ortalanır */
+.mezhep-kare:nth-child(4){grid-column:2/span 2}
+.mezhep-kare b{font-size:.92rem;line-height:1.2}.mezhep-kare small{color:var(--mu);font-size:.7rem;line-height:1.2}
+.mezhep-kare.on{border-color:var(--g);background:var(--g2)}
+.mezhep-harf{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--ar);font-size:1.3rem;line-height:1;margin-bottom:.35rem}
+.mezhep-secili{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;border-left:4px solid;background:var(--card);border-radius:12px;padding:.55rem .8rem;margin-bottom:.9rem;box-shadow:var(--golge)}
+.mezhep-secili small{color:var(--mu)}
+.hukum{border-left:4px solid var(--gold);background:var(--g2);border-radius:12px;padding:.65rem .8rem;margin:.6rem 0}
+.hukum p{margin:.4rem 0 0}.hukum small{display:block;margin-top:.4rem}
+.hukum-ad{display:inline-block;color:#fff;border-radius:999px;padding:.1rem .65rem;font-size:.78rem;font-weight:600}
+.hukum-soru{margin:.15rem 0 0;font-size:1.05rem;line-height:1.35;color:var(--tx)}
+@media(min-width:600px){
+  .kare-izgara{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.8rem}
+  .mezhep-izgara{grid-template-columns:repeat(5,minmax(0,150px))}
+  .mezhep-kare,.mezhep-kare:nth-child(4){grid-column:auto}
+  .karsilama .mezhep-izgara{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .karsilama .mezhep-kare{grid-column:span 2}.karsilama .mezhep-kare:nth-child(4){grid-column:2/span 2}
+}

@@ -9,12 +9,15 @@ import { KonumSec, type Konum } from '../lib/KonumSec'
 import { yerelIzin, yerelMi } from '../lib/yerel'
 import { APK_URL } from '../lib/uygulama'
 import { denemeUyari, sesCal, sesDur, SESLER, vakitSesi, vakteUygun, varsayilanAyar, VAKIT_ADLARI, type BildirimAyar } from '../lib/bildirim'
+import { kaynakBilgi, useMezhep } from '../lib/mezhep'
+import { Link } from 'react-router-dom'
 import { Page, Tabs } from '../lib/ui'
 
 let TZ: string | undefined
 const fmt = (d: Date) => d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: TZ })
 
 export default function Namaz() {
+  const [mezhep] = useMezhep()
   const [t, setT] = useLocal<'vakit' | 'kible' | 'abdest' | 'namaz'>('namazTab', 'vakit')
   const [k, setK] = useLocal<Konum>('konum', { ad: 'İstanbul', lat: 41.01, lng: 28.98 })
   return <Page title="Namaz Rehberi" source={<>Vakitler cihazınızda, açık kaynak <a href="https://github.com/batoulapps/adhan-js" target="_blank">adhan-js</a> kütüphanesiyle Diyanet (Türkiye) hesaplama yöntemine göre hesaplanır; resmi takvimle 1-3 dakika fark olabilir. Kesin vakit için <a href="https://namazvakitleri.diyanet.gov.tr" target="_blank">Diyanet</a> takvimine bakınız. Abdest ve namaz bilgileri Hanefî mezhebine göredir (Diyanet İlmihali esas alınmıştır).<br />Makamlı ezanlar: Sabah ezanı (Saba) — müezzin Fatih Koca; öğle (Uşşak), ikindi (Rast), akşam (Segâh) ve yatsı (Hicaz) ezanları — müezzin Nurettin Okumuş. Bu kayıtlar izinle kullanılmaktadır; ses seviyesi eşitlenmiş, mono olarak sıkıştırılmıştır.<br />Diğer ezan kayıtları (Wikimedia Commons): Ezan 1 — <a href="https://commons.wikimedia.org/wiki/File:Azan.ogg" target="_blank">Andrewler, CC BY-SA 4.0</a> (sonundaki ezan duası çıkarıldı, ses seviyesi eşitlendi; düzenlenmiş hâli de aynı lisanslıdır); Ezan 2 ve ezan girişi — <a href="https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg" target="_blank">Adam-synagda, CC0</a>; Ezan 3 — <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank">Aaqib Azeez, CC0</a>.</>}>
@@ -24,6 +27,7 @@ export default function Namaz() {
     {t === 'vakit' && <Vakitler k={k} />}
     {t === 'vakit' && <Bildirim />}
     {t === 'kible' && <Kible k={k} />}
+    {(t === 'abdest' || t === 'namaz') && mezhep !== 'diyanet' && mezhep !== 'hanefi' && <div className="note">Aşağıdaki anlatım <b>Hanefî</b> mezhebine göredir. <Link to={'/mezhep?k=' + (t === 'abdest' ? 'Temizlik' : 'Namaz')}>{kaynakBilgi(mezhep).ad} mezhebinin hükümleri →</Link></div>}
     {t === 'abdest' && <Adimlar list={ABDEST} />}
     {t === 'namaz' && <>
       <h2>Beş vakit namazın rekâtları</h2>

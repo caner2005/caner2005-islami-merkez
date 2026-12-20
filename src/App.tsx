@@ -31,6 +31,7 @@ const pages: Record<string, ReturnType<typeof lazy>> = {
   '/notlar': lazy(() => import('./pages/Notlar')),
   '/elifba': lazy(() => import('./pages/ElifBa')),
   '/zekat': lazy(() => import('./pages/Zekat')),
+  '/mezhep': lazy(() => import('./pages/Mezhep')),
   '/fetva': lazy(() => import('./pages/Fetva')),
   '/ezgi': lazy(() => import('./pages/Ezgi')),
   '/kissalar': lazy(() => import('./pages/Kissalar')),
