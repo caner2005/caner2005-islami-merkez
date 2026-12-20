@@ -5,8 +5,9 @@ import { KonumSec, type Konum } from './KonumSec'
 import { SESLER, sesCal, sesDur, varsayilanAyar, type BildirimAyar } from './bildirim'
 import { yerelIzin, yerelMi } from './yerel'
 import { APK_URL } from './uygulama'
+import { MezhepSec } from './mezhep'
 
-/** İlk açılışta 3 adımlık karşılama: şehir, vakit uyarısı, yazı boyutu */
+/** İlk açılışta 4 adımlık karşılama: şehir, mezhep, vakit uyarısı, yazı boyutu */
 export function Karsilama() {
   const [goster, setGoster] = useState(() => !getLS('karsilandi', false))
   const [adim, setAdim] = useState(0)
@@ -23,7 +24,7 @@ export function Karsilama() {
   const android = /Android/i.test(navigator.userAgent) && !yerelMi()
   return <div className="karsilama-arka">
     <div className="karsilama" role="dialog" aria-label="Hoş geldiniz">
-      <div className="karsilama-nokta">{[0, 1, 2].map(i => <span key={i} className={i === adim ? 'on' : ''} />)}</div>
+      <div className="karsilama-nokta">{[0, 1, 2, 3].map(i => <span key={i} className={i === adim ? 'on' : ''} />)}</div>
       {adim === 0 && <>
         <div className="karsilama-ic">☪</div>
         <h2>Hoş geldiniz</h2>
@@ -31,6 +32,12 @@ export function Karsilama() {
         <KonumSec k={k} setK={setK} />
       </>}
       {adim === 1 && <>
+        <div className="karsilama-ic">⚖️</div>
+        <h2>Mezhebinizi seçin</h2>
+        <p>Dinî hükümler seçtiğiniz mezhebe göre gösterilir. Emin değilseniz Diyanet'i seçin; sonra istediğiniz zaman değiştirebilirsiniz.</p>
+        <MezhepSec />
+      </>}
+      {adim === 2 && <>
         <div className="karsilama-ic">🔔</div>
         <h2>Namaz vakti uyarısı</h2>
         <p>Vakit girince ezan sesiyle (ya da isterseniz ney nağmesiyle) uyarılmak ister misiniz?</p>
@@ -38,7 +45,7 @@ export function Karsilama() {
         {b.acik && <div className="row" style={{ justifyContent: 'center' }}><select value={b.ses} onChange={e => setB({ ...b, ses: e.target.value })}>{SESLER.map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}</select>{b.ses && <button onClick={() => sesCal(b.ses)}>▶ Dinle</button>}</div>}
         {!yerelMi() && <p className="muted"><small>Web sürümünde uyarı yalnız uygulama açıkken gelir.{android && <> Kapalıyken de uyarı için <a href={APK_URL}>Android uygulamasını indirin</a>.</>}</small></p>}
       </>}
-      {adim === 2 && <>
+      {adim === 3 && <>
         <div className="karsilama-ic">🔤</div>
         <h2>Arapça yazı boyutu</h2>
         <p>Rahat okuyabileceğiniz boyutu seçin. Sonra Ayarlar'dan meal yazı boyutunu da değiştirebilirsiniz.</p>
@@ -47,7 +54,7 @@ export function Karsilama() {
       </>}
       <div className="row" style={{ justifyContent: 'space-between', marginTop: '1rem' }}>
         {adim ? <button onClick={() => setAdim(adim - 1)}>‹ Geri</button> : <button onClick={bitir}>Atla</button>}
-        {adim < 2 ? <button className="pri" onClick={() => setAdim(adim + 1)}>Devam ›</button> : <button className="pri" onClick={bitir}>Başla</button>}
+        {adim < 3 ? <button className="pri" onClick={() => setAdim(adim + 1)}>Devam ›</button> : <button className="pri" onClick={bitir}>Başla</button>}
       </div>
     </div>
   </div>
