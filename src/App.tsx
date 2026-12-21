@@ -1,11 +1,12 @@
-import { Menu, Moon, Sun } from 'lucide-react'
+import { Menu, Moon, Search, Sun, X } from 'lucide-react'
+import { useDonemTema } from './lib/Donem'
 import { ModulIkon } from './lib/Ikon'
 import { useBildirimZamanlayici, useVakitUyari } from './lib/bildirim'
 import { planla, yerelMi } from './lib/yerel'
 import { Karsilama, YedekHatirlat } from './lib/Karsilama'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { MODULES } from './modules'
+import { GRUPLAR, MODULES } from './modules'
 import { useLocal } from './lib/store'
 import { Loading } from './lib/ui'
 import Home from './pages/Home'
@@ -40,6 +41,7 @@ const pages: Record<string, ReturnType<typeof lazy>> = {
 
 function Shell() {
   useBildirimZamanlayici()
+  useDonemTema()
   useEffect(() => { // yapışkan paneller başlığın altında dursun: başlık yüksekliği CSS değişkeninde
     const h = document.querySelector('header'); if (!h) return
     const ayarla = () => document.documentElement.style.setProperty('--hdr', h.getBoundingClientRect().height + 'px')
@@ -59,25 +61,35 @@ function Shell() {
   const [lh] = useLocal('satirAraligi', 1.6)
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
+  const [araAcik, setAraAcik] = useState(false)
   const nav = useNavigate(), loc = useLocation()
+  const sayfa = loc.pathname === '/ayarlar' ? 'Ayarlar' : loc.pathname === '/ara' ? 'Arama' : MODULES.find(m => m.path === loc.pathname)?.ad
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   useEffect(() => { const r = document.documentElement.style; r.setProperty('--arsize', arSize + 'rem'); r.setProperty('--trsize', String(trSize)); r.setProperty('--lh', String(lh)) }, [arSize, trSize, lh])
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [loc.pathname])
+  useEffect(() => { setOpen(false); setAraAcik(false); window.scrollTo(0, 0) }, [loc.pathname])
   return <>
     <header>
       <button className="menu-btn" aria-label="Menü" onClick={() => setOpen(!open)}><Menu size={22} /></button>
-      <Link to="/" className="logo">☪ İslami <span>Dijital</span> Merkez</Link>
-      <form onSubmit={e => { e.preventDefault(); if (q.trim()) nav('/ara?q=' + encodeURIComponent(q.trim())) }}>
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Sure, ayet, terim, dua ara…" aria-label="Arama" />
-        <button>Ara</button>
-      </form>
-      <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} title="Tema değiştir">{theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button>
+      {araAcik
+        ? <form className="ust-ara" role="search" onSubmit={e => { e.preventDefault(); if (q.trim()) nav('/ara?q=' + encodeURIComponent(q.trim())) }}>
+          <Search size={18} aria-hidden="true" />
+          <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Sure, ayet, terim, dua ara…" aria-label="Arama" enterKeyHint="search" />
+          <button type="button" className="ust-dugme" aria-label="Aramayı kapat" onClick={() => setAraAcik(false)}><X size={20} /></button>
+        </form>
+        : <>
+          {sayfa
+            ? <Link to="/" className="logo sayfa-adi" title="Ana sayfaya dön"><span className="logo-ay">☪</span>{sayfa}</Link>
+            : <Link to="/" className="logo">☪ İslami <span>Dijital</span> Merkez</Link>}
+          <button className="ust-dugme" aria-label="Ara" title="Ara" onClick={() => setAraAcik(true)}><Search size={20} /></button>
+          <button className="ust-dugme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} title="Tema değiştir" aria-label="Tema değiştir">{theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button>
+        </>}
     </header>
     {open && <div className="shade" onClick={() => setOpen(false)} />}
     <nav className={'side' + (open ? ' open' : '')}>
       <div className="side-bas"><span className="side-logo">☪</span><div><b>İslami Dijital Merkez</b><small>Tüm bölümler</small></div></div>
       <NavLink to="/" end className="alt-var"><ModulIkon path="/" /> Ana Sayfa</NavLink>
-      {MODULES.map(m => <NavLink key={m.path} to={m.path} className={ALT.some(a => a[0] === m.path) ? 'alt-var' : ''}><ModulIkon path={m.path} /> {m.ad}</NavLink>)}
+      {GRUPLAR.map(g => <div key={g} className="side-grup"><small className="side-grup-ad">{g}</small>
+        {MODULES.filter(m => m.grup === g).map(m => <NavLink key={m.path} to={m.path} className={ALT.some(a => a[0] === m.path) ? 'alt-var' : ''}><ModulIkon path={m.path} /> {m.ad}</NavLink>)}</div>)}
       <NavLink to="/ayarlar"><ModulIkon path="/ayarlar" /> Ayarlar</NavLink>
     </nav>
     <AltMenu />
