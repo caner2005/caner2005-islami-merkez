@@ -418,3 +418,7 @@ body.pencere-acik{overflow:hidden}
 [data-donem=kandil] header,[data-donem=kandil] .side-bas{background:var(--desen),linear-gradient(120deg,#2a1b4a 0%,#43307a 60%,#2c1f52 100%)}
 [data-donem=bayram] header,[data-donem=bayram] .side-bas{background:var(--desen),linear-gradient(120deg,#0b5a40 0%,#12865d 55%,#1a9a6c 100%)}
 [data-donem] header{border-bottom-color:var(--gold2)}
+
+/* dosya seçici ve etiketler dar ekranda taşmasın */
+.row>label{max-width:100%;min-width:0}
+input[type=file]{max-width:100%;min-width:0;font-size:.85rem}
