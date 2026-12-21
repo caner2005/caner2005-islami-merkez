@@ -78,7 +78,7 @@ function Shell() {
         </form>
         : <>
           {sayfa
-            ? <Link to="/" className="logo sayfa-adi" title="Ana sayfaya dön"><span className="logo-ay">☪</span>{sayfa}</Link>
+            ? <Link to="/" className="logo sayfa-adi" title="Ana sayfaya dön"><span className="logo-ay">☪</span><span className="sayfa-ad-metin">{sayfa}</span></Link>
             : <Link to="/" className="logo">☪ İslami <span>Dijital</span> Merkez</Link>}
           <button className="ust-dugme" aria-label="Ara" title="Ara" onClick={() => setAraAcik(true)}><Search size={20} /></button>
           <button className="ust-dugme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} title="Tema değiştir" aria-label="Tema değiştir">{theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button>

@@ -309,6 +309,8 @@ header{min-height:58px;flex-wrap:nowrap}
 header .logo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sayfa-adi{display:flex;align-items:center;gap:.5rem;font-size:1.06rem}
 .logo-ay{color:var(--gold2);flex-shrink:0}
+.sayfa-ad-metin{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .logo.sayfa-adi{flex:1 1 auto;min-width:0}
 header .ust-dugme{width:40px;height:40px;padding:0;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
 header form.ust-ara{display:flex;align-items:center;gap:.35rem;flex:1;max-width:none;min-width:0;background:rgba(255,255,255,.96);border-radius:12px;padding:0 .15rem 0 .75rem;color:#46564e;animation:ara-ac .18s ease}
 header form.ust-ara input{border:0;background:none;flex:1;min-width:0;padding:.6rem .2rem;border-radius:0;outline:none;color:#1d2a24;font-size:1rem}
@@ -325,6 +327,7 @@ header form.ust-ara button.ust-dugme{background:transparent;color:#46564e;border
 .tabs>button,.kaydir>button{flex-shrink:0;white-space:nowrap}
 .kaydir{margin-bottom:.8rem}
 @media(min-width:900px){.tabs,.kaydir{margin-left:0;margin-right:0;padding-left:0}}
+@media(min-width:900px){.alt-dok{margin-left:0;margin-right:0;padding-left:0;padding-right:0}}
 
 /* Çizgi simgeli eylem düğmeleri */
 .star{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 .3rem;border-radius:10px;color:var(--mu);text-decoration:none;transition:background .15s,color .15s}
@@ -337,7 +340,7 @@ header form.ust-ara button.ust-dugme{background:transparent;color:#46564e;border
 .sure-bilgi{flex:1;min-width:0;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sure-bilgi .ar{display:inline;font-size:1.15rem;line-height:1}
 .sure-gecis{display:flex;gap:.3rem}.sure-gecis .btn{display:inline-flex;align-items:center;padding:.4rem .5rem}
-.alt-dok{position:sticky;bottom:calc(.6rem + var(--altH,0px));z-index:6;display:flex;flex-direction:column;gap:.45rem;margin-top:1rem}
+.alt-dok{position:sticky;bottom:var(--altH,0px);padding:.7rem 0 .6rem;margin-left:-1rem;margin-right:-1rem;padding-left:1rem;padding-right:1rem;background:linear-gradient(to bottom,transparent,var(--bg) 1.1rem);z-index:6;display:flex;flex-direction:column;gap:.45rem;margin-top:1rem}
 .alt-dok .sticky{position:static;margin:0;max-height:40vh;overflow:auto}
 .oynatici{display:flex;align-items:center;gap:.55rem;color:#fff;border-radius:20px;padding:.45rem .5rem .45rem .45rem;background:var(--desen),linear-gradient(135deg,#127050,#063a28);box-shadow:0 10px 28px rgba(6,58,40,.38);border:1px solid rgba(226,192,113,.45)}
 .oyn-ana{width:48px;height:48px;border-radius:50%;padding:0;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:var(--gold2);border:0;color:#2a1d04;box-shadow:0 3px 10px rgba(0,0,0,.25)}
