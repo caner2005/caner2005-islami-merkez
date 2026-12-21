@@ -94,7 +94,7 @@ export default function ElifBa() {
   const ses = useArSes()
   const [h, ad, ip] = HARFLER[sec]
   const b = BAGLANMAZ.includes(h)
-  const Ses = ({ t }: { t: string }) => ses.var_ ? <button className="star" title="Dinle (cihaz sesi)" onClick={() => ses.soyle(t)}>🔊</button> : null
+  const Ses = ({ t }: { t: string }) => ses.var_ ? <button className="star" title="Dinle (cihaz sesi)" aria-label="Dinle" onClick={() => ses.soyle(t)}><Volume2 size={19} /></button> : null
   return <Page title="Elif-Ba (Çocuklar ve Yeni Başlayanlar)" source={<>Harf okunuşları Türkiye'deki geleneksel Elif-Ba öğretimine, mahreç bilgileri geleneksel tecvid öğretimine göredir. Hafız sesleri: Mahmud Halil el-Husarî'nin kıraatinden (<a href="https://everyayah.com" target="_blank">everyayah.com</a>) kesilen kelimelerdir; kelime zamanlaması <a href="https://github.com/cpfair/quran-align" target="_blank">quran-align</a> (CC BY 4.0) verisinden otomatik alınmıştır, bazı kesitlerde ses bir an erken/geç başlayabilir. Kelimeler ayet içinde okunduğu için önceki kelimeye bağlanma (vasl) duyulabilir. Küçük 🔊 düğmesi cihazın yapay sesini kullanır. Doğru telaffuzu bir hocadan öğrenmek en iyisidir.</>}>
     <Tabs value={tab} onChange={setTab} tabs={[['harf', 'Harfler'], ['mahrec', 'Mahreçler'], ['hareke', 'Harekeler'], ['hece', 'Hece'], ['kelime', 'Kelime Oku'], ['test', 'Harf Testi'], ['sure', 'Kısa Sureler']]} />
     {tab === 'harf' && <>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Share2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Page } from '../lib/ui'
 import { paylas, useNotlar } from '../lib/share'
@@ -24,7 +25,7 @@ export default function Notlar() {
         <small className="muted">{new Date(n.t).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' })}</small>
       </div>
       <p style={{ whiteSpace: 'pre-wrap' }}>{n.metin}</p>
-      <button className="star" title="Paylaş" onClick={() => paylas(`${n.baslik}\n\n${n.metin}`)}>📤</button>
+      <button className="star" title="Paylaş" aria-label="Paylaş" onClick={() => paylas(`${n.baslik}\n\n${n.metin}`)}><Share2 size={19} /></button>
       <button onClick={() => confirm('Bu not silinsin mi?') && kaydet({ ...n, metin: '' })}>Sil</button>
     </div>) : <p className="muted">{q ? 'Eşleşen not yok.' : 'Henüz not yok.'}</p>}
   </Page>

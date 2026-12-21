@@ -7,7 +7,8 @@ import { NotDugme } from '../lib/NotDugme'
 import { KELIMELER } from '../content/kelimeler'
 import { anahtar, coz } from '../lib/store'
 import { normAr, normTr, useLocal } from '../lib/store'
-import { Loading, Page, Tabs, useAsync } from '../lib/ui'
+import { AltPencere, Loading, Page, Tabs, useAsync } from '../lib/ui'
+import { ArrowLeft, Bookmark, BookmarkCheck, BookCheck, BookMarked, ChevronLeft, ChevronRight, Download, Headphones, Palette, Pause, Play, Share2, SlidersHorizontal, Square, Star, AudioWaveform } from 'lucide-react'
 import { KARILER, KELIME_KARI, useKelimeTakip, useKiraat } from '../lib/audio'
 const KuranEzgi = lazy(() => import('../lib/KuranEzgi'))
 const KuranMeal = lazy(() => import('../lib/KuranMeal'))
@@ -40,7 +41,7 @@ function Index({ q, tab, setTab, initQ }: { q: Sure[]; tab: 'sure' | 'ara' | 'fa
   return <Page title="Kur'an-ı Kerim" source={SRC}>
     {last && <div className="note">Son okunan: <Link to={`/kuran?s=${last.s}&a=${last.a}`}>{last.ad} {last.a}. ayet</Link></div>}
     <Tabs tabs={[['sure', 'Sureler'], ['ara', 'Ayet Ara'], ['fav', `Favoriler (${favs.length})`]]} value={tab} onChange={setTab} />
-    <div className="row"><Link className="btn" to="/mushaf">📗 Mushaf'tan sayfa sayfa oku</Link><Link className="btn" to="/hatim">✅ Hatim takibi</Link></div>
+    <div className="row"><Link className="btn ikonlu" to="/mushaf"><BookMarked size={17} /> Mushaf'tan sayfa sayfa oku</Link><Link className="btn ikonlu" to="/hatim"><BookCheck size={17} /> Hatim takibi</Link></div>
     {tab !== 'fav' && <div className="row"><input value={f} onChange={e => setF(e.target.value)} style={{ flex: 1 }} placeholder={tab === 'sure' ? 'Sure adı veya numarası' : 'Mealde/Arapçada kelime ya da 2:255 gibi sure:ayet'} /></div>}
     {tab === 'sure' && <div className="grid">{sl.map(x => <Link key={x.i} to={`/kuran?s=${x.i}`} className="card"><small>{x.i}. sure · {x.y === 'meccan' ? 'Mekkî' : 'Medenî'} · {x.v.length} ayet</small><b>{x.t} <span className="ar" style={{ fontSize: '1.3rem', float: 'right' }}>{x.n}</span></b><small>{x.m}</small></Link>)}</div>}
     {tab === 'ara' && <>{f.length >= 2 && <p className="muted">{results.length >= 200 ? 'İlk 200 sonuç' : results.length + ' sonuç'}</p>}
@@ -77,6 +78,7 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
   const [kelimeTakip, setKelimeTakip] = useLocal('kelimeTakip', true)
   const [ezgiAcik, setEzgiAcik] = useLocal('kuranEzgi', false)
   const [mealAcik, setMealAcik] = useState(false)
+  const [ayarAcik, setAyarAcik] = useState(false)
   useKelimeTakip(k, s, kelimeTakip, takip)
   useEffect(() => { if (takip && k.ayet > 0) document.getElementById('a' + k.ayet)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }, [k.ayet, takip])
   useEffect(() => { if (k.ayet > 0) { document.getElementById('a' + k.ayet)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (k.calis) setLast({ s, a: k.ayet, ad: su.t }) } }, [k.ayet]) // eslint-disable-line
@@ -87,50 +89,29 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
   const tog = (i: number) => setFavs(isFav(i) ? favs.filter(f => !(f.s === s && f.a === i)) : [...favs, { s, a: i }])
   const besmele = s !== 1 && s !== 9 && mod !== 'tr' && <p className="ar ar-box" style={{ textAlign: 'center' }}>بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</p>
   const araclar = (i: number) => <>
-    <button className="star" title="Bu ayetten itibaren dinle" onClick={() => k.ayet === i && k.calis ? k.duraklat() : k.baslat(i)}>{k.ayet === i && k.calis ? '⏸' : '▶️'}</button>
-    <button className="star" title="Favori" onClick={() => tog(i)}>{isFav(i) ? '★' : '☆'}</button>
-    <button className="star" title="Kaldığım yer" onClick={() => setLast({ s, a: i, ad: su.t })}>{last?.s === s && last.a === i ? '📌' : '📍'}</button>
-    <Link className="star" title="Görsel hazırla" to={`/tasarim?s=${s}&a=${i}`}>🎨</Link>
-    <button className="star" title="Paylaş" onClick={() => paylas(`${su.v[i - 1][0]}\n\n${meal(i)}\n— ${su.t} Suresi, ${s}:${i}${mealNot(i)} (${MEALLER[mealId]} meali)`)}>📤</button>
+    <button className="star" title={k.ayet === i && k.calis ? 'Duraklat' : 'Bu ayetten itibaren dinle'} aria-label={k.ayet === i && k.calis ? 'Duraklat' : `${i}. ayetten itibaren dinle`} onClick={() => k.ayet === i && k.calis ? k.duraklat() : k.baslat(i)}>{k.ayet === i && k.calis ? <Pause size={19} /> : <Play size={19} />}</button>
+    <button className={'star' + (isFav(i) ? ' on' : '')} title={isFav(i) ? 'Favoriden çıkar' : 'Favorilere ekle'} aria-label={isFav(i) ? 'Favoriden çıkar' : 'Favorilere ekle'} aria-pressed={isFav(i)} onClick={() => tog(i)}><Star size={19} fill={isFav(i) ? 'currentColor' : 'none'} /></button>
+    <button className={'star' + (last?.s === s && last.a === i ? ' on' : '')} title="Kaldığım yer olarak işaretle" aria-label="Kaldığım yer olarak işaretle" onClick={() => setLast({ s, a: i, ad: su.t })}>{last?.s === s && last.a === i ? <BookmarkCheck size={19} /> : <Bookmark size={19} />}</button>
+    <Link className="star" title="Görsel hazırla" aria-label="Görsel hazırla" to={`/tasarim?s=${s}&a=${i}`}><Palette size={19} /></Link>
+    <button className="star" title="Paylaş" aria-label="Paylaş" onClick={() => paylas(`${su.v[i - 1][0]}\n\n${meal(i)}\n— ${su.t} Suresi, ${s}:${i}${mealNot(i)} (${MEALLER[mealId]} meali)`)}><Share2 size={19} /></button>
     <NotDugme k={`kuran:${s}:${i}`} baslik={`${su.t} ${s}:${i}`} link={`/kuran?s=${s}&a=${i}`} />
   </>
   return <Page title={`${su.i}. ${su.t} Suresi`} source={SRC}>
-    <div className="row">
-      <Link className="btn" to="/kuran">← Sureler</Link>
-      {s > 1 && <Link className="btn" to={`/kuran?s=${s - 1}`}>‹ Önceki</Link>}
-      {s < 114 && <Link className="btn" to={`/kuran?s=${s + 1}`}>Sonraki ›</Link>}
-      <span className="muted">{su.n} · {su.y === 'meccan' ? 'Mekkî' : 'Medenî'} · {su.v.length} ayet</span>
-    </div>
-    <div className="card row" style={{ marginBottom: '.8rem', padding: '.6rem .8rem' }}>
-      <b>🎧 Kıraat</b>
-      <select value={k.kari} onChange={e => k.setKari(e.target.value)}>{KARILER.map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}</select>
-      {k.calis ? <button className="pri" onClick={k.duraklat}>⏸ Duraklat</button> : <button className="pri" onClick={k.surdur}>▶ {k.ayet ? 'Devam et' : 'Sureyi dinle'}</button>}
-      {k.ayet !== 0 && <button onClick={k.durdur}>⏹</button>}
-      <label><input type="checkbox" checked={k.devam} onChange={e => k.setDevam(e.target.checked)} /> Sonraki ayete geç</label>
-      <label title="Okunan ayete sayfa kendiliğinden kayar"><input type="checkbox" checked={takip} onChange={e => setTakip(e.target.checked)} /> Okunan ayeti takip et</label>
-      <label title="Okunan kelime renklenir"><input type="checkbox" checked={kelimeTakip} onChange={e => setKelimeTakip(e.target.checked)} /> Kelime kelime takip</label>
-      {kelimeTakip && !KELIME_KARI.includes(k.kari) && <small className="muted">Bu okuyucu için kelime takibi yok; Afasi, Husarî, Abdulbasit, Minşavî veya Sudeys'i seçin.</small>}
-      <label>Sureyi tekrarla <select value={k.sureTekrar} onChange={e => k.setSureTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10, 20, 30, 40, 50, 100, 0].map(n => <option key={n} value={n}>{n === 0 ? 'Sürekli ∞' : n === 1 ? '1 kez' : n + ' kez'}</option>)}</select></label>
-      <label>Her ayeti <select value={k.tekrar} onChange={e => k.setTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10, 20].map(n => <option key={n} value={n}>{n} kez</option>)}</select></label>
-      {k.ayet !== 0 && k.sureTekrar !== 1 && <span className="badge">Tekrar: {k.tur}{k.sureTekrar ? ' / ' + k.sureTekrar : ''}</span>}
-      {k.ayet > 0 && <span className="muted">Okunan: {k.ayet}. ayet</span>}{k.ayet === -1 && <span className="muted">Besmele</span>}
-      <IndirDugme kari={k.kari} s={s} toplam={su.v.length} />
-      <button className={mealAcik ? 'pri' : ''} title="Bu surenin Türkçe mealini sesli dinle" onClick={() => setMealAcik(!mealAcik)}>🎧 Meal dinle</button>
-      <button className={ezgiAcik ? 'pri' : ''} title="Okunan ayetin ses yüksekliğini (perdesini) canlı çizgi olarak göster" onClick={() => setEzgiAcik(!ezgiAcik)}>🎵 Ezgi {ezgiAcik ? 'açık' : 'göster'}</button>
-      {k.hata && <span style={{ color: '#c64b4b' }}>{k.hata}</span>}
+    <div className="sure-ust">
+      <Link className="btn ikonlu" to="/kuran"><ArrowLeft size={17} /> Sureler</Link>
+      <span className="muted sure-bilgi"><span className="ar">{su.n}</span> · {su.y === 'meccan' ? 'Mekkî' : 'Medenî'} · {su.v.length} ayet</span>
+      <span className="sure-gecis">
+        {s > 1 && <Link className="btn" to={`/kuran?s=${s - 1}`} aria-label={`Önceki sure: ${q[s - 2].t}`} title={q[s - 2].t}><ChevronLeft size={18} /></Link>}
+        {s < 114 && <Link className="btn" to={`/kuran?s=${s + 1}`} aria-label={`Sonraki sure: ${q[s].t}`} title={q[s].t}><ChevronRight size={18} /></Link>}
+      </span>
     </div>
     {mealAcik && <Suspense fallback={null}><KuranMeal s={s} ad={su.t} onCal={() => { if (k.calis) k.duraklat() }} dur={k.calis} /></Suspense>}
     {ezgiAcik && <Suspense fallback={null}><KuranEzgi kari={k.kari} s={s} ayet={k.ayet} calis={k.calis} sesEl={k.sesEl} metin={i => su.v[i - 1]?.[0] ?? ''} /></Suspense>}
-    <div className="row">
-      <label>Meal: <select value={mealId} onChange={e => setMealId(e.target.value)}>{Object.entries(MEALLER).map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}</select></label>
-      <label><input type="checkbox" checked={okunus} onChange={e => setOkunus(e.target.checked)} /> Latin harfli okunuş</label>
-      {md.loading && mealId !== 'diyanet' && <span className="muted">Meal yükleniyor…</span>}{md.err && <span style={{ color: '#c64b4b' }}>{md.err}</span>}
-    </div>
+    {md.loading && mealId !== 'diyanet' && <p className="muted">Meal yükleniyor…</p>}{md.err && <p style={{ color: '#c64b4b' }}>{md.err}</p>}
     <Tabs tabs={[['meal', 'Arapça + Meal'], ['mushaf', 'Mushaf (sadece Arapça)'], ['tr', 'Sadece Meal']]} value={mod} onChange={setMod} />
     {besmele}
     {mod === 'mushaf' ? <>
       <div className="ar mushaf">{su.v.map((v, i) => <span key={i}><span id={'a' + (i + 1)} className={'v' + (sel === i + 1 || k.ayet === i + 1 || (!sel && !k.ayet && a === i + 1) ? ' sel' : '')} onClick={() => setSel(sel === i + 1 ? 0 : i + 1)}>{v[0].split(' ').map((w, j) => <span key={j} className="w">{j ? ' ' : ''}{w}</span>)}</span> <span className="n">﴿{AR_NUM(i + 1)}﴾</span> </span>)}</div>
-      {sel > 0 && <div className="sticky row" style={{ marginTop: '.6rem' }}><b>{su.t} {s}:{sel}</b>{araclar(sel)}<span style={{ flex: 1, minWidth: 200 }}>{meal(sel)}<span className="muted">{mealNot(sel)}</span></span><button onClick={() => setSel(0)}>✕</button></div>}
       <p className="muted">Bir ayete dokunarak mealini görebilir, favoriye ekleyebilir veya kaldığınız yer olarak işaretleyebilirsiniz.</p>
     </> : su.v.map((v, i) => <div key={i} id={'a' + (i + 1)} className={'ayet' + (a === i + 1 || k.ayet === i + 1 ? ' hl' : '')}>
       <div className="row" style={{ marginBottom: 0 }}><span className="no">{i + 1}</span>{araclar(i + 1)}</div>
@@ -138,11 +119,40 @@ function Reader({ q, s, a }: { q: Sure[]; s: number; a: number }) {
       {okunus && ok.data && <div className="muted" style={{ fontStyle: 'italic' }}>{ok.data[s - 1][i]}</div>}
       {mealKutu(i + 1)}
     </div>)}
-    {kel && <KelimeBilgi w={kel} q={q} kapat={() => setKel('')} />}
     <div className="row" style={{ marginTop: '1rem', justifyContent: 'center' }}>
       {s > 1 && <Link className="btn" to={`/kuran?s=${s - 1}`}>‹ {q[s - 2].t}</Link>}
       {s < 114 && <Link className="btn pri" to={`/kuran?s=${s + 1}`}>{q[s].t} ›</Link>}
     </div>
+    <div className="alt-dok">
+      {mod === 'mushaf' && sel > 0 && <div className="sticky row"><b>{su.t} {s}:{sel}</b>{araclar(sel)}<span style={{ flex: 1, minWidth: 200 }}>{meal(sel)}<span className="muted">{mealNot(sel)}</span></span><button aria-label="Kapat" onClick={() => setSel(0)}>✕</button></div>}
+      {kel && <KelimeBilgi w={kel} q={q} kapat={() => setKel('')} />}
+      <div className="oynatici" role="region" aria-label="Kıraat">
+        <button className="oyn-ana" aria-label={k.calis ? 'Duraklat' : k.ayet ? 'Devam et' : 'Sureyi dinle'} onClick={k.calis ? k.duraklat : k.surdur}>{k.calis ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" />}</button>
+        <div className="oyn-bilgi"><b>{KARILER.find(x => x[0] === k.kari)?.[1] || k.kari}</b>
+          <small aria-live="polite">{k.hata ? <span style={{ color: '#ffb4a8' }}>{k.hata}</span> : k.ayet > 0 ? <>{k.ayet}. ayet okunuyor{k.sureTekrar !== 1 ? ` · tekrar ${k.tur}${k.sureTekrar ? '/' + k.sureTekrar : ''}` : ''}</> : k.ayet === -1 ? 'Besmele' : 'Sureyi dinlemek için dokunun'}</small></div>
+        {k.ayet !== 0 && <button className="oyn-dugme" aria-label="Durdur" title="Durdur" onClick={k.durdur}><Square size={18} fill="currentColor" /></button>}
+        <button className={'oyn-dugme' + (mealAcik || ezgiAcik ? ' on' : '')} aria-label="Kıraat ve okuma ayarları" title="Kıraat ve okuma ayarları" onClick={() => setAyarAcik(true)}><SlidersHorizontal size={20} /></button>
+      </div>
+    </div>
+    {ayarAcik && <AltPencere baslik="Kıraat ve okuma ayarları" kapat={() => setAyarAcik(false)}>
+      <label className="ayar-blok">Okuyucu (hafız)<select value={k.kari} onChange={e => k.setKari(e.target.value)}>{KARILER.map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}</select></label>
+      <label className="ayar-satir"><input type="checkbox" checked={k.devam} onChange={e => k.setDevam(e.target.checked)} /> Sonraki ayete kendiliğinden geç</label>
+      <label className="ayar-satir"><input type="checkbox" checked={takip} onChange={e => setTakip(e.target.checked)} /> Okunan ayete sayfa kaysın</label>
+      <label className="ayar-satir"><input type="checkbox" checked={kelimeTakip} onChange={e => setKelimeTakip(e.target.checked)} /> Okunan kelime renklensin</label>
+      {kelimeTakip && !KELIME_KARI.includes(k.kari) && <p className="muted ayar-not">Bu okuyucu için kelime takibi yok; Afasi, Husarî, Abdulbasit, Minşavî veya Sudeys'i seçin.</p>}
+      <div className="ayar-iki">
+        <label className="ayar-blok">Sureyi tekrarla<select value={k.sureTekrar} onChange={e => k.setSureTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10, 20, 30, 40, 50, 100, 0].map(n => <option key={n} value={n}>{n === 0 ? 'Sürekli ∞' : n === 1 ? '1 kez' : n + ' kez'}</option>)}</select></label>
+        <label className="ayar-blok">Her ayeti<select value={k.tekrar} onChange={e => k.setTekrar(+e.target.value)}>{[1, 2, 3, 5, 7, 10, 20].map(n => <option key={n} value={n}>{n} kez</option>)}</select></label>
+      </div>
+      <div className="ayar-satir"><Download size={18} /> <IndirDugme kari={k.kari} s={s} toplam={su.v.length} /></div>
+      <hr />
+      <label className="ayar-blok">Meal<select value={mealId} onChange={e => setMealId(e.target.value)}>{Object.entries(MEALLER).map(([v, ad]) => <option key={v} value={v}>{ad}</option>)}</select></label>
+      <label className="ayar-satir"><input type="checkbox" checked={okunus} onChange={e => setOkunus(e.target.checked)} /> Latin harfli okunuşu göster</label>
+      <div className="ayar-iki">
+        <button type="button" className={'ikonlu' + (mealAcik ? ' pri' : '')} aria-pressed={mealAcik} onClick={() => { setMealAcik(!mealAcik); setAyarAcik(false) }}><Headphones size={17} /> Meal dinle</button>
+        <button type="button" className={'ikonlu' + (ezgiAcik ? ' pri' : '')} aria-pressed={ezgiAcik} onClick={() => { setEzgiAcik(!ezgiAcik); setAyarAcik(false) }}><AudioWaveform size={17} /> Ezgiyi göster</button>
+      </div>
+    </AltPencere>}
   </Page>
 }
 
@@ -166,5 +176,5 @@ function IndirDugme({ kari, s, toplam }: { kari: string; s: number; toplam: numb
   if (y >= 0) return <span className="muted">İndiriliyor… %{y}</span>
   return var_
     ? <span className="row" style={{ margin: 0 }}><span className="badge">✓ İnternetsiz dinlenebilir</span><button onClick={async () => { await sureSil(kari, s, toplam); yenile(x => x + 1) }}>Sil</button></span>
-    : <><button title="Bu sureyi seçili hafızın sesiyle telefona indirir" onClick={async () => { setHata(''); setY(0); try { await sureIndir(kari, s, toplam, setY) } catch (e) { setHata((e as Error).message) } setY(-1) }}>⬇ İndir</button>{hata && <span style={{ color: '#c64b4b' }}>{hata}</span>}</>
+    : <><button title="Bu sureyi seçili hafızın sesiyle telefona indirir" onClick={async () => { setHata(''); setY(0); try { await sureIndir(kari, s, toplam, setY) } catch (e) { setHata((e as Error).message) } setY(-1) }}>İnternetsiz dinlemek için indir</button>{hata && <span style={{ color: '#c64b4b' }}>{hata}</span>}</>
 }

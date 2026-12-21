@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan'
+import { sureKisa, VAKITLER, vakitDurum } from '../lib/vakit'
+import { DonemKart } from '../lib/Donem'
 import { Check, Pencil, Pin } from 'lucide-react'
 import { GRUPLAR, MODULES, type Modul } from '../modules'
 import { AYETLER, gunNo } from '../content/gunluk'
@@ -50,12 +51,10 @@ export default function Home() {
   const hadis = useAsync(async () => { const d = await loadHadis('nawawi'); return d.h[gun % d.h.length] }, [])
   const [now, setNow] = useState(new Date())
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(i) }, [])
-  const p = CalculationMethod.Turkey(); p.madhab = Madhab.Shafi
-  const pt = new PrayerTimes(new Coordinates(k.lat, k.lng), now, p)
-  const vakit: [string, Date][] = [['İmsak', pt.fajr], ['Güneş', pt.sunrise], ['Öğle', pt.dhuhr], ['İkindi', pt.asr], ['Akşam', pt.maghrib], ['Yatsı', pt.isha]]
-  const next = vakit.find(v => v[1] > now)
-  const dk = next ? Math.round((+next[1] - +now) / 60000) : 0
+  const v = vakitDurum(k.lat, k.lng, now)
+  const saat = (d: Date) => d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
   return <Page title="Esselâmü Aleyküm">
+    <DonemKart />
     <div className="two">
       <div className="hero">
         <h2>Günün Ayeti</h2>
@@ -64,7 +63,9 @@ export default function Home() {
       </div>
       <div className="hero" style={{ background: 'linear-gradient(135deg,#8a6a22,#5e4614)' }}>
         <h2 style={{ color: '#fff3cf' }}>Namaz Vakti · {k.ad}</h2>
-        {next ? <><div style={{ fontSize: '2.2rem', fontWeight: 700 }}>{next[0]} {next[1].toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</div><p>{Math.floor(dk / 60) ? Math.floor(dk / 60) + ' saat ' : ''}{dk % 60} dakika kaldı</p></> : <p>Bugünün vakitleri tamamlandı.</p>}
+        <div className="ana-vakit"><span>{v.ad}{v.yarin ? ' (yarın)' : ''}</span><b>{saat(v.hedef)}</b></div>
+        <p style={{ margin: '.1rem 0 .6rem' }}>{sureKisa(v.kalanSn)} kaldı</p>
+        <div className="vakit-serit">{VAKITLER.map((ad, i) => <div key={ad} className={!v.yarin && v.sira === i ? 'on' : ''}><small>{ad}</small><b>{saat(v.bugun[i])}</b></div>)}</div>
         <Link to="/namaz" style={{ color: '#fff3cf' }}>Tüm vakitler ve kıble →</Link>
       </div>
     </div>
