@@ -46,7 +46,7 @@ function Index({ q, tab, setTab, initQ }: { q: Sure[]; tab: 'sure' | 'ara' | 'fa
     {tab === 'sure' && <div className="grid">{sl.map(x => <Link key={x.i} to={`/kuran?s=${x.i}`} className="card"><small>{x.i}. sure · {x.y === 'meccan' ? 'Mekkî' : 'Medenî'} · {x.v.length} ayet</small><b>{x.t} <span className="ar" style={{ fontSize: '1.3rem', float: 'right' }}>{x.n}</span></b><small>{x.m}</small></Link>)}</div>}
     {tab === 'ara' && <>{f.length >= 2 && <p className="muted">{results.length >= 200 ? 'İlk 200 sonuç' : results.length + ' sonuç'}</p>}
       {results.map(r => <AyetRow key={r.s + ':' + r.a} su={r.su} a={r.a} />)}</>}
-    {tab === 'fav' && (favs.length ? favs.map(fv => <AyetRow key={fv.s + ':' + fv.a} su={q[fv.s - 1]} a={fv.a} />) : <p className="muted">Henüz favori ayet yok. Okurken ☆ işaretine dokunun.</p>)}
+    {tab === 'fav' && (favs.length ? favs.map(fv => <AyetRow key={fv.s + ':' + fv.a} su={q[fv.s - 1]} a={fv.a} />) : <p className="muted">Henüz favori ayet yok. Okurken ayetin yanındaki yıldıza dokunun.</p>)}
   </Page>
 }
 

@@ -66,7 +66,7 @@ function Tekrar({ q, due, cevap }: { q: Sure[]; due: Kart[]; cevap: (k: Kart, r:
   const r = (x: 0 | 1 | 2) => { setAcik(false); cevap(k, x) }
   return <div className="card">
     <div className="row"><b>{su.t} {k.s}:{k.a}</b><span className="muted">Seviye {k.lv}/5 · kalan {due.length}</span>
-      <button onClick={() => dinle(k.s, k.a)}>🔊 Dinle</button>
+      <button className="ikonlu" onClick={() => dinle(k.s, k.a)}><Volume2 size={17} /> Dinle</button>
       <select value={mod} onChange={e => setMod(e.target.value as 'ilk')}><option value="ilk">İpucu: ilk kelime</option><option value="gizli">Tamamen gizli</option></select></div>
     {k.a > 1 && <p className="muted">Önceki ayet: <span className="ar" style={{ fontSize: '1.2rem' }}>{su.v[k.a - 2][0]}</span></p>}
     <p><i>Meal: {tr}</i></p>
