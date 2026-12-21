@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Share2 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { KISSALAR, type Kissa } from '../content/kissalar'
 import { loadQuran, type Sure } from '../lib/data'
@@ -35,7 +36,7 @@ function Detay({ k, q, cocuk }: { k: Kissa; q: Sure[] | null; cocuk: boolean }) 
   useEffect(() => { window.scrollTo(0, 0) }, [k])
   const metin = `${k.ad}\n\n${cocuk ? k.cocuk : k.giris + '\n\n' + k.bolumler.map(b => `${b.b}: ${b.m} (${b.a.join(', ')})`).join('\n\n')}\n\n— Kur'an-ı Kerim'e dayalı özet, İslami Dijital Merkez`
   return <>
-    <div className="row"><Link className="btn" to="/kissalar">← Tüm peygamberler</Link><button onClick={() => paylas(metin)}>📤 Paylaş</button></div>
+    <div className="row"><Link className="btn" to="/kissalar">← Tüm peygamberler</Link><button className="ikonlu" onClick={() => paylas(metin)}><Share2 size={17} /> Paylaş</button></div>
     <div className="kissa-baslik"><h2>{k.ad}</h2><span className="ar">{k.ar}</span></div>
     {cocuk ? <div className="card kissa-cocuk">
       <p>{k.cocuk}</p>

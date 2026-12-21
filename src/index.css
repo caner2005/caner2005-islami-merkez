@@ -298,3 +298,127 @@ nav.side a.active{background:var(--g2);color:var(--g);font-weight:600;box-shadow
   .karsilama .mezhep-izgara{grid-template-columns:repeat(6,minmax(0,1fr))}
   .karsilama .mezhep-kare{grid-column:span 2}.karsilama .mezhep-kare:nth-child(4){grid-column:2/span 2}
 }
+
+
+/* ================= Tasarım yenilemesi (yazı tipi, üst çubuk, sekmeler, oynatıcı, vakitler, özel günler) ================= */
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-feature-settings:'cv11','ss01';letter-spacing:-.005em}
+.ikonlu{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+
+/* Üst çubuk: sayfa adı + arama simgesi */
+header{min-height:58px;flex-wrap:nowrap}
+header .logo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sayfa-adi{display:flex;align-items:center;gap:.5rem;font-size:1.06rem}
+.logo-ay{color:var(--gold2);flex-shrink:0}
+.sayfa-ad-metin{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .logo.sayfa-adi{flex:1 1 auto;min-width:0}
+header .ust-dugme{width:40px;height:40px;padding:0;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+header form.ust-ara{display:flex;align-items:center;gap:.35rem;flex:1;max-width:none;min-width:0;background:rgba(255,255,255,.96);border-radius:12px;padding:0 .15rem 0 .75rem;color:#46564e;animation:ara-ac .18s ease}
+header form.ust-ara input{border:0;background:none;flex:1;min-width:0;padding:.6rem .2rem;border-radius:0;outline:none;color:#1d2a24;font-size:1rem}
+header form.ust-ara button.ust-dugme{background:transparent;color:#46564e;border-radius:10px;font-weight:400}
+@keyframes ara-ac{from{opacity:0;transform:scaleX(.96)}to{opacity:1;transform:none}}
+
+/* Yan menü grupları */
+.side-grup-ad{display:block;margin:.9rem .55rem .25rem;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);font-weight:700}
+
+/* Tek satırda kayan sekmeler ve çipler */
+.tabs,.kaydir{display:flex;flex-wrap:nowrap;gap:.35rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -1rem 1rem;padding:.15rem 1rem .4rem;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 .9rem,#000 calc(100% - 1.6rem),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 .9rem,#000 calc(100% - 1.6rem),transparent)}
+.tabs::-webkit-scrollbar,.kaydir::-webkit-scrollbar{display:none}
+.tabs>button,.kaydir>button{flex-shrink:0;white-space:nowrap}
+.kaydir{margin-bottom:.8rem}
+@media(min-width:900px){.tabs,.kaydir{margin-left:0;margin-right:0;padding-left:0}}
+@media(min-width:900px){.alt-dok{margin-left:0;margin-right:0;padding-left:0;padding-right:0}}
+
+/* Çizgi simgeli eylem düğmeleri */
+.star{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 .3rem;border-radius:10px;color:var(--mu);text-decoration:none;transition:background .15s,color .15s}
+.star:hover{background:var(--g2);color:var(--g)}
+.star.on{color:var(--gold)}
+.eylemler{display:inline-flex;gap:.1rem}
+
+/* Kur'an: sure başlığı ve alttaki oynatıcı */
+.sure-ust{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem}
+.sure-bilgi{flex:1;min-width:0;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sure-bilgi .ar{display:inline;font-size:1.15rem;line-height:1}
+.sure-gecis{display:flex;gap:.3rem}.sure-gecis .btn{display:inline-flex;align-items:center;padding:.4rem .5rem}
+.alt-dok{position:sticky;bottom:var(--altH,0px);padding:.7rem 0 .6rem;margin-left:-1rem;margin-right:-1rem;padding-left:1rem;padding-right:1rem;background:linear-gradient(to bottom,transparent,var(--bg) 1.1rem);z-index:6;display:flex;flex-direction:column;gap:.45rem;margin-top:1rem}
+.alt-dok .sticky{position:static;margin:0;max-height:40vh;overflow:auto}
+.oynatici{display:flex;align-items:center;gap:.55rem;color:#fff;border-radius:20px;padding:.45rem .5rem .45rem .45rem;background:var(--desen),linear-gradient(135deg,#127050,#063a28);box-shadow:0 10px 28px rgba(6,58,40,.38);border:1px solid rgba(226,192,113,.45)}
+.oyn-ana{width:48px;height:48px;border-radius:50%;padding:0;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:var(--gold2);border:0;color:#2a1d04;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.oyn-ana:active,.oyn-dugme:active{transform:scale(.94)}
+.oyn-bilgi{flex:1;min-width:0;line-height:1.25}
+.oyn-bilgi b{display:block;color:#fff;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oyn-bilgi small{display:block;color:#bfdccf;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oyn-dugme{width:42px;height:42px;padding:0;border-radius:12px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border:0;color:#fff}
+.oyn-dugme.on{background:var(--gold2);color:#2a1d04}
+
+/* Alttan açılan pencere */
+body.pencere-acik{overflow:hidden}
+.pencere-arka{position:fixed;inset:0;z-index:90;background:rgba(6,30,21,.55);backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center;animation:pen-arka .2s ease}
+.alt-pencere{background:var(--card);color:var(--tx);width:min(560px,100%);max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:0 1.1rem calc(1.2rem + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.25);animation:pen-ac .25s cubic-bezier(.2,.8,.2,1)}
+.pencere-ust{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--card);padding:1.1rem 0 .5rem;border-bottom:1px solid var(--bd)}
+.pencere-ust:before{content:'';position:absolute;top:.45rem;left:50%;width:42px;height:4px;margin-left:-21px;border-radius:4px;background:var(--bd)}
+.pencere-ust b{color:var(--g);font-size:1.05rem}
+.pencere-kapat{width:36px;height:36px;padding:0;border-radius:50%}
+.alt-pencere hr{border:0;border-top:1px solid var(--bd);margin:.8rem 0}
+.ayar-blok{display:flex;flex-direction:column;gap:.3rem;font-weight:600;font-size:.88rem;margin:.75rem 0;color:var(--tx)}
+.ayar-blok select{width:100%;font-weight:400;padding:.55rem .6rem}
+.ayar-satir{display:flex;align-items:center;gap:.6rem;padding:.6rem 0;border-bottom:1px solid var(--bd);font-size:.95rem}
+.ayar-satir input[type=checkbox]{width:20px;height:20px;accent-color:var(--g);flex-shrink:0}
+.ayar-not{font-size:.82rem;margin:.3rem 0}
+.ayar-iki{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.ayar-iki .ayar-blok{margin-bottom:.3rem}
+.ayar-iki>button{padding:.6rem .5rem}
+@keyframes pen-arka{from{opacity:0}to{opacity:1}}
+@keyframes pen-ac{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:900px){.pencere-arka{align-items:center}.alt-pencere{border-radius:24px}}
+
+/* Namaz vakitleri: sayaç halkası ve tablo */
+.vakit-sayac{position:relative;width:min(232px,66vw);margin:.3rem auto 0}
+.vakit-halka{display:block;width:100%;height:auto;border:0;border-radius:0}
+.halka-zemin{fill:none;stroke:var(--g2);stroke-width:8}
+.halka-dolu{fill:none;stroke:var(--gold);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.vakit-sayac-ic{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.1rem}
+.vakit-sayac-ic small{color:var(--mu);font-size:.82rem}
+.vakit-kalan{font-size:2.15rem;line-height:1.1;color:var(--g);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.vakit-tarih{text-align:center;font-size:.84rem;margin:.3rem 0 .9rem}
+.vakit-izgara{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-bottom:1.1rem}
+.vakit-hucre{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:.55rem .3rem;text-align:center;box-shadow:var(--golge)}
+.vakit-hucre small{display:block;color:var(--mu);font-size:.78rem}
+.vakit-hucre b{display:block;font-size:1.3rem;color:var(--tx);font-variant-numeric:tabular-nums}
+.vakit-hucre.gecti{opacity:.5;box-shadow:none}
+.vakit-hucre.sonraki{background:var(--desen),linear-gradient(135deg,#0e5f42,#073d2a);border-color:var(--gold2);box-shadow:0 6px 16px rgba(6,58,40,.28)}
+.vakit-hucre.sonraki small{color:var(--gold2)}.vakit-hucre.sonraki b{color:#fff}
+@media(min-width:600px){.vakit-izgara{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.tablo-kap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--golge)}
+.vakit-tablo{font-size:.84rem;font-variant-numeric:tabular-nums}
+.vakit-tablo th,.vakit-tablo td{padding:.5rem .45rem;white-space:nowrap;text-align:center}
+.vakit-tablo th:first-child,.vakit-tablo td:first-child{text-align:left}
+.vakit-tablo th{color:var(--mu);font-weight:600;font-size:.76rem}
+.vakit-tablo tr.bugun td{background:var(--g2);color:var(--g);font-weight:700}
+
+/* Ana sayfa vakit kartı */
+.ana-vakit{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.ana-vakit span{font-size:1.15rem;font-weight:600}
+.ana-vakit b{font-size:2.3rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.vakit-serit{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.15rem;background:rgba(0,0,0,.18);border-radius:12px;padding:.35rem .2rem;margin-bottom:.65rem;text-align:center}
+.vakit-serit>div{border-radius:8px;padding:.15rem 0}
+.vakit-serit small{display:block;font-size:.64rem;color:#f3e3b5;line-height:1.3}
+.vakit-serit b{display:block;font-size:.8rem;font-variant-numeric:tabular-nums;color:#fff}
+.vakit-serit .on{background:rgba(255,243,207,.25);box-shadow:inset 0 0 0 1px rgba(255,243,207,.5)}
+
+/* Özel gün kartı ve teması */
+.donem-kart{display:flex;align-items:center;gap:.85rem;border-radius:18px;padding:.85rem 1rem;margin-bottom:1rem;color:#fff;border:1px solid rgba(226,192,113,.55);box-shadow:0 8px 24px rgba(20,20,60,.25);
+  background:var(--desen),linear-gradient(135deg,#232a5c,#3b2d6b)}
+.donem-kart.bayram{background:var(--desen),linear-gradient(135deg,#0f7a58,#0b4d35)}
+.donem-kart.kandil{background:var(--desen),radial-gradient(circle at 15% 20%,#6a4aa3,#24183f 75%)}
+.donem-kart b{display:block;font-size:1.05rem}.donem-kart small{display:block;color:#eadfb8;font-size:.82rem;line-height:1.35}
+.donem-ikon{width:48px;height:48px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.12);color:var(--gold2);border:1px solid rgba(226,192,113,.6)}
+.donem-sayac{text-align:right;flex-shrink:0}.donem-sayac b{font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+[data-donem=ramazan] header,[data-donem=ramazan] .side-bas{background:var(--desen),linear-gradient(120deg,#1b2150 0%,#2a2e68 55%,#3a2c63 100%)}
+[data-donem=kandil] header,[data-donem=kandil] .side-bas{background:var(--desen),linear-gradient(120deg,#2a1b4a 0%,#43307a 60%,#2c1f52 100%)}
+[data-donem=bayram] header,[data-donem=bayram] .side-bas{background:var(--desen),linear-gradient(120deg,#0b5a40 0%,#12865d 55%,#1a9a6c 100%)}
+[data-donem] header{border-bottom-color:var(--gold2)}
+
+/* dosya seçici ve etiketler dar ekranda taşmasın */
+.row>label{max-width:100%;min-width:0}
+input[type=file]{max-width:100%;min-width:0;font-size:.85rem}

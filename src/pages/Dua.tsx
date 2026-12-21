@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Share2 } from 'lucide-react'
 import { DUALAR, ESMA, KURAN_DUALARI, ZIKIRLER } from '../content/dualar'
 import { loadQuran } from '../lib/data'
 import { Loading, useAsync } from '../lib/ui'
@@ -23,7 +24,7 @@ export default function Dua() {
         <p><i>{d.ok}</i></p><p>{d.an}</p>
         <small>📚 {d.k}</small>
         {d.ad.includes('Kürsî') && <> · <Link to="/kuran?s=2&a=255">Tam metni oku</Link></>}
-        <div className="row" style={{ margin: '.3rem 0 0' }}><button className="star" title="Paylaş" onClick={() => paylas(`${d.ad}\n\n${d.ar}\n\n${d.ok}\n\n${d.an}\n\n(${d.k})`)}>📤</button><NotDugme k={'dua:' + d.ad} baslik={d.ad} link="/dua" /></div>
+        <div className="row" style={{ margin: '.3rem 0 0' }}><button className="star" title="Paylaş" aria-label="Paylaş" onClick={() => paylas(`${d.ad}\n\n${d.ar}\n\n${d.ok}\n\n${d.an}\n\n(${d.k})`)}><Share2 size={19} /></button><NotDugme k={'dua:' + d.ad} baslik={d.ad} link="/dua" /></div>
       </div>)}
     </>}
   </Page>
@@ -74,7 +75,7 @@ function KuranDua({ q, setQ }: { q: string; setQ: (s: string) => void }) {
         <div className="ar ar-box">{vs.map(v => v[0]).join(' ۝ ')}</div>
         <p>{mealMetni}{(gb < a1 || ge > a2) && <small className="muted"> (Bu meal, {gb}–{ge}. ayetlerin ortak mealidir.)</small>}</p>
         <small>📚 Kur'an, {su.t} {s}:{a1}{a2 > a1 ? '-' + a2 : ''} (Diyanet meali)</small> · <Link to={`/kuran?s=${s}&a=${a1}`}>Kur'an'da aç</Link>
-        <div className="row" style={{ margin: '.3rem 0 0' }}><button className="star" title="Paylaş" onClick={() => paylas(`${ad}\n\n${vs.map(v => v[0]).join(' ')}\n\n${mealMetni}\n\n(${su.t} ${s}:${a1}${a2 > a1 ? '-' + a2 : ''})`)}>📤</button><NotDugme k={'dua:' + ad} baslik={ad} link={`/kuran?s=${s}&a=${a1}`} /></div>
+        <div className="row" style={{ margin: '.3rem 0 0' }}><button className="star" title="Paylaş" aria-label="Paylaş" onClick={() => paylas(`${ad}\n\n${vs.map(v => v[0]).join(' ')}\n\n${mealMetni}\n\n(${su.t} ${s}:${a1}${a2 > a1 ? '-' + a2 : ''})`)}><Share2 size={19} /></button><NotDugme k={'dua:' + ad} baslik={ad} link={`/kuran?s=${s}&a=${a1}`} /></div>
       </div>
     })}
   </>

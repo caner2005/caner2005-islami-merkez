@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Volume2 } from 'lucide-react'
 import { loadQuran, type Sure } from '../lib/data'
 import { useLocal } from '../lib/store'
 import { Loading, Page, Tabs, useAsync } from '../lib/ui'
@@ -52,7 +53,7 @@ function Ekle({ q, kartlar, setKartlar, done }: { q: Sure[]; kartlar: Kart[]; se
       <button className="pri" onClick={ekle}>Ezber listeme ekle</button>
     </div>
     <h2>Önizleme</h2>
-    {su.v.slice(Math.min(a1, a2) - 1, Math.max(a1, a2)).map((v, i) => <div className="ayet" key={i}><span className="no">{Math.min(a1, a2) + i}</span><button className="star" onClick={() => dinle(s, Math.min(a1, a2) + i)}>🔊</button><div className="ar ar-box">{v[0]}</div><small>{v[1]}</small></div>)}
+    {su.v.slice(Math.min(a1, a2) - 1, Math.max(a1, a2)).map((v, i) => <div className="ayet" key={i}><span className="no">{Math.min(a1, a2) + i}</span><button className="star" title="Dinle" aria-label="Dinle" onClick={() => dinle(s, Math.min(a1, a2) + i)}><Volume2 size={19} /></button><div className="ar ar-box">{v[0]}</div><small>{v[1]}</small></div>)}
   </div>
 }
 
@@ -65,7 +66,7 @@ function Tekrar({ q, due, cevap }: { q: Sure[]; due: Kart[]; cevap: (k: Kart, r:
   const r = (x: 0 | 1 | 2) => { setAcik(false); cevap(k, x) }
   return <div className="card">
     <div className="row"><b>{su.t} {k.s}:{k.a}</b><span className="muted">Seviye {k.lv}/5 · kalan {due.length}</span>
-      <button onClick={() => dinle(k.s, k.a)}>🔊 Dinle</button>
+      <button className="ikonlu" onClick={() => dinle(k.s, k.a)}><Volume2 size={17} /> Dinle</button>
       <select value={mod} onChange={e => setMod(e.target.value as 'ilk')}><option value="ilk">İpucu: ilk kelime</option><option value="gizli">Tamamen gizli</option></select></div>
     {k.a > 1 && <p className="muted">Önceki ayet: <span className="ar" style={{ fontSize: '1.2rem' }}>{su.v[k.a - 2][0]}</span></p>}
     <p><i>Meal: {tr}</i></p>

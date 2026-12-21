@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Share2 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { FETVALAR, FETVA_KATEGORI } from '../content/fetva'
 import { normTr } from '../lib/store'
@@ -40,7 +41,7 @@ export default function Fetva() {
           <Hukum f={f} />
           <div className="row" style={{ margin: 0, justifyContent: 'space-between' }}>
             <small className="muted">{gorus && <span className="badge gorus">Görüş ayrılığı var</span>} {f.d && <>Dayanak: {f.d}</>}</small>
-            <button className="star" title="Paylaş" onClick={() => { const g = mezhep !== 'diyanet' && hukumMetni(f, mezhep); paylas(g ? `Soru: ${f.s}\n\n${kaynakBilgi(mezhep).ad} mezhebine göre: ${g}\n\n(İslami Dijital Merkez – mezhebin klasik kaynaklarından özetlenmiştir; resmî fetva değildir.)` : `Soru: ${f.s}\n\nCevap: ${f.c}${f.d ? '\n\nDayanak: ' + f.d : ''}\n\n(İslami Dijital Merkez – Diyanet görüşleri esas alınarak özetlenmiştir; resmî fetva değildir.)`) }}>📤</button>
+            <button className="star" title="Paylaş" aria-label="Paylaş" onClick={() => { const g = mezhep !== 'diyanet' && hukumMetni(f, mezhep); paylas(g ? `Soru: ${f.s}\n\n${kaynakBilgi(mezhep).ad} mezhebine göre: ${g}\n\n(İslami Dijital Merkez – mezhebin klasik kaynaklarından özetlenmiştir; resmî fetva değildir.)` : `Soru: ${f.s}\n\nCevap: ${f.c}${f.d ? '\n\nDayanak: ' + f.d : ''}\n\n(İslami Dijital Merkez – Diyanet görüşleri esas alınarak özetlenmiştir; resmî fetva değildir.)`) }}><Share2 size={19} /></button>
           </div>
         </details>
       })}

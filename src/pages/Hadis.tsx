@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { HADIS_KAYNAK, loadHadisAr, loadHadisBolum, loadHadisBolumler, loadHadisIndex, type HadisSatir, type Koleksiyon } from '../lib/data'
 import { normTr, useLocal } from '../lib/store'
-import { Loading, Page, useAsync } from '../lib/ui'
+import { Loading, Page, useAsync, useSeciliGorunsun } from '../lib/ui'
+import { Palette, Share2, Star } from 'lucide-react'
 import { paylas } from '../lib/share'
 import { NotDugme } from '../lib/NotDugme'
 
@@ -16,6 +17,7 @@ export default function Hadis() {
   useEffect(() => { const x = sp.get('k'); if (x && x in HADIS_KAYNAK) setK(x as Koleksiyon) }, [sp]) // eslint-disable-line
   const [sec, setSec] = useState('')
   const [q, setQ] = useState(sp.get('q') || '')
+  const konuRef = useSeciliGorunsun(q)
   useEffect(() => { const x = sp.get('q'); if (x !== null) { setQ(x); setSec(''); setPage(0) } }, [sp])
   const [page, setPage] = useState(0)
   const [yuzde, setYuzde] = useState(0)
@@ -66,7 +68,7 @@ export default function Hadis() {
           </select>}
           <label className="row" style={{ margin: 0 }}><input type="checkbox" checked={arOn} onChange={e => setArOn(e.target.checked)} /> Arapça aslı</label>
         </div>
-        <div className="row" style={{ gap: '.35rem' }}><small className="muted">Konular:</small>{KONULAR.map(t => <button key={t} className={'chip' + (q === t ? ' on' : '')} onClick={() => ch(() => setQ(q === t ? '' : t))}>{t}</button>)}</div>
+        <div className="kaydir" ref={konuRef} aria-label="Konular">{KONULAR.map(t => <button key={t} className={'chip' + (q === t ? ' on' : '')} onClick={() => ch(() => setQ(q === t ? '' : t))}>{t}</button>)}</div>
         {data.loading ? <><Loading />{hedef && hedef.length > 1 && <p className="muted" style={{ textAlign: 'center' }}>Tüm kitaplar yükleniyor… %{yuzde} (ilk seferde biraz sürebilir, sonra internetsiz de açılır)</p>}</> : data.err ? <p>{data.err}</p> : <>
           <p className="muted">{hedef && hedef.length === 1 && !araniyor ? <><b>{ad(hedef[0])}</b> · </> : null}{list.length} hadis{q && KONULAR.includes(q) ? ' (konu, metin içinde kelime aramasıyla bulunur)' : ''}</p>
           {sayfa.map(h => <Kart key={h[0]} h={h} kol={kol} bolum={ad(h[1])} ar={arOn ? ar.data?.[h[0]] : undefined} fav={isFav(h[0])} tog={() => tog(h[0], h[2])} />)}
@@ -87,7 +89,7 @@ function Kart({ h, kol, bolum, ar, fav, tog }: { h: HadisSatir; kol: Koleksiyon;
   return <div className="card">
     <div className="row" style={{ justifyContent: 'space-between', marginBottom: '.3rem' }}>
       <b>{kaynak}, Hadis No: {h[0]}</b>
-      <span><button className="star" onClick={tog}>{fav ? '★' : '☆'}</button><button className="star" title="Paylaş" onClick={() => paylas(`${h[2]}\n\n(${kaynak}, ${h[0]})`)}>📤</button><Link className="star" to={`/tasarim?h=${encodeURIComponent(h[2].slice(0, 400))}&src=${encodeURIComponent(kaynak + ', ' + h[0])}`}>🎨</Link></span>
+      <span className="eylemler"><button className={'star' + (fav ? ' on' : '')} title={fav ? 'Favoriden çıkar' : 'Favorilere ekle'} aria-label={fav ? 'Favoriden çıkar' : 'Favorilere ekle'} aria-pressed={fav} onClick={tog}><Star size={19} fill={fav ? 'currentColor' : 'none'} /></button><button className="star" title="Paylaş" aria-label="Paylaş" onClick={() => paylas(`${h[2]}\n\n(${kaynak}, ${h[0]})`)}><Share2 size={19} /></button><Link className="star" title="Görsel hazırla" aria-label="Görsel hazırla" to={`/tasarim?h=${encodeURIComponent(h[2].slice(0, 400))}&src=${encodeURIComponent(kaynak + ', ' + h[0])}`}><Palette size={19} /></Link></span>
     </div>
     <div className="row" style={{ margin: 0 }}>{h[3] ? <span className={'badge' + (/zayıf|mevzû|münker|bâtıl|muallel/i.test(h[3]) ? ' z' : '')} title="Hadis âliminin derecelendirmesi">{h[3]}</span> : (kol === 'bukhari' || kol === 'muslim') && <span className="badge">Sahih (Sahîhayn)</span>}
       {bolum && <small>Bölüm: {bolum}</small>}</div>

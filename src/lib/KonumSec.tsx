@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { MapPin } from 'lucide-react'
 import { SEHIRLER } from '../content/sehirler'
 
 export type Konum = { ad: string; lat: number; lng: number; tz?: string }
@@ -15,7 +16,7 @@ export function KonumSec({ k, setK }: { k: Konum; setK: (k: Konum) => void }) {
       <option value="" disabled>Şehir seçin</option>
       {[...SEHIRLER].sort((a, b) => a[0].localeCompare(b[0], 'tr')).map(s => <option key={s[0]}>{s[0]}</option>)}
     </select>
-    <button onClick={gps}>📍 Konumumu kullan</button>
+    <button className="ikonlu" onClick={gps}><MapPin size={17} /> Konumumu kullan</button>
     <span className="muted">{k.ad} ({k.lat}, {k.lng}) {msg}</span>
   </div>
 }

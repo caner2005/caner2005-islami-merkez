@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan'
+import { gununVakitleri, sureYaz, VAKITLER, vakitDurum } from '../lib/vakit'
 import { SEHIRLER } from '../content/sehirler'
 import { ABDEST, NAMAZ_ADIMLAR, REKATLAR } from '../content/namaz'
 import { useLocal } from '../lib/store'
@@ -46,24 +46,29 @@ function Vakitler({ k }: { k: Konum }) {
   const [now, setNow] = useState(new Date())
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(i) }, [])
   const day = now.toDateString()
-  const pt = useMemo(() => {
-    const p = CalculationMethod.Turkey(); p.madhab = Madhab.Shafi // Diyanet ikindi vaktini asr-ı evvel ile verir
-    return new PrayerTimes(new Coordinates(k.lat, k.lng), new Date(day), p)
-  }, [k, day])
-  const list: [string, Date][] = [['İmsak', pt.fajr], ['Güneş', pt.sunrise], ['Öğle', pt.dhuhr], ['İkindi', pt.asr], ['Akşam', pt.maghrib], ['Yatsı', pt.isha]]
-  const next = list.find(v => v[1] > now)
-  let kalan = ''
-  if (next) { const s = Math.floor((+next[1] - +now) / 1000); kalan = `${Math.floor(s / 3600)} sa ${Math.floor(s / 60) % 60} dk ${s % 60} sn` }
-  const hafta = useMemo(() => Array.from({ length: 7 }, (_, i) => { const d = new Date(day); d.setDate(d.getDate() + i); const p = CalculationMethod.Turkey(); p.madhab = Madhab.Shafi; return [d, new PrayerTimes(new Coordinates(k.lat, k.lng), d, p)] as const }), [k, day])
+  const v = vakitDurum(k.lat, k.lng, now)
+  const hafta = useMemo(() => Array.from({ length: 7 }, (_, i) => { const d = new Date(day); d.setDate(d.getDate() + i); return [d, gununVakitleri(k.lat, k.lng, d)] as const }), [k, day])
+  const C = 2 * Math.PI * 54
   return <>
-    <div className="card" style={{ textAlign: 'center' }}>
-      <div className="muted">{now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · {new Intl.DateTimeFormat('tr-TR-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now)}</div>
-      {next ? <><h2>{next[0]} vaktine kalan</h2><div className="big">{kalan}</div></> : <h2>Bugünün vakitleri tamamlandı. İmsak yarın.</h2>}
+    <div className="vakit-sayac">
+      <svg viewBox="0 0 128 128" className="vakit-halka" aria-hidden="true">
+        <circle cx="64" cy="64" r="54" className="halka-zemin" />
+        <circle cx="64" cy="64" r="54" className="halka-dolu" strokeDasharray={C} strokeDashoffset={C * (1 - v.oran)} transform="rotate(-90 64 64)" />
+      </svg>
+      <div className="vakit-sayac-ic">
+        <small>{v.ad} vaktine{v.yarin ? ' (yarın)' : ''}</small>
+        <b className="vakit-kalan" aria-live="off">{sureYaz(v.kalanSn)}</b>
+        <small>Saat {fmt(v.hedef)}</small>
+      </div>
     </div>
-    <div className="grid">{list.map(([ad, d]) => <div key={ad} className="card" style={next?.[0] === ad ? { borderColor: 'var(--gold)', borderWidth: 2 } : {}}><small>{ad}</small><b style={{ fontSize: '1.6rem' }}>{fmt(d)}</b></div>)}</div>
+    <p className="muted vakit-tarih">{now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · {new Intl.DateTimeFormat('tr-TR-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now)}</p>
+    <div className="vakit-izgara">{VAKITLER.map((ad, i) => {
+      const sonraki = !v.yarin && v.sira === i, gecti = !sonraki && v.bugun[i] <= now
+      return <div key={ad} className={'vakit-hucre' + (sonraki ? ' sonraki' : gecti ? ' gecti' : '')}><small>{ad}</small><b>{fmt(v.bugun[i])}</b></div>
+    })}</div>
     <h2>7 Günlük Vakitler</h2>
-    <div style={{ overflowX: 'auto' }}><table><thead><tr><th>Tarih</th><th>İmsak</th><th>Güneş</th><th>Öğle</th><th>İkindi</th><th>Akşam</th><th>Yatsı</th></tr></thead>
-      <tbody>{hafta.map(([d, p]) => <tr key={+d}><td>{d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', weekday: 'short' })}</td>{[p.fajr, p.sunrise, p.dhuhr, p.asr, p.maghrib, p.isha].map((x, i) => <td key={i}>{fmt(x)}</td>)}</tr>)}</tbody></table></div>
+    <div className="tablo-kap"><table className="vakit-tablo"><thead><tr><th>Tarih</th>{VAKITLER.map(a => <th key={a}>{a}</th>)}</tr></thead>
+      <tbody>{hafta.map(([d, l], i) => <tr key={+d} className={i ? '' : 'bugun'}><td>{d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', weekday: 'short' })}</td>{l.map((x, j) => <td key={j}>{fmt(x)}</td>)}</tr>)}</tbody></table></div>
   </>
 }
 
