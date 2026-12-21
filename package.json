@@ -16,6 +16,7 @@
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.3",
+    "@fontsource/inter": "^5.3.2",
     "adhan": "^4.4.6",
     "lucide-react": "^1.92.0",
     "pdfjs-dist": "^6.5.438",
