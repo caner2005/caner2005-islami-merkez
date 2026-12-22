@@ -422,3 +422,17 @@ body.pencere-acik{overflow:hidden}
 /* dosya seçici ve etiketler dar ekranda taşmasın */
 .row>label{max-width:100%;min-width:0}
 input[type=file]{max-width:100%;min-width:0;font-size:.85rem}
+
+/* Ayet/hadis tasarımcısı */
+.tasarim-duzen{display:grid;gap:1rem;grid-template-columns:1fr}
+.tasarim-onizleme{align-self:start}
+.tasarim-tuval{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.tasarim-indir{margin:.7rem 0 0}
+.tasarim-indir button{flex:1}
+.ayar-iki>label{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--mu)}
+.ayar-iki>label select{width:100%;color:var(--tx)}
+.dosya-dugme{cursor:pointer;border:1px solid var(--bd);border-radius:12px;padding:.5rem .9rem;background:var(--card);font-size:.95rem}
+.dosya-dugme input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.tema-izgara{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:.4rem}
+.tema-kutu span{font-size:.7rem;line-height:1.2;text-align:center}
+@media(min-width:900px){.tasarim-duzen{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.tasarim-onizleme{position:sticky;top:5rem}.tasarim-tuval{max-height:78vh}}

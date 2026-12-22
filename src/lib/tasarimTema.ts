@@ -1,7 +1,7 @@
 // Ayet/hadis tasarımcısı için kodla çizilen arka plan temaları
 type Ctx = CanvasRenderingContext2D
-export type Tema = { ad: string; ciz: (c: Ctx, W: number, H: number) => void; ar: string; tr: string; kaynak: string; alan?: [number, number] }
-
+/** kutu: yazının yerleşeceği alan (piksel olarak sol, üst, sağ, alt). panel: yazının arkasına konan yarı saydam zemin. */
+export type Tema = { ad: string; ciz: (c: Ctx, W: number, H: number) => void; ar: string; tr: string; kaynak: string; koyu: boolean; kutu?: (W: number, H: number) => [number, number, number, number]; panel?: string }
 const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }
 function grad(c: Ctx, W: number, H: number, renkler: string[], radyal = false) {
   const g = radyal ? c.createRadialGradient(W / 2, H * .38, 0, W / 2, H / 2, Math.max(W, H) * .75) : c.createLinearGradient(0, 0, W * .3, H)
@@ -42,8 +42,6 @@ function cerceve(c: Ctx, W: number, H: number, renk: string, cift = true) {
   const m = Math.min(W, H) * .035; c.save(); c.strokeStyle = renk; c.lineWidth = Math.min(W, H) * .005
   c.strokeRect(m, m, W - 2 * m, H - 2 * m)
   if (cift) { const n = m * 1.45; c.lineWidth /= 2; c.strokeRect(n, n, W - 2 * n, H - 2 * n) }
-  const k = m * 1.2; c.fillStyle = renk
-  for (const [x, y] of [[m, m], [W - m, m], [m, H - m], [W - m, H - m]]) { c.beginPath(); c.moveTo(x, y - k * .7); c.lineTo(x + k * .7, y); c.lineTo(x, y + k * .7); c.lineTo(x - k * .7, y); c.closePath(); c.fill() }
   c.restore()
 }
 function mihrap(c: Ctx, W: number, H: number, cizgi: string, dolgu: string) {
@@ -92,15 +90,68 @@ function vinyet(c: Ctx, W: number, H: number, guc = .55) {
   const g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${guc})`); c.fillStyle = g; c.fillRect(0, 0, W, H)
 }
 
+/** Kenarlardan eşit boşluk bırakan yazı alanı (m: kısa kenarın oranı) */
+const pay = (m: number) => (W: number, H: number): [number, number, number, number] => { const p = Math.min(W, H) * m; return [p, p, W - p, H - p] }
+/** Altta cami silueti olan temalarda yazı silüetin üstünde kalır */
+const silUstu = (ust: number, olcek: number) => (W: number, H: number): [number, number, number, number] => { const s = Math.min(W, H), p = s * .1; return [p, H * ust, W - p, H - (480 * olcek * s / 1080) - s * .06] }
+
+/** Sekiz köşeli yıldız (Rub'ul-hizb) */
+export function yildiz8(c: Ctx, x: number, y: number, r: number, renk: string, dolu = true, kalin = 0) {
+  c.save(); if (dolu) c.fillStyle = renk; else { c.strokeStyle = renk; c.lineWidth = kalin || r * .06 }
+  for (const d of [0, Math.PI / 4]) { c.beginPath(); for (let k = 0; k < 4; k++) { const a = d + k * Math.PI / 2; c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)) } c.closePath(); if (dolu) c.fill(); else c.stroke() }
+  if (!dolu) { c.beginPath(); c.arc(x, y, r * .42, 0, Math.PI * 2); c.stroke() }
+  c.restore()
+}
+function kose(c: Ctx, W: number, H: number, renk: string, m: number) {
+  for (const [x, y] of [[m, m], [W - m, m], [m, H - m], [W - m, H - m]]) yildiz8(c, x, y, m * .55, renk)
+}
+function gurultu(c: Ctx, W: number, H: number, renk: string, n: number, alfa: number) {
+  const r = rnd(11); c.save(); c.fillStyle = renk
+  for (let i = 0; i < n; i++) { c.globalAlpha = r() * alfa; const s = (r() * 2.2 + .4) * W / 1080; c.fillRect(r() * W, r() * H, s, s) }
+  c.restore()
+}
+/** Ortada madalyonlu, iki yana incelen tezhip başlığı */
+function basBezek(c: Ctx, W: number, y: number, renk: string, ic: string) {
+  const s = Math.min(W, 1080) / 1080, cx = W / 2, L = W * .3
+  c.save(); const g = c.createLinearGradient(cx - L, 0, cx + L, 0); g.addColorStop(0, renk + '00'); g.addColorStop(.5, renk); g.addColorStop(1, renk + '00')
+  c.strokeStyle = g; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(cx - L, y); c.lineTo(cx + L, y); c.stroke()
+  c.lineWidth = 1.2 * s; c.beginPath(); c.moveTo(cx - L * .8, y - 9 * s); c.lineTo(cx + L * .8, y - 9 * s); c.moveTo(cx - L * .8, y + 9 * s); c.lineTo(cx + L * .8, y + 9 * s); c.stroke()
+  c.fillStyle = ic; c.strokeStyle = renk; c.lineWidth = 3 * s; c.beginPath(); c.ellipse(cx, y, 62 * s, 24 * s, 0, 0, Math.PI * 2); c.fill(); c.stroke()
+  yildiz8(c, cx, y, 15 * s, renk); for (const d of [-1, 1]) { c.fillStyle = renk; c.beginPath(); c.arc(cx + d * 40 * s, y, 4.5 * s, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(cx + d * 78 * s, y, 6 * s, 0, Math.PI * 2); c.fill() }
+  c.restore()
+}
+function parsomen(c: Ctx, W: number, H: number) {
+  grad(c, W, H, ['#f8efd6', '#efdfb6', '#e4cc95'], true); gurultu(c, W, H, '#7a5a26', 9000, .16)
+  const g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .72); g.addColorStop(0, 'rgba(110,70,20,0)'); g.addColorStop(1, 'rgba(110,70,20,.38)'); c.fillStyle = g; c.fillRect(0, 0, W, H)
+  const s = Math.min(W, H); basBezek(c, W, s * .085, '#a67c2e', '#1e3d5c'); basBezek(c, W, H - s * .085, '#a67c2e', '#1e3d5c')
+}
+function geceYildizi(c: Ctx, W: number, H: number) {
+  grad(c, W, H, ['#1a2a58', '#0c1636', '#060b1e'], true); yildizlar(c, W, H, 90, 1)
+  const s = Math.min(W, H); c.save(); c.globalAlpha = .07; yildiz8(c, W / 2, H / 2, s * .46, '#e8c873', false, s * .006); c.globalAlpha = .045; yildiz8(c, W / 2, H / 2, s * .34, '#e8c873', false, s * .004); c.restore()
+  vinyet(c, W, H, .4); cerceve(c, W, H, '#c9a646', false)
+}
+function minimal(c: Ctx, W: number, H: number) {
+  c.fillStyle = '#fffdf8'; c.fillRect(0, 0, W, H); const s = Math.min(W, H), m = s * .07
+  c.save(); c.strokeStyle = '#c4a052'; for (const y of [m, H - m]) { c.lineWidth = s * .0025; c.beginPath(); c.moveTo(W * .3, y); c.lineTo(W * .45, y); c.moveTo(W * .55, y); c.lineTo(W * .7, y); c.stroke(); yildiz8(c, W / 2, y, s * .016, '#c4a052') } c.restore()
+}
+function siyahAltin(c: Ctx, W: number, H: number) {
+  grad(c, W, H, ['#22201c', '#0d0c0a', '#050505'], true); yildizDesen(c, W, H, '#d9b45a', .05, Math.min(W, H) / 6); vinyet(c, W, H, .5)
+  const m = Math.min(W, H) * .045; cerceve(c, W, H, '#d9b45a'); kose(c, W, H, '#d9b45a', m)
+}
+
 export const TEMALAR: Tema[] = [
-  { ad: 'Zümrüt Desen', ar: '#ffffff', tr: '#f2f7f4', kaynak: '#e8c873', ciz: (c, W, H) => { grad(c, W, H, ['#14805a', '#0b4f37', '#062e20'], true); yildizDesen(c, W, H, '#e8c873', .13, Math.min(W, H) / 6); vinyet(c, W, H, .45); cerceve(c, W, H, '#d9b45a') } },
-  { ad: 'Hilal Gecesi', alan: [.12, .66], ar: '#ffffff', tr: '#e6ecf7', kaynak: '#f2d27a', ciz: (c, W, H) => { grad(c, W, H, ['#0a1630', '#14264d', '#2b2f5e']); yildizlar(c, W, H, 220, .75); hilal(c, W * .78, H * .14, Math.min(W, H) * .07, '#f6e3a1'); camiSilueti(c, W, H, '#070d1d', 1) } },
-  { ad: 'Mihrap', alan: [.3, .9], ar: '#fff7dc', tr: '#f3efe2', kaynak: '#e8c873', ciz: (c, W, H) => { grad(c, W, H, ['#0e4d4f', '#083436']); yildizDesen(c, W, H, '#e8c873', .07, Math.min(W, H) / 5); mihrap(c, W, H, '#d9b45a', 'rgba(4,30,32,.55)') } },
-  { ad: 'Altın Tezhip', alan: [.1, .9], ar: '#1d2a24', tr: '#2b2b2b', kaynak: '#7a1f2b', ciz: (c, W, H) => { grad(c, W, H, ['#fbf3dc', '#f1e3bb']); yildizDesen(c, W, H, '#b8913a', .08, Math.min(W, H) / 7); tezhip(c, W, H) } },
-  { ad: 'Gün Batımı', alan: [.08, .66], ar: '#ffffff', tr: '#fff4e6', kaynak: '#ffe0a3', ciz: (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); [['#2c1b4d', 0], ['#7b2f5c', .4], ['#d9643a', .72], ['#f2b35a', 1]].forEach(([r, o]) => g.addColorStop(o as number, r as string)); c.fillStyle = g; c.fillRect(0, 0, W, H); c.save(); c.globalAlpha = .55; c.fillStyle = '#ffd28a'; c.beginPath(); c.arc(W / 2, H * .86, Math.min(W, H) * .2, 0, Math.PI * 2); c.fill(); c.restore(); camiSilueti(c, W, H, '#1c1030', 1.05) } },
-  { ad: 'Mermer', ar: '#0f4a35', tr: '#2b2b2b', kaynak: '#8c6a1c', ciz: (c, W, H) => { mermer(c, W, H); cerceve(c, W, H, '#b8913a') } },
-  { ad: 'Bordo Kadife', ar: '#fff3d6', tr: '#f7ece6', kaynak: '#e8c873', ciz: (c, W, H) => { grad(c, W, H, ['#8a1f33', '#5a1022', '#2e0712'], true); yildizDesen(c, W, H, '#e8c873', .1, Math.min(W, H) / 4); vinyet(c, W, H, .5); cerceve(c, W, H, '#d9b45a') } },
-  { ad: 'İznik Çini', alan: [.14, .86], ar: '#123a6b', tr: '#1f2b38', kaynak: '#c0392b', ciz: cini },
-  { ad: 'Lacivert Sade', ar: '#ffffff', tr: '#dfe7f2', kaynak: '#e8c873', ciz: (c, W, H) => { grad(c, W, H, ['#1b2c4f', '#0c1730']); yildizlar(c, W, H, 70, 1); cerceve(c, W, H, '#c9a646', false) } },
-  { ad: 'Krem Sade', ar: '#1d2a24', tr: '#2b2b2b', kaynak: '#8c6a1c', ciz: (c, W, H) => { grad(c, W, H, ['#fbf7ec', '#efe5cc']); cerceve(c, W, H, '#b8913a') } },
+  { ad: 'Zümrüt Desen', koyu: true, ar: '#ffffff', tr: '#eef6f1', kaynak: '#e8c873', panel: 'rgba(3,38,26,.62)', kutu: pay(.12), ciz: (c, W, H) => { grad(c, W, H, ['#14805a', '#0b4f37', '#062e20'], true); yildizDesen(c, W, H, '#e8c873', .13, Math.min(W, H) / 6); vinyet(c, W, H, .45); cerceve(c, W, H, '#d9b45a'); kose(c, W, H, '#d9b45a', Math.min(W, H) * .035) } },
+  { ad: 'Parşömen', koyu: false, ar: '#2a1c0c', tr: '#3b2c1a', kaynak: '#8a3b12', kutu: (W, H) => { const s = Math.min(W, H); return [s * .12, s * .17, W - s * .12, H - s * .17] }, ciz: parsomen },
+  { ad: 'Gece Yıldızı', koyu: true, ar: '#ffffff', tr: '#dfe6f5', kaynak: '#e8c873', kutu: pay(.12), ciz: geceYildizi },
+  { ad: 'Hilal Gecesi', koyu: true, ar: '#ffffff', tr: '#e6ecf7', kaynak: '#f2d27a', kutu: silUstu(.16, .62), ciz: (c, W, H) => { grad(c, W, H, ['#0a1630', '#14264d', '#2b2f5e']); yildizlar(c, W, H, 220, .7); hilal(c, W * .86, H * .09, Math.min(W, H) * .05, '#f6e3a1'); camiSilueti(c, W, H, '#070d1d', .62) } },
+  { ad: 'Siyah Altın', koyu: true, ar: '#f3d58c', tr: '#f1ede4', kaynak: '#d9b45a', kutu: pay(.13), ciz: siyahAltin },
+  { ad: 'Mihrap', koyu: true, ar: '#fff7dc', tr: '#f3efe2', kaynak: '#e8c873', kutu: (W, H) => [W * .2, H * .4, W * .8, H * .89], ciz: (c, W, H) => { grad(c, W, H, ['#0e4d4f', '#083436']); yildizDesen(c, W, H, '#e8c873', .07, Math.min(W, H) / 5); mihrap(c, W, H, '#d9b45a', 'rgba(4,30,32,.6)') } },
+  { ad: 'Minimal', koyu: false, ar: '#123a2a', tr: '#2e2e2e', kaynak: '#a8842e', kutu: pay(.15), ciz: minimal },
+  { ad: 'Altın Tezhip', koyu: false, ar: '#1d2a24', tr: '#2b2b2b', kaynak: '#7a1f2b', kutu: (W, H) => { const b = Math.min(W, H) * .06; return [b + W * .08, b + H * .07, W - b - W * .08, H - b - H * .07] }, ciz: (c, W, H) => { grad(c, W, H, ['#fbf3dc', '#f1e3bb']); yildizDesen(c, W, H, '#b8913a', .06, Math.min(W, H) / 7); tezhip(c, W, H) } },
+  { ad: 'Gün Batımı', koyu: true, ar: '#ffffff', tr: '#fff4e6', kaynak: '#ffe0a3', kutu: silUstu(.09, .7), ciz: (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); [['#2c1b4d', 0], ['#7b2f5c', .4], ['#d9643a', .72], ['#f2b35a', 1]].forEach(([r, o]) => g.addColorStop(o as number, r as string)); c.fillStyle = g; c.fillRect(0, 0, W, H); c.save(); c.globalAlpha = .5; c.fillStyle = '#ffd28a'; c.beginPath(); c.arc(W / 2, H * .92, Math.min(W, H) * .17, 0, Math.PI * 2); c.fill(); c.restore(); camiSilueti(c, W, H, '#1c1030', .7) } },
+  { ad: 'Mermer', koyu: false, ar: '#0f4a35', tr: '#2b2b2b', kaynak: '#8c6a1c', kutu: pay(.12), ciz: (c, W, H) => { mermer(c, W, H); cerceve(c, W, H, '#b8913a'); kose(c, W, H, '#b8913a', Math.min(W, H) * .035) } },
+  { ad: 'Bordo Kadife', koyu: true, ar: '#fff3d6', tr: '#f7ece6', kaynak: '#e8c873', panel: 'rgba(40,4,14,.5)', kutu: pay(.12), ciz: (c, W, H) => { grad(c, W, H, ['#8a1f33', '#5a1022', '#2e0712'], true); yildizDesen(c, W, H, '#e8c873', .1, Math.min(W, H) / 4); vinyet(c, W, H, .5); cerceve(c, W, H, '#d9b45a'); kose(c, W, H, '#d9b45a', Math.min(W, H) * .035) } },
+  { ad: 'İznik Çini', koyu: false, ar: '#123a6b', tr: '#1f2b38', kaynak: '#b0322a', panel: 'rgba(255,255,255,.9)', kutu: (W, H) => { const m = Math.min(W, H) / 9 * 1.55; return [m, m, W - m, H - m] }, ciz: cini },
+  { ad: 'Lacivert Sade', koyu: true, ar: '#ffffff', tr: '#dfe7f2', kaynak: '#e8c873', kutu: pay(.12), ciz: (c, W, H) => { grad(c, W, H, ['#1b2c4f', '#0c1730']); yildizlar(c, W, H, 70, 1); cerceve(c, W, H, '#c9a646', false) } },
+  { ad: 'Krem Sade', koyu: false, ar: '#1d2a24', tr: '#2b2b2b', kaynak: '#8c6a1c', kutu: pay(.12), ciz: (c, W, H) => { grad(c, W, H, ['#fbf7ec', '#efe5cc']); cerceve(c, W, H, '#b8913a'); kose(c, W, H, '#b8913a', Math.min(W, H) * .035) } },
 ]
