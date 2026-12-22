@@ -34,7 +34,7 @@ export default function Tasarim() {
     if (!v) return alert('Bu sure/ayet bulunamadı.')
     setAr(v[0]); setTr(v[1]); setSrc(`${q[ss - 1].t} Suresi, ${aa}. ayet`); setBaslik(AYET)
   }
-  useEffect(() => { if (sp.get('s')) ayetGetir() }, []) // eslint-disable-line
+  useEffect(() => { if (sp.get('s') || !hadis) ayetGetir() }, []) // eslint-disable-line
 
   useEffect(() => {
     const [W, H] = BOYUT[boyut]
@@ -85,7 +85,7 @@ export default function Tasarim() {
             <label>Hizalama<select value={hiza} onChange={e => setHiza(e.target.value as CanvasTextAlign)}><option value="center">Ortala</option><option value="left">Sola</option><option value="right">Sağa</option></select></label>
             <label>Yazı rengi<span className="row" style={{ margin: 0 }}><input type="color" value={renk || '#ffffff'} onChange={e => setRenk(e.target.value)} />{renk && <button onClick={() => setRenk('')}>Şablonun rengi</button>}</span></label>
           </div>
-          <label>En büyük yazı boyu: {fs} <input type="range" min={30} max={90} value={fs} onChange={e => setFs(+e.target.value)} style={{ width: '100%' }} /></label>
+          <label>Yazı boyu: {fs} <input type="range" min={30} max={90} value={fs} onChange={e => setFs(+e.target.value)} style={{ width: '100%' }} /></label>
           <p className="muted" style={{ marginTop: 0 }}>Uzun metinlerde yazı, alana sığacak kadar kendiliğinden küçülür.</p>
           {panelliTema && <label className="ayar-satir"><input type="checkbox" checked={zemin} onChange={e => setZemin(e.target.checked)} /> Yazının arkasına zemin koy (desen üstünde okunur olur)</label>}
         </div>
