@@ -11,6 +11,13 @@ type Fav = { k: Koleksiyon; n: number; t: string }
 const PER = 25
 const KONULAR = ['niyet', 'namaz', 'oruç', 'zekât', 'sadaka', 'hac', 'abdest', 'ilim', 'sabır', 'şükür', 'tevbe', 'ahlâk', 'komşu', 'anne', 'yetim', 'yalan', 'gıybet', 'kardeş', 'cennet', 'dua', 'zikir', 'Kur\'an', 'ticaret', 'nikâh', 'merhamet', 'tevazu', 'haya', 'cihad']
 
+/** Tasarımcıya gönderilen hadisi cümle sonundan kısaltır */
+function kisalt(m: string, n = 700) {
+  if (m.length <= n) return m
+  const p = m.slice(0, n), i = Math.max(p.lastIndexOf('. '), p.lastIndexOf('! '), p.lastIndexOf('? '), p.lastIndexOf('."'))
+  return i > n * .5 ? p.slice(0, i + 1).trim() + ' …' : p.slice(0, p.lastIndexOf(' ')) + ' …'
+}
+
 export default function Hadis() {
   const [sp] = useSearchParams()
   const [k, setK] = useLocal<Koleksiyon | 'fav'>('hadisKol', 'nawawi')
@@ -89,7 +96,7 @@ function Kart({ h, kol, bolum, ar, fav, tog }: { h: HadisSatir; kol: Koleksiyon;
   return <div className="card">
     <div className="row" style={{ justifyContent: 'space-between', marginBottom: '.3rem' }}>
       <b>{kaynak}, Hadis No: {h[0]}</b>
-      <span className="eylemler"><button className={'star' + (fav ? ' on' : '')} title={fav ? 'Favoriden çıkar' : 'Favorilere ekle'} aria-label={fav ? 'Favoriden çıkar' : 'Favorilere ekle'} aria-pressed={fav} onClick={tog}><Star size={19} fill={fav ? 'currentColor' : 'none'} /></button><button className="star" title="Paylaş" aria-label="Paylaş" onClick={() => paylas(`${h[2]}\n\n(${kaynak}, ${h[0]})`)}><Share2 size={19} /></button><Link className="star" title="Görsel hazırla" aria-label="Görsel hazırla" to={`/tasarim?h=${encodeURIComponent(h[2].slice(0, 400))}&src=${encodeURIComponent(kaynak + ', ' + h[0])}`}><Palette size={19} /></Link></span>
+      <span className="eylemler"><button className={'star' + (fav ? ' on' : '')} title={fav ? 'Favoriden çıkar' : 'Favorilere ekle'} aria-label={fav ? 'Favoriden çıkar' : 'Favorilere ekle'} aria-pressed={fav} onClick={tog}><Star size={19} fill={fav ? 'currentColor' : 'none'} /></button><button className="star" title="Paylaş" aria-label="Paylaş" onClick={() => paylas(`${h[2]}\n\n(${kaynak}, ${h[0]})`)}><Share2 size={19} /></button><Link className="star" title="Görsel hazırla" aria-label="Görsel hazırla" to={`/tasarim?h=${encodeURIComponent(kisalt(h[2]))}&src=${encodeURIComponent(kaynak + ', ' + h[0])}`}><Palette size={19} /></Link></span>
     </div>
     <div className="row" style={{ margin: 0 }}>{h[3] ? <span className={'badge' + (/zayıf|mevzû|münker|bâtıl|muallel/i.test(h[3]) ? ' z' : '')} title="Hadis âliminin derecelendirmesi">{h[3]}</span> : (kol === 'bukhari' || kol === 'muslim') && <span className="badge">Sahih (Sahîhayn)</span>}
       {bolum && <small>Bölüm: {bolum}</small>}</div>
