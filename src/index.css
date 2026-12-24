@@ -492,7 +492,7 @@ button:not(:disabled):active,.btn:active{transform:scale(.96)}
 .gok-ay{position:absolute;right:6%;top:9%;width:62px;height:62px;border:0}
 .gok-gunes{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;box-shadow:0 0 26px 10px rgba(255,220,130,.4);animation:gunes-parla 5s ease-in-out infinite}
 @keyframes gunes-parla{50%{box-shadow:0 0 34px 16px rgba(255,220,130,.5)}}
-.gok-bulut{position:absolute;width:74px;height:18px;border-radius:20px;background:rgba(255,255,255,.3);left:0;animation:bulut 70s linear infinite}
+.gok-bulut{position:absolute;width:74px;height:18px;border-radius:20px;background:rgba(255,255,255,.17);left:0;animation:bulut 70s linear infinite}
 .gok-bulut:before{content:'';position:absolute;left:16px;top:-12px;width:32px;height:28px;border-radius:50%;background:inherit;opacity:.7}
 .gok-bulut.b1{top:16%;animation-delay:-42s}.gok-bulut.b2{top:33%;scale:.7;animation-delay:-12s;animation-duration:95s}
 @keyframes bulut{from{transform:translateX(-100px)}to{transform:translateX(620px)}}
@@ -511,7 +511,8 @@ button.tesbih-halka:not(:disabled):active{transform:scale(.985)}
 /* Mushaf: sayfa çevirme */
 .kitap{position:relative;overflow:hidden;border-radius:10px;margin-bottom:.2rem}
 .kitap.ceviriyor{user-select:none;-webkit-user-select:none}
-.kitap-ust{position:absolute;inset:0;pointer-events:none}
+.kitap-ust{position:absolute;inset:0;z-index:1}
+.kitap-efekt{position:absolute;inset:0;z-index:2;pointer-events:none}
 .kitap-ust>.mushaf-sayfa{min-height:100%;clip-path:inset(0 0 0 var(--f,0px))}
 .kitap-kivrim{position:absolute;top:0;bottom:0;left:var(--f,0px);width:var(--kw,0px);background:linear-gradient(90deg,#d9c692 0,#fffaf0 16%,#f6ecd2 55%,#e6d6ab 100%);box-shadow:7px 0 16px rgba(60,40,5,.28);border-radius:0 6px 6px 0}
 .kitap-golge{position:absolute;top:0;bottom:0;left:calc(var(--f,0px) - 34px);width:34px;background:linear-gradient(90deg,transparent,rgba(60,40,5,.26))}
@@ -523,7 +524,7 @@ button.tesbih-halka:not(:disabled):active{transform:scale(.985)}
 .adimli-cubuk{display:flex;gap:3px;padding:.6rem .9rem 0}
 .adimli-cubuk i{flex:1;height:4px;border-radius:4px;background:var(--bd);transition:background .25s}
 .adimli-cubuk i.gecti{background:var(--gold)}.adimli-cubuk i.simdi{background:var(--g)}
-.adimli-metin{padding:.7rem 1rem .2rem;min-height:9.5rem}
+.adimli-metin{padding:.2rem 1rem .8rem;min-height:9.5rem}
 .adimli-metin h3{margin:0 0 .25rem;color:var(--g);font-size:1.15rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .adimli-metin h3 small{font-size:.72rem;font-weight:650;background:var(--g2);color:var(--g);border-radius:99px;padding:.1rem .6rem}
 .adimli-metin p{margin:.2rem 0 .5rem;line-height:1.55}
@@ -533,7 +534,7 @@ button.tesbih-halka:not(:disabled):active{transform:scale(.985)}
 .adimli-okunan small{display:block;text-align:center;color:var(--mu)}
 .adimli-okunan .adimli-kez{color:var(--gold);font-weight:700}
 .adimli-not{border-left:3px solid var(--gold);padding:.1rem 0 .1rem .7rem;font-size:.9rem;margin:.6rem 0}
-.adimli-dugme{display:flex;align-items:center;gap:.5rem;padding:.5rem 1rem 1rem}
+.adimli-dugme{display:flex;align-items:center;gap:.5rem;padding:.7rem 1rem .6rem}
 .adimli-dugme button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:46px;border-radius:14px}
 .adimli-dugme .pri{flex:1;font-weight:650}
 .adimli-dugme button:not(.pri){width:52px;padding:0}
