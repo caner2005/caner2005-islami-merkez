@@ -1,6 +1,7 @@
 // Ayet/hadis görselinin yazı yerleşimi: dengeli satırlar, başlık, süslü ayıraç ve kaynak
 import type { Tema } from './tasarimTema'
 import { yildiz8 } from './tasarimTema'
+import { varak } from './tasarimYeni'
 
 export type YaziStili = 'klasik' | 'modern'
 export type Ayar = { ar: string; tr: string; src: string; baslik: string; fs: number; renk: string; hiza: CanvasTextAlign; yazi: YaziStili; img: HTMLImageElement | null; karart: number; zemin: boolean }
@@ -59,6 +60,13 @@ function etiket(c: CanvasRenderingContext2D, metin: string, x: number, y: number
   if (yanCizgi && hiza === 'center') { const g = b * 1.1, L = Math.min(b * 3.2, (maxW - w) / 2 - g); if (L > b) { c.save(); c.shadowColor = 'transparent'; cizgi(c, x - w / 2 - g - L, x - w / 2 - g, y, renk, Math.max(1.2, b * .07), true); cizgi(c, x + w / 2 + g, x + w / 2 + g + L, y, renk, Math.max(1.2, b * .07), false); c.restore() } }
 }
 
+/** Metni verilen alana sığan en büyük boyda, dengeli satırlarla böler */
+function sigdir(c: CanvasRenderingContext2D, metin: string, f0: number, w: number, h: number, satir: number, font: (f: number) => string, enAz: number) {
+  let f = f0, l: string[] = []
+  for (let i = 0; i < 80; i++) { c.font = font(f); l = dengeli(c, metin, w); if (l.length * f * satir <= h || f < enAz) break; f *= .955 }
+  return { f, l, h: l.length * f * satir }
+}
+
 /** Görseli tuvale çizer. kucuk: yazı okunmayacak kadar küçüldüyse true */
 export function tasarimCiz(cv: HTMLCanvasElement, T: Tema, W: number, H: number, o: Ayar): { kucuk: boolean } {
   cv.width = W; cv.height = H
@@ -78,20 +86,34 @@ export function tasarimCiz(cv: HTMLCanvasElement, T: Tema, W: number, H: number,
   const x = o.hiza === 'center' ? (l + r) / 2 : o.hiza === 'left' ? l + ic : r - ic
   const ar = o.ar.trim(), tr = savDuzelt(o.tr).trim(), baslik = buyuk(o.baslik.trim()), kaynak = buyuk(o.src.trim())
 
+  if (T.iki && !o.img) {
+    const { ust, alt } = T.iki(W, H), u = T.ustRenk || vurgu, mx = W / 2, bs = 30 * k
+    let y0 = ust[1]; c.textBaseline = 'middle'
+    if (baslik && ar) { etiket(c, baslik, mx, y0 + bs / 2, bs, u, 'center', ust[2] - ust[0], true); y0 += bs * 1.7 }
+    const uy = ar || baslik, uFont = (f: number) => ar ? `${f}px ${AR_FONT}` : `600 ${f}px ${TR_FONT.klasik}`, lh = ar ? 1.85 : 1.35
+    const A = sigdir(c, ar || o.baslik.trim(), o.fs * k * (ar ? 1.9 : 1.6), ust[2] - ust[0], ust[3] - y0, lh, uFont, 16 * k)
+    if (uy) { c.font = uFont(A.f); c.textAlign = 'center'; c.fillStyle = o.renk || (T.altin ? varak(c, ust[0], ust[1], ust[2], ust[3]) : T.ar); if (ar) c.direction = 'rtl'; let y = y0 + (ust[3] - y0 - A.h) / 2; for (const s1 of A.l) { c.fillText(s1, mx, y + A.f * lh / 2); y += A.f * lh } c.direction = 'ltr' }
+    const ks = kaynak ? 32 * k : 0, tf = (f: number) => `${f}px ${TR_FONT[o.yazi]}`, x = o.hiza === 'center' ? mx : o.hiza === 'left' ? alt[0] : alt[2]
+    const M = sigdir(c, tr, o.fs * k * 1.25, alt[2] - alt[0], alt[3] - alt[1] - ks * 2.2, 1.5, tf, 13 * k)
+    let y = alt[1] + (alt[3] - alt[1] - ks * 2.2 - M.h) / 2; c.font = tf(M.f); c.fillStyle = cTr; c.textAlign = o.hiza; for (const s1 of M.l) { c.fillText(s1, x, y + M.f * .75); y += M.f * 1.5 }
+    if (kaynak) etiket(c, kaynak, x, alt[3] - ks * .6, ks, vurgu, o.hiza, alt[2] - alt[0], true)
+    return { kucuk: M.f < 24 * k }
+  }
   // En büyük yazıdan başlayıp alana sığana kadar küçült
   let f = o.fs * k * 1.45, arL: string[] = [], trL: string[] = [], arS = 0, lhA = 0, lhT = 0, basS = 0, srcS = 0, ayr = 0, basH = 0, kayH = 0, top = 0
   for (let i = 0; i < 80; i++) {
-    arS = f * 1.32; lhA = arS * 1.9; lhT = f * 1.52; basS = Math.max(f * .36, 15 * k); srcS = Math.max(f * .4, 16 * k)
+    arS = f * 1.32; lhA = arS * 1.9; lhT = f * 1.52; basS = Math.max(f * .36, 22 * k); srcS = Math.max(f * .4, 24 * k)
     c.font = `${arS}px ${AR_FONT}`; arL = ar ? dengeli(c, ar, mw) : []
     c.font = `${f}px ${TR_FONT[o.yazi]}`; trL = tr ? dengeli(c, tr, Math.min(mw, f * 24)) : []
     ayr = arL.length && trL.length ? f * 1.7 : 0
-    basH = baslik ? basS + f * 1.25 : 0
+    basH = baslik ? basS + f * 1.25 : 0; if (T.tirnak && !o.img) basH += f * 1.5
     kayH = kaynak ? f * 1.05 + srcS : 0
     top = basH + arL.length * lhA + ayr + trL.length * lhT + kayH
     if (top <= bh - ic * 2 || f < 14 * k) break
     f *= .955
   }
   let y = t + (bh - top) / 2
+  const sabit = !!T.sabit && !o.img, orta = t + basH + (bh - top) * .42
 
   if (panel) {
     const pw = bw, py = y - ic, ph = top + ic * 2
@@ -102,12 +124,14 @@ export function tasarimCiz(cv: HTMLCanvasElement, T: Tema, W: number, H: number,
   const golge = () => { if (koyu) { c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = f * .3; c.shadowOffsetY = f * .04 } }
   const golgesiz = () => { c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0 }
 
-  if (baslik) { golgesiz(); etiket(c, baslik, x, y + basS / 2, basS, vurgu, o.hiza, mw, true); y += basH }
+  if (baslik) { golgesiz(); etiket(c, baslik, x, (sabit ? t : y) + basS / 2, basS, vurgu, o.hiza, mw, true) }
+  y = sabit ? orta : y + basH
+  if (T.tirnak && !o.img) { golgesiz(); c.save(); c.globalAlpha = .9; c.fillStyle = vurgu; c.font = `700 ${f * 3.4}px Georgia, 'Noto Serif', serif`; c.textAlign = o.hiza; c.textBaseline = 'alphabetic'; c.fillText('\u201C', x, y + f * 1.15); c.restore() }
   golge()
-  if (arL.length) { c.fillStyle = cAr; c.font = `${arS}px ${AR_FONT}`; c.textAlign = o.hiza; c.direction = 'rtl'; for (const sat of arL) { c.fillText(sat, x, y + lhA / 2); y += lhA } c.direction = 'ltr' }
+  if (arL.length) { c.fillStyle = T.altin && !o.renk && !o.img ? varak(c, l, y, r, y + arL.length * lhA) : cAr; c.font = `${arS}px ${AR_FONT}`; c.textAlign = o.hiza; c.direction = 'rtl'; for (const sat of arL) { c.fillText(sat, x, y + lhA / 2); y += lhA } c.direction = 'ltr' }
   if (ayr) { golgesiz(); ayirac(c, x, y + ayr / 2, f, vurgu, o.hiza); golge(); y += ayr }
   if (trL.length) { c.fillStyle = cTr; c.font = `${f}px ${TR_FONT[o.yazi]}`; c.textAlign = o.hiza; for (const sat of trL) { c.fillText(sat, x, y + lhT / 2); y += lhT } }
-  if (kaynak) { golgesiz(); y += f * 1.05; etiket(c, kaynak, x, y + srcS / 2, srcS, vurgu, o.hiza, mw, true) }
+  if (kaynak) { golgesiz(); y = sabit ? b - srcS : y + f * 1.05; etiket(c, kaynak, x, y + srcS / 2, srcS, vurgu, o.hiza, mw, true) }
   golgesiz()
   return { kucuk: f < 24 * k }
 }

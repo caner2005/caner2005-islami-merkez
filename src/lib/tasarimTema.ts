@@ -1,7 +1,13 @@
 // Ayet/hadis tasarımcısı için kodla çizilen arka plan temaları
 type Ctx = CanvasRenderingContext2D
 /** kutu: yazının yerleşeceği alan (piksel olarak sol, üst, sağ, alt). panel: yazının arkasına konan yarı saydam zemin. */
-export type Tema = { ad: string; ciz: (c: Ctx, W: number, H: number) => void; ar: string; tr: string; kaynak: string; koyu: boolean; kutu?: (W: number, H: number) => [number, number, number, number]; panel?: string }
+export type Tema = { ad: string; ciz: (c: Ctx, W: number, H: number) => void; ar: string; tr: string; kaynak: string; koyu: boolean; kutu?: (W: number, H: number) => [number, number, number, number]; panel?: string
+  /** şablon seçicideki grup */ grup?: string
+  /** Arapça yazı altın varak parlaklığında */ altin?: boolean
+  /** şablonla gelen hizalama */ hiza?: CanvasTextAlign
+  /** başlık en üste, kaynak en alta sabitlenir */ sabit?: boolean
+  /** metnin üstünde büyük tırnak */ tirnak?: boolean
+  /** iki renkli kart: Arapça üst alana, meal alt alana yazılır */ iki?: (W: number, H: number) => { ust: [number, number, number, number]; alt: [number, number, number, number] }; ustRenk?: string }
 const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }
 function grad(c: Ctx, W: number, H: number, renkler: string[], radyal = false) {
   const g = radyal ? c.createRadialGradient(W / 2, H * .38, 0, W / 2, H / 2, Math.max(W, H) * .75) : c.createLinearGradient(0, 0, W * .3, H)
