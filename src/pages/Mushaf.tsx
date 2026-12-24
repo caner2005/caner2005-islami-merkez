@@ -111,7 +111,9 @@ export default function Mushaf() {
   const secili = sel ? sel.split(':').map(Number) : null
   // çevrilirken altta duran ve üstte kıvrılan sayfa
   const c = cev && cev.p === p ? cev : null
-  const alt = c?.yon === 1 ? p + 1 : p, ust = c ? (c.yon === 1 ? p : p - 1) : 0
+  const ust = c ? (c.yon === 1 ? p : p - 1) : 0
+  // Sayfa numarasıyla anahtarlanır: parmağın değdiği sayfa DOM'dan kalkarsa tarayıcı dokunuşu bize iletmez
+  const sayfalar = !c ? [p] : c.yon === 1 ? [p, p + 1] : [p - 1, p]
   return <Page title={`Mushaf · Sayfa ${p}`} source="Sayfa düzeni 604 sayfalık standart mushaf düzenidir (fawazahmed0/quran-api). Arapça metin Türk mushafı imlasına uyarlanmıştır.">
     {kutla && <HatimKutlama kapat={() => setKutla(false)}><Link className="btn pri" to="/hatim">Hatim takibine git</Link></HatimKutlama>}
     <div className="row">
@@ -121,8 +123,8 @@ export default function Mushaf() {
       <select value="" aria-label="Sureye git" onChange={e => git(sayfaOf(+e.target.value, 1))}><option value="">Sureye git…</option>{q.map(x => <option key={x.i} value={x.i}>{x.i}. {x.t}</option>)}</select>
     </div>
     <div className={'kitap' + (c ? ' ceviriyor' : '')} ref={kitap} onTouchStart={basla} onTouchMove={surukle} onTouchEnd={birak} onTouchCancel={vazgec}>
-      <Sayfa p={alt} q={q} d={duzen} sel={sel} sec={setSel} />
-      {c && <div className="kitap-ust" aria-hidden="true"><Sayfa p={ust} q={q} d={duzen} /><i className="kitap-golge" /><i className="kitap-kivrim" /></div>}
+      {sayfalar.map(n => <div key={n} className={n === ust ? 'kitap-ust' : ''}><Sayfa p={n} q={q} d={duzen} sel={sel} sec={setSel} /></div>)}
+      {c && <div className="kitap-efekt" aria-hidden="true"><i className="kitap-golge" /><i className="kitap-kivrim" /></div>}
     </div>
     <p className="muted" style={{ textAlign: 'center', margin: '.3rem 0' }}><small>Sayfa çevirmek için sağa/sola kaydırın (sağa kaydırma: sonraki sayfa)</small></p>
     {secili && <div className="sticky row" style={{ marginTop: '.6rem' }}><b>{q[secili[0] - 1].t} {secili[0]}:{secili[1]}</b><span style={{ flex: 1, minWidth: 200 }}>{q[secili[0] - 1].v[secili[1] - 1][1]}</span><Link to={`/kuran?s=${secili[0]}&a=${secili[1]}`}>Ayete git</Link><button onClick={() => setSel('')}>✕</button></div>}
