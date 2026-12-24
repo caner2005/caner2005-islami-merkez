@@ -35,11 +35,17 @@ export function AdimOynatici<T extends Adim>({ adimlar, ciz }: { adimlar: T[]; c
   const oynat = () => {
     if (oynuyor) { setOynuyor(false); return }
     setOynuyor(true)
-    if (doldu.current) git(sonAdim ? 0 : i + 1)
+    if (sonAdim) git(0); else if (doldu.current) git(i + 1)
   }
   return <div className="adimli">
     <Sahne key={i} sure={a.sure} ciz={t => ciz(a, i, t)} bitti={bitti} />
     <div className="adimli-cubuk" aria-hidden="true">{adimlar.map((_, k) => <i key={k} className={k < i ? 'gecti' : k === i ? 'simdi' : ''} />)}</div>
+    <div className="adimli-dugme">
+      <button type="button" aria-label="Önceki adım" disabled={!i} onClick={() => git(i - 1)}><ChevronLeft size={22} /></button>
+      <button type="button" className="pri" onClick={oynat}>{oynuyor ? <><Pause size={18} /> Durdur</> : <><Play size={18} /> {sonAdim ? 'Baştan oynat' : 'Oynat'}</>}</button>
+      <small className="muted">{i + 1}/{adimlar.length}</small>
+      <button type="button" aria-label="Sonraki adım" disabled={sonAdim} onClick={() => git(i + 1)}><ChevronRight size={22} /></button>
+    </div>
     <div className="adimli-metin" aria-live={oynuyor ? 'off' : 'polite'}>
       <h3>{a.ad}{a.etiket && <small>{a.etiket}</small>}</h3>
       <p>{a.ac}</p>
@@ -49,12 +55,6 @@ export function AdimOynatici<T extends Adim>({ adimlar, ciz }: { adimlar: T[]; c
         {o.an && <small>{o.an}</small>}{o.kez && <small className="adimli-kez">{o.kez}</small>}
       </div>)}
       {a.not && <p className="adimli-not">{a.not}</p>}
-    </div>
-    <div className="adimli-dugme">
-      <button type="button" aria-label="Önceki adım" disabled={!i} onClick={() => git(i - 1)}><ChevronLeft size={22} /></button>
-      <button type="button" className="pri" onClick={oynat}>{oynuyor ? <><Pause size={18} /> Durdur</> : <><Play size={18} /> {sonAdim ? 'Baştan oynat' : 'Oynat'}</>}</button>
-      <small className="muted">{i + 1}/{adimlar.length}</small>
-      <button type="button" aria-label="Sonraki adım" disabled={sonAdim} onClick={() => git(i + 1)}><ChevronRight size={22} /></button>
     </div>
   </div>
 }

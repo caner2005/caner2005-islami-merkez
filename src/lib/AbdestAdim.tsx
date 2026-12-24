@@ -41,7 +41,7 @@ const SU = '#2f9bdc'
 // damlaların başladığı yerler; kişi bize dönüktür, sağı resmin solundadır
 const DAMLA: Record<Uzuv, [number, number][]> = {
   eller: [[52, 148], [168, 148], [60, 156], [160, 156]], agiz: [[104, 68], [116, 68]], burun: [[106, 58], [114, 58]], yuz: [[94, 56], [110, 72], [126, 56]],
-  sagKol: [[66, 112], [58, 130], [72, 124]], solKol: [[154, 112], [162, 130], [148, 124]], bas: [], kulak: [], sagAyak: [[80, 222], [92, 226]], solAyak: [[128, 226], [140, 222]],
+  sagKol: [[66, 112], [58, 130], [60, 140]], solKol: [[154, 112], [162, 130], [160, 140]], bas: [], kulak: [], sagAyak: [[80, 222], [92, 226]], solAyak: [[128, 226], [140, 222]],
 }
 
 function AbdestCizim({ a, t }: { a: AbdestAdimi; t: number }) {
