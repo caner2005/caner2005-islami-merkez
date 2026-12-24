@@ -7,7 +7,7 @@ import { normTr } from '../lib/store'
 import { paylas } from '../lib/share'
 import { Page } from '../lib/ui'
 
-const KAYNAK = 'Diyanet İşleri Başkanlığı yayınları, siyer ve tabakat kitapları, temel İslam tarihi kaynakları. Tarihler miladidir; bazıları kaynaklara göre bir-iki yıl farklılık gösterebilir (~ işareti yaklaşık demektir). Peygamberlerin sıralaması geleneksel kabule dayanır.'
+const KAYNAK = 'metinler bilgilendirme amaçlı kısa özetlerdir, belirli bir kitaptan alıntı değildir. Ayrıntı için TDV İslâm Ansiklopedisi’ne bakabilirsiniz. Tarihler miladidir; bazıları kaynaklara göre bir-iki yıl farklılık gösterebilir (~ işareti yaklaşık demektir). Peygamberlerin sıralaması geleneksel kabule dayanır.'
 
 type Kapak = { ar: string; ac: string; I: ComponentType<LucideProps>; r: [string, string] }
 const KAPAK: Record<string, Kapak> = {
