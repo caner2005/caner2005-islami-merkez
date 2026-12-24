@@ -62,7 +62,7 @@ type Kutu = [number, number, number, number]
 /* ---- 4. Dergi sayfası ---- */
 function dergi(c: Ctx, W: number, H: number, zemin: string, cizgi: string, gulA: number) {
   const s = Math.min(W, H); c.fillStyle = zemin; c.fillRect(0, 0, W, H)
-  gul(c, W * .97, H * .97, s * .62, cizgi, gulA, s * .0026); c.fillStyle = cizgi; c.fillRect(s * .075, s * .1, s * .008, H - s * .2)
+  gul(c, W, H, s * .5, cizgi, gulA, s * .0026); c.fillStyle = cizgi; c.fillRect(s * .075, s * .1, s * .008, H - s * .2)
 }
 /* ---- 5. Çöl gecesi ---- */
 function col(c: Ctx, W: number, H: number) {
@@ -99,7 +99,7 @@ function suluboya(c: Ctx, W: number, H: number) {
   const s = Math.min(W, H), r = rasgele(23); c.fillStyle = '#fdfbf6'; c.fillRect(0, 0, W, H)
   const leke = (x: number, y: number, R: number, renk: string) => { for (let k = 0; k < 16; k++) { c.save(); c.globalAlpha = .05; c.fillStyle = renk; c.beginPath(); const n = 18, f = r() * TAU, q = Array.from({ length: n }, () => .72 + r() * .42)
     for (let i = 0; i <= n; i++) { const a = f + i * TAU / n, u = f + (i + .5) * TAU / n, d = q[i % n] * R, e = q[(i + 1) % n] * R; const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * .8; if (!i) c.moveTo(px, py); else c.quadraticCurveTo(px, py, x + Math.cos(u) * (d + e) / 2, y + Math.sin(u) * (d + e) / 2 * .8) } c.fill(); c.restore() } }
-  leke(W * .06, H * .06, s * .36, '#4f9a86'); leke(W * .34, -H * .01, s * .2, '#8dbf9f'); leke(W * .96, H * .95, s * .4, '#3f8391'); leke(W * .68, H * 1.01, s * .22, '#d9a45f'); leke(W * .99, H * .1, s * .16, '#e2b87c'); leke(0, H * .93, s * .17, '#8dbf9f')
+  leke(W * .02, H * .02, s * .3, '#4f9a86'); leke(W * .3, -H * .03, s * .17, '#8dbf9f'); leke(W * 1.01, H * 1.0, s * .31, '#3f8391'); leke(W * .7, H * 1.04, s * .17, '#d9a45f'); leke(W * .99, H * .1, s * .16, '#e2b87c'); leke(0, H * .93, s * .17, '#8dbf9f')
   c.fillStyle = '#c69a45'; for (let i = 0; i < 46; i++) { const sol = i % 2, x = sol ? r() * W * .42 : W * (.58 + r() * .42), y = sol ? r() * H * .13 : H * (.87 + r() * .13); c.globalAlpha = .35 + r() * .5; c.beginPath(); c.arc(x, y, s * (.0012 + r() * .0035), 0, TAU); c.fill() } c.globalAlpha = 1
 }
 /* ---- 9. Zeytin dalı ---- */
@@ -133,7 +133,7 @@ function ebru(c: Ctx, W: number, H: number) {
 /* ---- 12. Turkuaz gül ---- */
 function turkuaz(c: Ctx, W: number, H: number) {
   const s = Math.min(W, H); c.fillStyle = dik(c, H, [[0, '#0f6d78'], [1, '#08363f']]); c.fillRect(0, 0, W, H)
-  for (const [x, y] of [[W, 0], [0, H]]) { gul(c, x, y, s * .56, '#f0d28c', .62, s * .0032); gul(c, x, y, s * .74, '#ffffff', .1, s * .002) }
+  for (const [x, y] of [[W, 0], [0, H]]) { gul(c, x, y, s * .36, '#f0d28c', .55, s * .003); gul(c, x, y, s * .52, '#ffffff', .07, s * .002) }
   isik(c, W / 2, H / 2, s * .55, '#0a4650', .8); c.strokeStyle = '#d8b566'; c.lineWidth = s * .003; c.strokeRect(s * .04, s * .04, W - s * .08, H - s * .08)
 }
 
@@ -146,10 +146,10 @@ export const YENI_TEMALAR: Tema[] = [
   { ad: 'Zümrüt Kart', grup: 'Modern', koyu: false, altin: true, ar: '#f8e7b8', tr: '#26332c', kaynak: '#8a6318', kutu: pay(.1), iki: ikiliKutu, ustRenk: '#ecd08a', ciz: (c, W, H) => ikili(c, W, H, ['#156249', '#073526'], '#faf6ea', '#c79c43') },
   { ad: 'Gül Kurusu Kart', grup: 'Modern', koyu: false, ar: '#fff3e6', tr: '#3a2528', kaynak: '#8c3f4d', kutu: pay(.1), iki: ikiliKutu, ustRenk: '#f3d3c4', ciz: (c, W, H) => ikili(c, W, H, ['#a35564', '#6b2c3c'], '#fdf5f0', '#c98f63') },
   { ad: 'Lacivert Kart', grup: 'Modern', koyu: false, altin: true, ar: '#f8e7b8', tr: '#1f2a3d', kaynak: '#8a6318', kutu: pay(.1), iki: ikiliKutu, ustRenk: '#ecd08a', ciz: (c, W, H) => ikili(c, W, H, ['#23467a', '#0d2144'], '#f7f5ef', '#c79c43') },
-  { ad: 'Dergi Krem', grup: 'Modern', koyu: false, hiza: 'left', sabit: true, tirnak: true, ar: '#7a2a2a', tr: '#26221c', kaynak: '#9a3b2c', kutu: (W, H) => { const s = Math.min(W, H); return [s * .135, s * .1, W - s * .1, H - s * .1] }, ciz: (c, W, H) => dergi(c, W, H, '#f4eee1', '#a8452f', .2) },
-  { ad: 'Dergi Gece', grup: 'Modern', koyu: true, hiza: 'left', sabit: true, tirnak: true, ar: '#f3d58c', tr: '#f2f0ea', kaynak: '#d9b45a', kutu: (W, H) => { const s = Math.min(W, H); return [s * .135, s * .1, W - s * .1, H - s * .1] }, ciz: (c, W, H) => dergi(c, W, H, '#16181d', '#d9b45a', .2) },
+  { ad: 'Dergi Krem', grup: 'Modern', koyu: false, hiza: 'left', sabit: true, tirnak: true, ar: '#7a2a2a', tr: '#26221c', kaynak: '#9a3b2c', kutu: (W, H) => { const s = Math.min(W, H); return [s * .135, s * .1, W - s * .1, H - s * .1] }, ciz: (c, W, H) => dergi(c, W, H, '#f4eee1', '#a8452f', .15) },
+  { ad: 'Dergi Gece', grup: 'Modern', koyu: true, hiza: 'left', sabit: true, tirnak: true, ar: '#f3d58c', tr: '#f2f0ea', kaynak: '#d9b45a', kutu: (W, H) => { const s = Math.min(W, H); return [s * .135, s * .1, W - s * .1, H - s * .1] }, ciz: (c, W, H) => dergi(c, W, H, '#16181d', '#d9b45a', .15) },
   { ad: 'Çöl Gecesi', grup: 'Manzara', koyu: true, ar: '#ffffff', tr: '#fbeee2', kaynak: '#ffd89a', kutu: (W, H) => { const s = Math.min(W, H); return [s * .09, H * .17, W - s * .09, H * .74] }, ciz: col },
-  { ad: 'Sisli Dağlar', grup: 'Manzara', koyu: false, ar: '#1f3f43', tr: '#2b3a3b', kaynak: '#8a4b2c', kutu: (W, H) => { const s = Math.min(W, H); return [s * .1, s * .07, W - s * .1, H * .64] }, ciz: daglar },
+  { ad: 'Sisli Dağlar', grup: 'Manzara', koyu: false, ar: '#1f3f43', tr: '#2b3a3b', kaynak: '#8a4b2c', kutu: (W, H) => { const s = Math.min(W, H); return [s * .1, s * .07, W - s * .1, H * .6] }, ciz: daglar },
   { ad: 'Kandiller', grup: 'Manzara', koyu: true, altin: true, ar: '#ffe3a6', tr: '#fbeedd', kaynak: '#f0bd6a', kutu: (W, H) => { const s = Math.min(W, H); return [s * .1, H * .27, W - s * .1, H - s * .06] }, ciz: kandiller },
   { ad: 'Suluboya', grup: 'Modern', koyu: false, ar: '#1f5a55', tr: '#2d3a38', kaynak: '#a06f22', kutu: pay(.13, .17), ciz: suluboya },
   { ad: 'Zeytin Dalı', grup: 'Klasik', koyu: false, ar: '#3c4a26', tr: '#33352a', kaynak: '#966b1c', kutu: pay(.16, .19), ciz: dallar },

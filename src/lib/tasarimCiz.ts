@@ -102,7 +102,7 @@ export function tasarimCiz(cv: HTMLCanvasElement, T: Tema, W: number, H: number,
   // En büyük yazıdan başlayıp alana sığana kadar küçült
   let f = o.fs * k * 1.45, arL: string[] = [], trL: string[] = [], arS = 0, lhA = 0, lhT = 0, basS = 0, srcS = 0, ayr = 0, basH = 0, kayH = 0, top = 0
   for (let i = 0; i < 80; i++) {
-    arS = f * 1.32; lhA = arS * 1.9; lhT = f * 1.52; basS = Math.max(f * .36, 15 * k); srcS = Math.max(f * .4, 16 * k)
+    arS = f * 1.32; lhA = arS * 1.9; lhT = f * 1.52; basS = Math.max(f * .36, 22 * k); srcS = Math.max(f * .4, 24 * k)
     c.font = `${arS}px ${AR_FONT}`; arL = ar ? dengeli(c, ar, mw) : []
     c.font = `${f}px ${TR_FONT[o.yazi]}`; trL = tr ? dengeli(c, tr, Math.min(mw, f * 24)) : []
     ayr = arL.length && trL.length ? f * 1.7 : 0
