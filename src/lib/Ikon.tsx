@@ -9,8 +9,15 @@ function Cami({ size = 24, strokeWidth = 2, ...p }: LucideProps) {
   </svg>
 }
 
+/** Kâbe ikonu */
+function Kabe({ size = 24, strokeWidth = 2, ...p }: LucideProps) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" {...(p as object)}>
+    <path d="M12 2.5l9 3.5v12l-9 3.500-9-3.500V6z" /><path d="M3 6l9 3.500L21 6M12 9.500v12" /><path d="M3 10l9 3.500 9-3.500" />
+  </svg>
+}
+
 const IKON: Record<string, [ComponentType<LucideProps>, string]> = {
-  '/': [House, '#0f6b47'], '/mezhep': [Scale, '#0b7a5e'],
+  '/': [House, '#0f6b47'], '/hac': [Kabe, '#3a3226'], '/mezhep': [Scale, '#0b7a5e'],
   '/kuran': [BookOpen, '#0f6b47'], '/mushaf': [BookMarked, '#13795b'], '/hatim': [BookCheck, '#1d8a5f'],
   '/hadis': [ScrollText, '#8a6a1f'], '/dua': [HandHeart, '#2f7d6d'], '/namaz': [Cami, '#0d5c55'],
   '/hafizlik': [Brain, '#5b4b9a'], '/tecvid': [AudioLines, '#1e6a8a'], '/tarih': [Landmark, '#8a4f2a'],

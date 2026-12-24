@@ -1,19 +1,22 @@
 import { useLocal } from '../lib/store'
 import { Page } from '../lib/ui'
 import { dosyaKaydet } from '../lib/dosya'
-import { setLS } from '../lib/store'
+import { getLS, setLS } from '../lib/store'
 import { yerelMi, varsayilanHatirlatma, type Hatirlatma } from '../lib/yerel'
 import { APK_URL } from '../lib/uygulama'
 import { hepsiniSil, indirilenler } from '../lib/indir'
 import { KARILER } from '../lib/audio'
 import { useState } from 'react'
 import { MezhepSec } from '../lib/mezhep'
+import { gorunumUygula, hareketVar, RENKLER, type Renk } from '../lib/gorunum'
 
 export default function Ayarlar() {
   const [theme, setTheme] = useLocal<'light' | 'dark'>('theme', 'light')
   const [ar, setAr] = useLocal('arSize', 1.7)
   const [tr, setTr] = useLocal('trSize', 1)
   const [lh, setLh] = useLocal('satirAraligi', 1.6)
+  const [renk, setRenk] = useState(() => getLS<Renk>('renk', 'zumrut'))
+  const [hareket, setHareket] = useState(hareketVar)
   const css = (k: string, v: string) => document.documentElement.style.setProperty(k, v)
   const disaAktar = () => {
     const d: Record<string, string> = {}
@@ -28,6 +31,9 @@ export default function Ayarlar() {
     <div className="card"><h2 style={{ marginTop: 0 }}>Mezhebim</h2><p className="muted">Dinî hükümler bu seçime göre gösterilir.</p><MezhepSec /></div>
     <div className="card">
       <div className="row"><b>Tema:</b><button className={theme === 'light' ? 'pri' : ''} onClick={() => { setTheme('light'); location.reload() }}>☀️ Aydınlık</button><button className={theme === 'dark' ? 'pri' : ''} onClick={() => { setTheme('dark'); location.reload() }}>🌙 Karanlık</button></div>
+      <b>Renk</b>
+      <div className="renk-sec" role="radiogroup" aria-label="Renk teması">{RENKLER.map(([k, ad, r1, r2]) => <button key={k} type="button" role="radio" aria-checked={renk === k} className={renk === k ? 'on' : ''} onClick={() => { setRenk(k); setLS('renk', k); gorunumUygula() }}><i style={{ background: `linear-gradient(135deg, ${r1} 62%, ${r2} 63%)` }} />{ad}</button>)}</div>
+      <label className="row"><input type="checkbox" checked={hareket} onChange={e => { setHareket(e.target.checked); setLS('animasyon', e.target.checked); gorunumUygula() }} /> Animasyonlar açık</label>
       <label>Arapça yazı boyutu: {ar.toFixed(1)} <input type="range" min={1.2} max={3} step={0.1} value={ar} onChange={e => { setAr(+e.target.value); css('--arsize', e.target.value + 'rem') }} /></label>
       <label style={{ display: 'block' }}>Meal, hadis ve metin yazı boyutu: %{Math.round(tr * 100)} <input type="range" min={0.85} max={1.6} step={0.05} value={tr} onChange={e => { setTr(+e.target.value); css('--trsize', e.target.value) }} /></label>
       <label style={{ display: 'block' }}>Satır aralığı: {lh.toFixed(1)} <input type="range" min={1.3} max={2.2} step={0.1} value={lh} onChange={e => { setLh(+e.target.value); css('--lh', e.target.value) }} /></label>

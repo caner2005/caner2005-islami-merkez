@@ -22,6 +22,7 @@ export const MODULES: Modul[] = [
   { path: '/kelime', ic: '🔍', ad: 'Kur\'an Kelime Sözlüğü', ac: '751 kelime ve geçtiği ayetler', kisa: 'Kelimeler', grup: 'Kur\'an' },
   { path: '/fetva', ic: '❓', ad: 'Dinî Sorular (Fetva)', ac: 'Merak edilen sorular ve cevapları', kisa: 'Dinî Sorular', grup: 'İlim ve Eğitim' },
   { path: '/terimler', ic: '📘', ad: 'İslami Terimler', ac: 'Yaklaşık 650 kavram, alfabetik', kisa: 'Terimler', grup: 'İlim ve Eğitim' },
+  { path: '/hac', ic: '🕋', ad: 'Hac ve Umre Rehberi', ac: 'Tavaf, sa\'y ve Arafat yolu adım adım', kisa: 'Hac ve Umre', grup: 'İbadet' },
   { path: '/takvim', ic: '📅', ad: 'Dini Günler', ac: 'Kandiller, bayramlar, Ramazan', kisa: 'Dinî Günler', grup: 'İbadet' },
   { path: '/elifba', ic: '👶', ad: 'Elif-Ba (Çocuk)', ac: 'Harfler, hece, kelime okuma, test', kisa: 'Elif-Ba', grup: 'Kur\'an' },
   { path: '/zekat', ic: '💰', ad: 'Zekât ve Fitre', ac: 'Nisap ve zekât hesaplayıcı', kisa: 'Zekât', grup: 'İbadet' },

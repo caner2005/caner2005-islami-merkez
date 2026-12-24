@@ -3,7 +3,9 @@ import { gununVakitleri, sureYaz, VAKITLER, vakitDurum } from '../lib/vakit'
 import { SEHIRLER } from '../content/sehirler'
 import { ABDEST, NAMAZ_ADIMLAR, REKATLAR } from '../content/namaz'
 import { useLocal } from '../lib/store'
-import { NamazSekil, POZLAR } from '../lib/NamazSekil'
+import { NamazSekil, type PozAd } from '../lib/NamazSekil'
+import { NamazAdimAdim } from '../lib/NamazAdim'
+import { AbdestAdimAdim } from '../lib/AbdestAdim'
 import { KiblePusula } from '../lib/Kible'
 import { KonumSec, type Konum } from '../lib/KonumSec'
 import { yerelIzin, yerelMi } from '../lib/yerel'
@@ -20,21 +22,22 @@ export default function Namaz() {
   const [mezhep] = useMezhep()
   const [t, setT] = useLocal<'vakit' | 'kible' | 'abdest' | 'namaz'>('namazTab', 'vakit')
   const [k, setK] = useLocal<Konum>('konum', { ad: 'İstanbul', lat: 41.01, lng: 28.98 })
-  return <Page title="Namaz Rehberi" source={<>Vakitler cihazınızda, açık kaynak <a href="https://github.com/batoulapps/adhan-js" target="_blank">adhan-js</a> kütüphanesiyle Diyanet (Türkiye) hesaplama yöntemine göre hesaplanır; resmi takvimle 1-3 dakika fark olabilir. Kesin vakit için <a href="https://namazvakitleri.diyanet.gov.tr" target="_blank">Diyanet</a> takvimine bakınız. Abdest ve namaz bilgileri Hanefî mezhebine göredir (Diyanet İlmihali esas alınmıştır).<br />Makamlı ezanlar: Sabah ezanı (Saba) — müezzin Fatih Koca; öğle (Uşşak), ikindi (Rast), akşam (Segâh) ve yatsı (Hicaz) ezanları — müezzin Nurettin Okumuş. Bu kayıtlar izinle kullanılmaktadır; ses seviyesi eşitlenmiş, mono olarak sıkıştırılmıştır.<br />Diğer ezan kayıtları (Wikimedia Commons): Ezan 1 — <a href="https://commons.wikimedia.org/wiki/File:Azan.ogg" target="_blank">Andrewler, CC BY-SA 4.0</a> (sonundaki ezan duası çıkarıldı, ses seviyesi eşitlendi; düzenlenmiş hâli de aynı lisanslıdır); Ezan 2 ve ezan girişi — <a href="https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg" target="_blank">Adam-synagda, CC0</a>; Ezan 3 — <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank">Aaqib Azeez, CC0</a>.</>}>
+  return <Page title="Namaz Rehberi" source={<>Vakitler cihazınızda, açık kaynak <a href="https://github.com/batoulapps/adhan-js" target="_blank">adhan-js</a> kütüphanesiyle Diyanet (Türkiye) hesaplama yöntemine göre hesaplanır; resmi takvimle 1-3 dakika fark olabilir. Kesin vakit için <a href="https://namazvakitleri.diyanet.gov.tr" target="_blank">Diyanet</a> takvimine bakınız. Yazılı abdest ve namaz anlatımı Hanefî mezhebine göredir (Diyanet İlmihali esas alınmıştır); canlandırmalı anlatım seçtiğiniz mezhebe göre değişir ve her mezhepte tercih edilen görüşü özetler.<br />Makamlı ezanlar: Sabah ezanı (Saba) — müezzin Fatih Koca; öğle (Uşşak), ikindi (Rast), akşam (Segâh) ve yatsı (Hicaz) ezanları — müezzin Nurettin Okumuş. Bu kayıtlar izinle kullanılmaktadır; ses seviyesi eşitlenmiş, mono olarak sıkıştırılmıştır.<br />Diğer ezan kayıtları (Wikimedia Commons): Ezan 1 — <a href="https://commons.wikimedia.org/wiki/File:Azan.ogg" target="_blank">Andrewler, CC BY-SA 4.0</a> (sonundaki ezan duası çıkarıldı, ses seviyesi eşitlendi; düzenlenmiş hâli de aynı lisanslıdır); Ezan 2 ve ezan girişi — <a href="https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg" target="_blank">Adam-synagda, CC0</a>; Ezan 3 — <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank">Aaqib Azeez, CC0</a>.</>}>
     <Tabs tabs={[['vakit', 'Namaz Vakitleri'], ['kible', 'Kıble Yönü'], ['abdest', 'Abdest'], ['namaz', 'Namazın Kılınışı']]} value={t} onChange={setT} />
     {(t === 'vakit' || t === 'kible') && <KonumSec k={k} setK={setK} />}
     {t === 'vakit' && SEHIRLER.some(s => s[0] === k.ad) && <p className="muted">Saatler Türkiye saatine (UTC+3) göredir. Şehir merkezi koordinatı esas alınır; ilçelerde birkaç dakika fark olabilir.</p>}
     {t === 'vakit' && <Vakitler k={k} />}
     {t === 'vakit' && <Bildirim />}
     {t === 'kible' && <Kible k={k} />}
-    {(t === 'abdest' || t === 'namaz') && mezhep !== 'diyanet' && mezhep !== 'hanefi' && <div className="note">Aşağıdaki anlatım <b>Hanefî</b> mezhebine göredir. <Link to={'/mezhep?k=' + (t === 'abdest' ? 'Temizlik' : 'Namaz')}>{kaynakBilgi(mezhep).ad} mezhebinin hükümleri →</Link></div>}
-    {t === 'abdest' && <Adimlar list={ABDEST} />}
+    {t === 'abdest' && <AbdestAdimAdim />}
+    {t === 'namaz' && <NamazAdimAdim />}
+    {(t === 'abdest' || t === 'namaz') && mezhep !== 'diyanet' && mezhep !== 'hanefi' && <div className="note">Aşağıdaki yazılı anlatım <b>Hanefî</b> mezhebine göredir. <Link to={'/mezhep?k=' + (t === 'abdest' ? 'Temizlik' : 'Namaz')}>{kaynakBilgi(mezhep).ad} mezhebinin hükümleri →</Link></div>}
+    {t === 'abdest' && <><h2>Yazılı anlatım</h2><Adimlar list={ABDEST} /></>}
     {t === 'namaz' && <>
       <h2>Beş vakit namazın rekâtları</h2>
       <div style={{ overflowX: 'auto' }}><table><thead><tr><th>Vakit</th><th>İlk sünnet</th><th>Farz</th><th>Son sünnet</th><th>Diğer</th></tr></thead>
         <tbody>{REKATLAR.map(r => <tr key={r[0]}>{r.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody></table></div>
       <h2>İki rekâtlı bir namazın kılınışı (örnek: sabah namazının sünneti)</h2>
-      <Ozet />
       <Adimlar list={NAMAZ_ADIMLAR} pozlar={NAMAZ_POZ} />
       <p className="muted"><small>Çizimler erkeklerin namazdaki temel duruşlarını sade biçimde gösterir. Kadınlarda ellerin bağlanışı, secde ve oturuş şekli farklıdır; ayrıntılar metinde açıklanmıştır.</small></p></>}
   </Page>
@@ -76,15 +79,11 @@ function Kible({ k }: { k: Konum }) {
   return <KiblePusula lat={k.lat} lng={k.lng} ad={k.ad} />
 }
 
-function Adimlar({ list, pozlar }: { list: [string, string][]; pozlar?: (keyof typeof POZLAR | null)[] }) {
+function Adimlar({ list, pozlar }: { list: [string, string][]; pozlar?: (PozAd | null)[] }) {
   return <ol className="list">{list.map(([b, a], i) => <li key={i} className={pozlar?.[i] ? 'adim-sekilli' : ''}>
     {pozlar?.[i] && <NamazSekil poz={pozlar[i]!} boy={120} />}<div><b>{i + 1}. {b}</b><br />{a}</div></li>)}</ol>
 }
-const NAMAZ_POZ: (keyof typeof POZLAR | null)[] = ['ayakta', 'ayakta', 'tekbir', 'kiyam', 'ruku', 'ayakta', 'secde', 'celse', 'kiyam', 'kade', 'selam', null]
-function Ozet() {
-  const l: [keyof typeof POZLAR, string][] = [['tekbir', 'Tekbir'], ['kiyam', 'Kıyam'], ['ruku', 'Rükû'], ['ayakta', 'Kavme'], ['secde', 'Secde'], ['celse', 'Celse'], ['kade', 'Ka\'de'], ['selam', 'Selam']]
-  return <div className="poz-seridi">{l.map(([p, ad]) => <figure key={ad}><NamazSekil poz={p} boy={96} /><figcaption>{ad}</figcaption></figure>)}</div>
-}
+const NAMAZ_POZ: (PozAd | null)[] = ['ayakta', 'ayakta', 'tekbir', 'kiyam', 'ruku', 'ayakta', 'secde', 'celse', 'kiyam', 'kade', 'selam', null]
 
 function Bildirim() {
   const [a0, setA] = useLocal<BildirimAyar>('bildirim', varsayilanAyar)

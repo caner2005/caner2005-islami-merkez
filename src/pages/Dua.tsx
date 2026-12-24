@@ -8,6 +8,7 @@ import { Page, Tabs } from '../lib/ui'
 import { Link } from 'react-router-dom'
 import { paylas } from '../lib/share'
 import { NotDugme } from '../lib/NotDugme'
+import { TesbihHalka } from '../lib/TesbihHalka'
 
 type T = 'gunluk' | 'namazda' | 'sabah' | 'namaz' | 'kuran' | 'esma' | 'tesbih'
 export default function Dua() {
@@ -45,9 +46,8 @@ function Tesbih() {
       <select value={hedef} onChange={e => setHedef(+e.target.value)}>{[33, 99, 100, 500, 1000, 0].map(h => <option key={h} value={h}>{h ? 'Hedef: ' + h : 'Hedefsiz'}</option>)}</select>
     </div>
     <h2>{zikir}</h2>
-    <div className="big">{n}</div>
-    {hedef > 0 && <p className="muted">{Math.floor(n / hedef)} tur tamamlandı · bu turda {n % hedef}/{hedef}</p>}
-    <button className="pri" onClick={click} style={{ width: 180, height: 180, borderRadius: '50%', fontSize: '1.4rem' }}>Çek</button>
+    <TesbihHalka n={n} hedef={hedef} cek={click} />
+    {hedef > 0 && <p className="muted">{Math.floor(n / hedef)} tur tamamlandı</p>}
     <div className="row" style={{ justifyContent: 'center', marginTop: '1rem' }}>
       <button onClick={() => n > 0 && setN(n - 1)}>−1 Geri al</button>
       <button onClick={() => confirm('Sayaç sıfırlansın mı?') && setN(0)}>Sıfırla</button>
