@@ -54,7 +54,7 @@ export default function Ara() {
     {fetva.length > 0 && <><B id="fetva" ad="Dinî Sorular" /><ul className="list">{fetva.slice(0, 15).map(({ f, i }) => <li key={i}><Link to={`/fetva?n=${i}&q=${encodeURIComponent(q)}`}><b>{f.s}</b></Link> <small className="muted">· {f.k}</small></li>)}</ul></>}
     {terim.length > 0 && <><B id="terim" ad="Terimler" /><ul className="list">{terim.slice(0, 15).map(t => <li key={t[0]}><Link to={`/terimler?q=${encodeURIComponent(t[0])}`}><b>{t[0]}</b></Link>: {t[1]}</li>)}</ul></>}
     {kissa.length > 0 && <><B id="kissa" ad="Peygamber Kıssaları" /><ul className="list">{kissa.map(k => <li key={k.id}><Link to={`/kissalar?k=${k.id}`}><b>{k.ad}</b></Link>: {k.kisa}</li>)}</ul></>}
-    {tarih.length > 0 && <><B id="tarih" ad="İslam Tarihi" /><ul className="list">{tarih.slice(0, 15).map(({ b, o }, i) => <li key={i}><Link to="/tarih"><b>{o[0]} · {o[1]}</b></Link> <small className="muted">({b})</small><br />{o[2]}</li>)}</ul></>}
+    {tarih.length > 0 && <><B id="tarih" ad="İslam Tarihi" /><ul className="list">{tarih.slice(0, 15).map(({ id, b, o }, i) => <li key={i}><Link to={`/tarih?b=${id}&k=${encodeURIComponent(o[1])}`}><b>{o[0]} · {o[1]}</b></Link> <small className="muted">({b})</small><br />{o[2]}</li>)}</ul></>}
     {tecvid.length > 0 && <><B id="tecvid" ad="Tecvid" /><ul className="list">{tecvid.map(k => <li key={k.ad}><Link to="/tecvid"><b>{k.ad}</b></Link>: {k.ac}</li>)}</ul></>}
     {q && !arapca && <p><Link className="btn" to={`/hadis?q=${encodeURIComponent(q)}`}>Tüm hadis kitaplarında “{q}” ara →</Link></p>}
     {!kur.loading && bos && <p className="muted">Sonuç bulunamadı. Farklı bir kelime veya yazım deneyin (örneğin “namaz” yerine “salat”).</p>}
