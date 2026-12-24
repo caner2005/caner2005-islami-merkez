@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { sureKisa, VAKITLER, vakitDurum } from '../lib/vakit'
 import { DonemKart } from '../lib/Donem'
+import { Gokyuzu } from '../lib/Gokyuzu'
 import { Check, Pencil, Pin } from 'lucide-react'
 import { GRUPLAR, MODULES, type Modul } from '../modules'
 import { AYETLER, gunNo } from '../content/gunluk'
@@ -61,7 +62,8 @@ export default function Home() {
         {ayet.data ? <><div className="ar" style={{ fontSize: '1.6rem' }}>{ayet.data.ar}</div><p style={{ margin: '.3rem 0' }}>{ayet.data.m}</p>
           <Link to={`/kuran?s=${ayet.data.s}&a=${ayet.data.a}`}>{ayet.data.t} {ayet.data.s}:{ayet.data.a} →</Link></> : '…'}
       </div>
-      <div className="hero" style={{ background: 'linear-gradient(135deg,#8a6a22,#5e4614)' }}>
+      <div className="hero gok-kart">
+        <Gokyuzu v={v} now={now} />
         <h2 style={{ color: '#fff3cf' }}>Namaz Vakti · {k.ad}</h2>
         <div className="ana-vakit"><span>{v.ad}{v.yarin ? ' (yarın)' : ''}</span><b>{saat(v.hedef)}</b></div>
         <p style={{ margin: '.1rem 0 .6rem' }}>{sureKisa(v.kalanSn)} kaldı</p>
