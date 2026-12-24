@@ -1,4 +1,5 @@
 // Tarihler miladi olup kaynaklarda bir-iki yıllık farklılıklar bulunabilir.
+import { YENI_ALIM, YENI_SAHABE } from './kisiler'
 export type Olay = [string, string, string] // [tarih, başlık, açıklama]
 export const TARIH: Record<string, { ad: string; giris: string; olaylar: Olay[] }> = {
   siyer: { ad: 'Siyer (Hz. Muhammed\'in Hayatı)', giris: 'Hz. Muhammed (s.a.v.) Mekke\'de Kureyş kabilesinin Hâşimoğulları kolunda dünyaya geldi ve 63 yıllık ömrünün 23 yılını peygamber olarak geçirdi. Bu bölümde doğumundan vefatına kadar hayatının başlıca olayları; çocukluğu, gençliği, Mekke ve Medine dönemleri ile aile hayatı, ahlakı ve günlük yaşayışı kronolojik olarak anlatılır. Bilgiler İbn Hişâm\'ın es-Sîre\'si, TDV İslâm Ansiklopedisi ve Diyanet yayınları gibi temel kaynaklara dayanır; kaynaklarda bazı olayların tarihleri bir-iki yıl farklı verilebilir.', olaylar: [
@@ -326,3 +327,28 @@ export const TARIH: Record<string, { ad: string; giris: string; olaylar: Olay[] 
     ['1924', 'Diyanet İşleri Başkanlığı', 'Türkiye\'de din hizmetlerini yürütmek üzere kuruldu. 3 Mart 1924\'te hilafetin kaldırılması ile aynı gün çıkarılan kanunla kurulan Diyanet, İslam dininin inanç, ibadet ve ahlak esaslarıyla ilgili işleri yürütmek, toplumu din konusunda aydınlatmak ve camileri yönetmekle görevlendirildi. Bugün yurt içinde ve yurt dışında geniş bir hizmet ağına sahiptir.'],
   ] },
 }
+
+const yil = (t: string) => { const m = t.match(/\d+/); return m ? +m[0] * (t.includes('yüzyıl') ? 100 : 1) : 9999 }
+const ekle = (k: string, o: Olay[]) => { TARIH[k].olaylar = [...TARIH[k].olaylar, ...o].sort((a, b) => yil(a[0]) - yil(b[0])) }
+TARIH.sahabe.olaylar.push(...YENI_SAHABE)
+ekle('alim', YENI_ALIM)
+ekle('medeniyet', [
+  ['ö. ~815', 'Câbir b. Hayyân', 'Kimya tarihinin öncülerinden sayılır. Damıtma, buharlaştırma ve billurlaştırma gibi işlemleri deneylerle anlattığı kabul edilen çok sayıda eser ona nispet edilir. Bu eserler Latinceye çevrilerek Avrupa\'da yüzyıllarca okunmuştur.'],
+  ['~858-929', 'Battânî', 'Harran bölgesinde doğmuş, Rakka\'da uzun yıllar gökyüzünü gözlemlemiştir. Güneş yılının uzunluğunu çok küçük bir hatayla hesaplamış, trigonometriyi astronomide başarıyla kullanmıştır. Kopernik eserinde onun adını anar.'],
+  ['1154', 'İdrîsî\'nin dünya haritası', 'Endülüs kökenli coğrafyacı Şerîf el-İdrîsî, Sicilya\'da Kral II. Roger için büyük bir dünya haritası ve ona eşlik eden Nüzhetü\'l-müştâk adlı eseri hazırladı. Çalışması Orta Çağ\'ın en gelişmiş coğrafya eserlerinden biri sayılır.'],
+  ['1227-1234', 'Müstansıriyye Medresesi', 'Abbâsî halifesi Müstansır tarafından Bağdat\'ta kuruldu. Dört Sünnî mezhebin fıkhının aynı çatı altında okutulduğu ilk büyük medreselerdendir. Kütüphanesi, hastanesi ve hamamı da vardı.'],
+  ['1201-1274', 'Nasîrüddîn-i Tûsî', 'Matematikçi, astronom ve düşünürdür. Merâga\'da kurulan büyük rasathaneyi yönetti ve trigonometriyi bağımsız bir ilim dalı olarak ele aldı. Gezegen hareketlerini açıklamak için geliştirdiği model sonraki astronomları etkiledi.'],
+  ['13-14. yüzyıl', 'Elhamra Sarayı', 'Endülüs\'ün son Müslüman devleti olan Nasrîler tarafından Gırnata\'da yaptırıldı. Avluları, su kanalları, alçı süslemeleri ve duvarlarındaki yazılarla İslam sanatının en zarif eserlerinden sayılır.'],
+  ['ö. 1520', 'Hattat Şeyh Hamdullah', 'Amasya\'da doğan büyük Osmanlı hattatıdır. Sultan II. Bayezid\'in hocası olmuş, Yâkût el-Müsta\'sımî\'nin yazılarını inceleyerek kendi üslubunu geliştirmiştir. Osmanlı hat okulunun kurucusu kabul edilir.'],
+  ['1611-1682', 'Evliya Çelebi', 'İstanbul\'da doğdu ve kırk yılı aşkın süre Osmanlı ülkesini ve komşu bölgeleri dolaştı. On ciltlik Seyahatnâme\'sinde şehirleri, camileri, dilleri ve gelenekleri anlattı. Vefat yılı kesin olarak bilinmez.'],
+])
+ekle('olay', [
+  ['909-1171', 'Fâtımîler', 'Kuzey Afrika\'da kurulan Şiî-İsmâilî devlettir. 969\'da Mısır\'ı alıp Kahire\'yi kurdular ve başkent yaptılar. Ezher Camii bu dönemde yapıldı. Devlete 1171\'de Selâhaddîn-i Eyyûbî son verdi.'],
+  ['1171', 'Eyyûbîler', 'Selâhaddîn-i Eyyûbî, Mısır\'da Fâtımî yönetimine son vererek hutbeyi Abbâsî halifesi adına okuttu. Mısır, Suriye ve Yemen\'i birleştiren Eyyûbîler Haçlılara karşı mücadelenin merkezi oldu, pek çok medrese yaptırdı.'],
+  ['1212', 'İkâb (Las Navas de Tolosa) Savaşı', 'Muvahhidler, birleşen Hristiyan krallıkların ordusuna yenildi. Bu yenilgiden sonra Endülüs\'ün büyük şehirleri art arda kaybedildi; Kurtuba 1236\'da, İşbîliye 1248\'de elden çıktı.'],
+  ['1402', 'Ankara Savaşı', 'Timur, Yıldırım Bayezid\'i yenerek esir aldı. Osmanlı Devleti on bir yıl süren Fetret Devri\'ne girdi. Birlik, 1413\'te Çelebi Mehmed tarafından yeniden sağlandı.'],
+  ['1538', 'Preveze Deniz Zaferi', 'Barbaros Hayreddin Paşa komutasındaki Osmanlı donanması, Andrea Doria\'nın yönettiği birleşik Haçlı donanmasını yendi. Doğu ve orta Akdeniz\'de Osmanlı üstünlüğü güçlendi.'],
+  ['1609-1614', 'Endülüs Müslümanlarının sürgünü', 'Zorla Hristiyanlaştırılan ve "Morisko" denilen Endülüs Müslümanları İspanya\'dan toplu olarak sürüldü. Yüz binlerce insan Kuzey Afrika\'ya ve Osmanlı topraklarına sığındı.'],
+  ['1917', 'Kudüs\'ün elden çıkması', 'Birinci Dünya Savaşı sırasında İngiliz ordusu Kudüs\'e girdi. Böylece şehirde 1517\'den beri süren Osmanlı idaresi sona erdi.'],
+  ['1969', 'İslam İşbirliği Teşkilatı', 'Mescid-i Aksâ\'nın kundaklanması üzerine Müslüman ülkelerin liderleri Rabat\'ta toplandı ve bugünkü adı İslam İşbirliği Teşkilatı olan kuruluşun temeli atıldı.'],
+])
