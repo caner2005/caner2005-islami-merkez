@@ -424,7 +424,7 @@ body.pencere-acik{overflow:hidden}
 input[type=file]{max-width:100%;min-width:0;font-size:.85rem}
 
 /* Ayet/hadis tasarımcısı */
-.tasarim-duzen{display:grid;gap:1rem;grid-template-columns:1fr}
+.tasarim-duzen{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
 .tasarim-onizleme{align-self:start}
 .tasarim-tuval{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.2)}
 .tasarim-indir{margin:.7rem 0 0}
@@ -552,7 +552,7 @@ button.tesbih-halka:not(:disabled):active{transform:scale(.985)}
 .th-ara{display:flex;align-items:center;gap:.6rem;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:0 .9rem;margin-bottom:1.1rem;color:var(--mu)}
 .th-ara:focus-within{border-color:var(--g)}
 .th-ara input{flex:1;min-width:0;border:0;background:none;padding:.75rem 0;outline:0}
-.th-gul{position:absolute;right:-70px;top:-70px;width:240px;height:240px;fill:none;stroke:#f0d28c;stroke-width:.9;opacity:.3;pointer-events:none}
+.th-gul{position:absolute;right:-70px;top:-70px;width:240px;height:240px;fill:none;stroke:#f0d28c;stroke-width:.9;opacity:.2;pointer-events:none}
 .th-raf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
 .th-kapak{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:196px;padding:.95rem 1rem 1rem;border-radius:18px;color:#fff;text-decoration:none;background:linear-gradient(155deg,var(--t1),var(--t2));box-shadow:0 8px 22px rgba(20,20,20,.16);transition:transform .2s}
 .th-kapak:active{transform:scale(.98)}
@@ -628,3 +628,4 @@ main .th-hayat{font-size:calc(1.06rem * var(--trsize,1));line-height:1.8}
 .tema-kutu.sec{box-shadow:none}.tema-kutu.sec canvas{outline:2.5px solid var(--gold);outline-offset:2px}
 .tema-kutu span{font-size:.78rem;padding-bottom:.15rem}.tema-kutu.sec span{color:var(--g);font-weight:700}
 @media(min-width:600px){.tema-izgara{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:760px){.th-raf .th-kapak.genis:last-child{grid-column:1/-1;min-height:170px}.th-giris{pointer-events:none}.th-giris span{display:block}.th-giris i{display:none}}
