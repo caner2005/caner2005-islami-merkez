@@ -83,7 +83,7 @@ export function tasarimCiz(cv: HTMLCanvasElement, T: Tema, W: number, H: number,
   const cAr = o.renk || (o.img ? '#ffffff' : T.ar), cTr = o.renk || (o.img ? '#f4f1ea' : T.tr), vurgu = o.img ? '#e3c06f' : T.kaynak
   const panel = o.zemin ? (o.img ? 'rgba(0,0,0,.32)' : T.panel) : undefined
   // Logo için yazı alanının üstünden veya altından bir şerit ayrılır; yazı logonun üstüne hiç binmez
-  const lg = logoVar(o.logo) ? o.logo : null, lUst = !!lg && lg.yer.startsWith('ust'), lh = lg ? s * lg.boy : 0, serit = lg ? lh + s * .035 : 0
+  const lg = logoVar(o.logo) ? o.logo : null, lUst = !!lg && lg.yer.startsWith('ust'), lh = lg ? s * lg.boy : 0, serit = lg ? lh + s * .045 : 0
   let [l, t, r, b] = kutu
   if (lg && !panel && !(T.iki && !o.img)) { logoCiz(c, lg, l, r, lUst ? t : b - lh, lh, koyu, vurgu); if (lUst) t += serit; else b -= serit }
   const bw = r - l, bh = b - t - (panel ? serit : 0)
