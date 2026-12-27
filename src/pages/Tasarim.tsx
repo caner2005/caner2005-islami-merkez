@@ -62,7 +62,7 @@ export default function Tasarim() {
   /** taslak: logo seçilmemişse yeri kesik çizgiyle gösterilir */
   const ciz = (tuval: HTMLCanvasElement, taslak: boolean) => { const [W, H] = BOYUT[boyut]; return tasarimCiz(tuval, TEMALAR[bg], W, H, { ar, tr, src, baslik, fs, renk, hiza, yazi, img, karart, zemin, logo: logoAcik ? { img: logoImg?.img || null, yazi: logoYazi, yer: logoYer, boy: logoBoy / 100, renk: logoRenk, taslak: taslak || (!logoImg && !logoYazi.trim()), bos: !taslak } : undefined }) }
   /** İndirilecek ve paylaşılacak görsel: önizlemedeki kesik çizgili logo kutusu çizilmez */
-  const cikti = () => { const t = document.createElement('canvas'); ciz(t, false); return t }
+  const cikti = () => { const c = cv.current!, t = document.createElement('canvas'); ciz(c, false); t.width = c.width; t.height = c.height; t.getContext('2d')!.drawImage(c, 0, 0); ciz(c, true); return t }
   useEffect(() => {
     setKucuk(ciz(cv.current!, true).kucuk)
   }, [ar, tr, src, baslik, bg, boyut, fs, renk, hiza, yazi, img, karart, zemin, fontOk, logoAcik, logoImg, logoYazi, logoYer, logoBoy, logoRenk]) // eslint-disable-line
@@ -112,7 +112,7 @@ export default function Tasarim() {
             <label>Kurum adı veya hesap (isteğe bağlı)<input value={logoYazi} maxLength={40} onChange={e => setLogoYazi(e.target.value)} placeholder="" style={{ width: '100%' }} /></label>
             <div className="logo-yer" role="group" aria-label="Logonun yeri">{(Object.keys(LOGO_YER) as LogoYer[]).map(y => <button key={y} type="button" className={'chip' + (logoYer === y ? ' on' : '')} aria-pressed={logoYer === y} onClick={() => setLogoYer(y)}>{LOGO_YER[y]}</button>)}</div>
             <label>Logo boyu: {logoBoy} <input type="range" min={6} max={22} value={logoBoy} onChange={e => setLogoBoy(+e.target.value)} style={{ width: '100%' }} /></label>
-            {(logoImg || logoYazi) && <label>Logo rengi<select value={logoRenk} onChange={e => setLogoRenk(e.target.value as LogoRenk)}>{(Object.keys(LOGO_RENK) as LogoRenk[]).map(r => <option key={r} value={r}>{LOGO_RENK[r]}</option>)}</select></label>}
+            {(logoImg || logoYazi) && <div className="ayar-iki"><label>Logo rengi<select value={logoRenk} onChange={e => setLogoRenk(e.target.value as LogoRenk)}>{(Object.keys(LOGO_RENK) as LogoRenk[]).map(r => <option key={r} value={r}>{LOGO_RENK[r]}</option>)}</select></label></div>}
             {logoImg?.dolu && <label className="ayar-satir"><input type="checkbox" checked={logoSil} onChange={e => setLogoSil(e.target.checked)} /> Logonun beyaz arka planını sil</label>}
           </>}
         </div>
