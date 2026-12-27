@@ -17,7 +17,7 @@ export const MODULES: Modul[] = [
   { path: '/kissalar', ic: '🌿', ad: 'Peygamber Kıssaları', ac: 'Kur\'an\'daki 25 peygamber, ayetleriyle; çocuklar için kısa anlatım', kisa: 'Kıssalar', grup: 'İlim ve Eğitim' },
   { path: '/tarih', ic: '🏛️', ad: 'İslam Tarihi', ac: '95 sahâbî, 102 âlim, siyer ve zaman çizgisi', kisa: 'İslam Tarihi', grup: 'İlim ve Eğitim' },
   { path: '/yarisma', ic: '🏆', ad: 'Bilgi Yarışması', ac: '130 soru, 3 seviye, puan', kisa: 'Yarışma', grup: 'İlim ve Eğitim' },
-  { path: '/tasarim', ic: '🎨', ad: 'Ayet/Hadis Tasarımcısı', ac: '46 şablonla, logonu da ekleyerek görsel hazırla', kisa: 'Tasarımcı', grup: 'Araçlar' },
+  { path: '/tasarim', ic: '🎨', ad: 'Ayet, Hadis ve Dua Tasarımcısı', ac: '46 tam ekran şablon, yazı stilleri, kare ve dik biçim', kisa: 'Tasarımcı', grup: 'Araçlar' },
   { path: '/kutuphane', ic: '📚', ad: 'Dijital Kütüphane', ac: 'PDF kitaplar', kisa: 'Kütüphane', grup: 'Araçlar' },
   { path: '/kelime', ic: '🔍', ad: 'Kur\'an Kelime Sözlüğü', ac: '751 kelime ve geçtiği ayetler', kisa: 'Kelimeler', grup: 'Kur\'an' },
   { path: '/fetva', ic: '❓', ad: 'Dinî Sorular (Fetva)', ac: 'Merak edilen sorular ve cevapları', kisa: 'Dinî Sorular', grup: 'İlim ve Eğitim' },
