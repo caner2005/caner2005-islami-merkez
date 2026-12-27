@@ -51,7 +51,8 @@ export function logoCiz(c: CanvasRenderingContext2D, g: Logo, l: number, r: numb
   let f = h * (g.img ? .3 : .38); c.font = `600 ${f}px ${FONT}`; const ara = lw && yazi ? h * .2 : 0; let tw = yazi ? c.measureText(yazi).width : 0
   const yer = W - lw - ara - p * 2; if (tw > yer) { f *= yer / tw; tw = yer }
   const gen = lw + ara + tw + p * 2, x = g.yer.endsWith('sol') ? l : g.yer.endsWith('sag') ? r - gen : (l + r - gen) / 2, oy = y + h / 2
-  c.save(); c.shadowColor = 'transparent'
+  // Manzaranın üstüne gelse de seçilsin diye arkasına yumuşak gölge verilir
+  c.save(); c.shadowColor = p ? 'transparent' : koyu ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.75)'; c.shadowBlur = h * .16
   if (p && (g.img || yazi)) { const q = h * .16; c.fillStyle = 'rgba(255,255,255,.96)'; c.beginPath(); c.moveTo(x + q, y); c.arcTo(x + gen, y, x + gen, y + h, q); c.arcTo(x + gen, y + h, x, y + h, q); c.arcTo(x, y + h, x, y, q); c.arcTo(x, y, x + gen, y, q); c.fill() }
   if (g.img) {
     let k: CanvasImageSource = g.img
