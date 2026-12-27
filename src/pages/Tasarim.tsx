@@ -2,20 +2,24 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Download, ImagePlus, Share2, X } from 'lucide-react'
 import { loadQuran } from '../lib/data'
-import { useLocal } from '../lib/store'
+import { getLS, setLS, useLocal } from '../lib/store'
 import { Page } from '../lib/ui'
 import { TEMALAR as ESKI } from '../lib/tasarimTema'
 import { YENI_TEMALAR } from '../lib/tasarimYeni'
+import { YENI_TEMALAR2 } from '../lib/tasarimYeni2'
+import { LOGO_RENK, LOGO_YER, logoHazirla, logoOku, type LogoRenk, type LogoYer } from '../lib/tasarimLogo'
 import { tasarimCiz, type YaziStili } from '../lib/tasarimCiz'
 import { dosyaKaydet } from '../lib/dosya'
 
 const BOYUT: Record<string, [number, number]> = { 'Kare (1080×1080)': [1080, 1080], 'Gönderi (1080×1350)': [1080, 1350], 'Hikâye (1080×1920)': [1080, 1920], 'Yatay (1200×675)': [1200, 675] }
 // Eski şablonların sırası değişmez: kullanıcının kayıtlı seçimi sıra numarasıyla tutulur
-const TEMALAR = [...ESKI, ...YENI_TEMALAR]
+const TEMALAR = [...ESKI, ...YENI_TEMALAR, ...YENI_TEMALAR2]
 const ESKI_GRUP = ['Klasik', 'Klasik', 'Gece', 'Manzara', 'Gece', 'Klasik', 'Sade', 'Klasik', 'Manzara', 'Sade', 'Klasik', 'Klasik', 'Sade', 'Sade']
-const GRUPLAR = ['Tümü', 'Yeni', 'Modern', 'Klasik', 'Manzara', 'Gece', 'Sade']
-const SIRALI = [...YENI_TEMALAR.map((_, i) => i + ESKI.length), ...ESKI.map((_, i) => i)]
-const grupta = (i: number, g: string) => g === 'Tümü' || (g === 'Yeni' ? i >= ESKI.length : g === 'Gece' && i >= ESKI.length ? /Gece|Örtü|Kandil/.test(TEMALAR[i].ad) : (TEMALAR[i].grup || ESKI_GRUP[i]) === g)
+const GRUPLAR = ['Tümü', 'Yeni', 'Kart', 'Modern', 'Klasik', 'Manzara', 'Gece', 'Sade']
+const ILK = TEMALAR.length - YENI_TEMALAR2.length, ILK_GOSTER = 12
+const SIRALI = [...TEMALAR.keys()].sort((a, b) => sira(a) - sira(b))
+function sira(i: number) { return i >= ILK ? i - 1000 : i >= ESKI.length ? i - 500 : i }
+const grupta = (i: number, g: string) => g === 'Tümü' || (g === 'Yeni' ? i >= ILK : g === 'Gece' && i >= ESKI.length ? /Gece|Örtü|Kandil|Minare|Kitaptan/.test(TEMALAR[i].ad) : (TEMALAR[i].grup || ESKI_GRUP[i]) === g)
 const AYET = "Kur'ân-ı Kerîm", HADIS = 'Hadîs-i Şerîf'
 
 export default function Tasarim() {
@@ -30,6 +34,17 @@ export default function Tasarim() {
   const [yazi, setYazi] = useLocal<YaziStili>('tsYazi', 'klasik'), [zemin, setZemin] = useLocal('tsZemin', true)
   const [img, setImg] = useState<HTMLImageElement | null>(null), [karart, setKarart] = useState(0.45)
   const [grup, setGrup] = useState('Tümü')
+  const [hepsi, setHepsi] = useState(false)
+  const [logoAcik, setLogoAcik] = useLocal('tsLogoAc', false), [logoYer, setLogoYer] = useLocal<LogoYer>('tsLogoYer', 'alt-orta'), [logoBoy, setLogoBoy] = useLocal('tsLogoBoy', 11), [logoRenk, setLogoRenk] = useLocal<LogoRenk>('tsLogoRenk', 'asil'), [logoYazi, setLogoYazi] = useLocal('tsLogoYazi', ''), [logoSil, setLogoSil] = useLocal('tsLogoSil', true)
+  const [logoUrl, setLogoUrl] = useState(() => getLS('tsLogo', '')), [logoImg, setLogoImg] = useState<{ img: HTMLCanvasElement; dolu: boolean } | null>(null), [logoHata, setLogoHata] = useState('')
+  useEffect(() => {
+    let iptal = false
+    if (!logoUrl) { setLogoImg(null); return }
+    logoHazirla(logoUrl, logoSil).then(x => { if (!iptal) setLogoImg(x) }, () => { if (!iptal) setLogoImg(null) })
+    return () => { iptal = true }
+  }, [logoUrl, logoSil])
+  const logoKaydet = (u: string) => { setLogoUrl(u); try { setLS('tsLogo', u) } catch { setLogoHata('Logo bu görselde kullanılabilir, ama cihazda yer kalmadığı için saklanamadı.') } }
+  const logoSec = async (f?: File) => { if (!f) return; setLogoHata(''); try { logoKaydet(await logoOku(f)); setLogoAcik(true) } catch (e) { setLogoHata((e as Error).message) } }
   const [kucuk, setKucuk] = useState(false)
   const cv = useRef<HTMLCanvasElement>(null)
   const [fontOk, setFontOk] = useState(0)
@@ -44,14 +59,17 @@ export default function Tasarim() {
   }
   useEffect(() => { if (sp.get('s') || !hadis) ayetGetir() }, []) // eslint-disable-line
 
+  /** taslak: logo seçilmemişse yeri kesik çizgiyle gösterilir */
+  const ciz = (tuval: HTMLCanvasElement, taslak: boolean) => { const [W, H] = BOYUT[boyut]; return tasarimCiz(tuval, TEMALAR[bg], W, H, { ar, tr, src, baslik, fs, renk, hiza, yazi, img, karart, zemin, logo: logoAcik ? { img: logoImg?.img || null, yazi: logoYazi, yer: logoYer, boy: logoBoy / 100, renk: logoRenk, taslak: taslak || (!logoImg && !logoYazi.trim()), bos: !taslak } : undefined }) }
+  /** İndirilecek ve paylaşılacak görsel: önizlemedeki kesik çizgili logo kutusu çizilmez */
+  const cikti = () => { const c = cv.current!, t = document.createElement('canvas'); ciz(c, false); t.width = c.width; t.height = c.height; t.getContext('2d')!.drawImage(c, 0, 0); ciz(c, true); return t }
   useEffect(() => {
-    const [W, H] = BOYUT[boyut]
-    setKucuk(tasarimCiz(cv.current!, TEMALAR[bg], W, H, { ar, tr, src, baslik, fs, renk, hiza, yazi, img, karart, zemin }).kucuk)
-  }, [ar, tr, src, baslik, bg, boyut, fs, renk, hiza, yazi, img, karart, zemin, fontOk])
+    setKucuk(ciz(cv.current!, true).kucuk)
+  }, [ar, tr, src, baslik, bg, boyut, fs, renk, hiza, yazi, img, karart, zemin, fontOk, logoAcik, logoImg, logoYazi, logoYer, logoBoy, logoRenk]) // eslint-disable-line
 
   const dosyaAdi = (t: string) => `${(src || 'ayet-hadis').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase()}.${t}`
-  const indir = (t: 'png' | 'jpeg') => cv.current!.toBlob(b => b && dosyaKaydet(dosyaAdi(t === 'png' ? 'png' : 'jpg'), b), 'image/' + t, .93)
-  const paylas = () => cv.current!.toBlob(async b => {
+  const indir = (t: 'png' | 'jpeg') => cikti().toBlob(b => b && dosyaKaydet(dosyaAdi(t === 'png' ? 'png' : 'jpg'), b), 'image/' + t, .93)
+  const paylas = () => cikti().toBlob(async b => {
     if (!b) return
     const f = new File([b], dosyaAdi('png'), { type: 'image/png' })
     if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], title: baslik }) } catch { /* vazgeçildi */ } }
@@ -59,6 +77,7 @@ export default function Tasarim() {
   }, 'image/png')
   const resim = (f?: File) => { if (!f) return; const i = new Image(); i.onload = () => setImg(i); i.src = URL.createObjectURL(f) }
   const sablon = (i: number) => { if (TEMALAR[i].hiza) setHiza(TEMALAR[i].hiza!); else if (TEMALAR[bg].hiza) setHiza('center'); setBg(i); setImg(null) }
+  const gruptakiler = SIRALI.filter(i => grupta(i, grup)), gorunen = hepsi ? gruptakiler : gruptakiler.slice(0, ILK_GOSTER)
   const panelliTema = !!TEMALAR[bg].panel || !!img
 
   return <Page title="Ayet ve Hadis Tasarımcısı" source="Görsele mutlaka ayetin sure/ayet numarasını veya hadisin kaynağını ekleyin. Kaynak alanı otomatik doldurulur.">
@@ -80,9 +99,28 @@ export default function Tasarim() {
           <label>Kaynak<input value={src} onChange={e => setSrc(e.target.value)} style={{ width: '100%' }} /></label>
         </div>
         <div className="card">
+          <h2 style={{ marginTop: 0 }}>Logo</h2>
+          <label className="ayar-satir"><input type="checkbox" checked={logoAcik} onChange={e => setLogoAcik(e.target.checked)} /> Görselde logo alanı bırak</label>
+          {logoAcik && <>
+            <div className="logo-sec">
+              {logoImg && <LogoKucuk img={logoImg.img} />}
+              <label className="ikonlu dosya-dugme"><ImagePlus size={17} /> {logoUrl ? 'Logoyu değiştir' : 'Logo seç'}<input type="file" accept="image/*" onChange={e => { logoSec(e.target.files?.[0]); e.target.value = '' }} /></label>
+              {logoUrl && <button className="ikonlu" onClick={() => { setLogoHata(''); logoKaydet('') }}><X size={17} /> Kaldır</button>}
+            </div>
+            {logoHata && <p className="note" role="alert">{logoHata}</p>}
+            <p className="muted">{logoUrl ? 'Logo bu cihazda saklanır, her seferinde yeniden seçmeniz gerekmez.' : 'Logo seçmezseniz alan indirilen görselde boş kalır; logonuzu sonra başka bir uygulamada ekleyebilirsiniz.'}</p>
+            <label>Kurum adı veya hesap (isteğe bağlı)<input value={logoYazi} maxLength={40} onChange={e => setLogoYazi(e.target.value)} placeholder="" style={{ width: '100%' }} /></label>
+            <div className="logo-yer" role="group" aria-label="Logonun yeri">{(Object.keys(LOGO_YER) as LogoYer[]).map(y => <button key={y} type="button" className={'chip' + (logoYer === y ? ' on' : '')} aria-pressed={logoYer === y} onClick={() => setLogoYer(y)}>{LOGO_YER[y]}</button>)}</div>
+            <label>Logo boyu: {logoBoy} <input type="range" min={6} max={22} value={logoBoy} onChange={e => setLogoBoy(+e.target.value)} style={{ width: '100%' }} /></label>
+            {(logoImg || logoYazi) && <div className="ayar-iki"><label>Logo rengi<select value={logoRenk} onChange={e => setLogoRenk(e.target.value as LogoRenk)}>{(Object.keys(LOGO_RENK) as LogoRenk[]).map(r => <option key={r} value={r}>{LOGO_RENK[r]}</option>)}</select></label></div>}
+            {logoImg?.dolu && <label className="ayar-satir"><input type="checkbox" checked={logoSil} onChange={e => setLogoSil(e.target.checked)} /> Logonun beyaz arka planını sil</label>}
+          </>}
+        </div>
+        <div className="card">
           <h2 style={{ marginTop: 0 }}>Şablon</h2>
-          <div className="kaydir sablon-suz">{GRUPLAR.map(g => <button key={g} type="button" className={'chip' + (grup === g ? ' on' : '')} aria-pressed={grup === g} onClick={() => setGrup(g)}>{g}</button>)}</div>
-          <div className="tema-izgara">{SIRALI.filter(i => grupta(i, grup)).map(i => <button key={i} type="button" className={'tema-kutu' + (bg === i && !img ? ' sec' : '')} aria-pressed={bg === i && !img} onClick={() => sablon(i)}><TemaOnizleme i={i} hazir={fontOk} /><span>{TEMALAR[i].ad}</span></button>)}</div>
+          <div className="kaydir sablon-suz">{GRUPLAR.map(g => <button key={g} type="button" className={'chip' + (grup === g ? ' on' : '')} aria-pressed={grup === g} onClick={() => { setGrup(g); setHepsi(false) }}>{g}</button>)}</div>
+          <div className="tema-izgara">{gorunen.map(i => <button key={i} type="button" className={'tema-kutu' + (bg === i && !img ? ' sec' : '')} aria-pressed={bg === i && !img} onClick={() => sablon(i)}><TemaOnizleme i={i} hazir={fontOk} /><span>{TEMALAR[i].ad}</span></button>)}</div>
+          {!hepsi && gorunen.length < gruptakiler.length && <button type="button" className="tema-hepsi" onClick={() => setHepsi(true)}>Tüm şablonları göster ({gruptakiler.length})</button>}
           <div className="row"><label className="ikonlu dosya-dugme"><ImagePlus size={17} /> Kendi resmini koy<input type="file" accept="image/*" onChange={e => resim(e.target.files?.[0])} /></label>
             {img && <button className="ikonlu" onClick={() => setImg(null)}><X size={17} /> Resmi kaldır</button>}</div>
           {img && <label>Karartma <input type="range" min={0} max={0.85} step={0.05} value={karart} onChange={e => setKarart(+e.target.value)} style={{ width: '100%' }} /></label>}
@@ -104,6 +142,11 @@ export default function Tasarim() {
   </Page>
 }
 
+function LogoKucuk({ img }: { img: HTMLCanvasElement }) {
+  const r = useRef<HTMLCanvasElement>(null)
+  useEffect(() => { const c = r.current!; c.width = img.width; c.height = img.height; c.getContext('2d')!.drawImage(img, 0, 0) }, [img])
+  return <canvas ref={r} className="logo-kucuk" aria-label="Seçili logo" />
+}
 const ORNEK = { ar: 'اِنَّ مَعَ الْعُسْرِ يُسْرًا', tr: 'Zorlukla beraber bir kolaylık vardır.', src: 'İnşirâh, 6', baslik: '', fs: 74, renk: '', yazi: 'klasik' as YaziStili, img: null, karart: 0, zemin: true }
 /** Şablonu örnek ayetle, görünür olunca çizer */
 function TemaOnizleme({ i, hazir }: { i: number; hazir: number }) {

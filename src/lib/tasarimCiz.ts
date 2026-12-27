@@ -2,9 +2,10 @@
 import type { Tema } from './tasarimTema'
 import { yildiz8 } from './tasarimTema'
 import { varak } from './tasarimYeni'
+import { logoCiz, logoVar, type Logo } from './tasarimLogo'
 
 export type YaziStili = 'klasik' | 'modern'
-export type Ayar = { ar: string; tr: string; src: string; baslik: string; fs: number; renk: string; hiza: CanvasTextAlign; yazi: YaziStili; img: HTMLImageElement | null; karart: number; zemin: boolean }
+export type Ayar = { ar: string; tr: string; src: string; baslik: string; fs: number; renk: string; hiza: CanvasTextAlign; yazi: YaziStili; img: HTMLImageElement | null; karart: number; zemin: boolean; logo?: Logo }
 export const TR_FONT: Record<YaziStili, string> = { klasik: "'Noto Serif', Georgia, 'Times New Roman', serif", modern: 'Inter, system-ui, sans-serif' }
 const AR_FONT = "Hamdullah, 'Traditional Arabic', 'Noto Naskh Arabic', serif"
 const UI_FONT = 'Inter, system-ui, sans-serif'
@@ -81,18 +82,23 @@ export function tasarimCiz(cv: HTMLCanvasElement, T: Tema, W: number, H: number,
   const koyu = o.img ? true : T.koyu
   const cAr = o.renk || (o.img ? '#ffffff' : T.ar), cTr = o.renk || (o.img ? '#f4f1ea' : T.tr), vurgu = o.img ? '#e3c06f' : T.kaynak
   const panel = o.zemin ? (o.img ? 'rgba(0,0,0,.32)' : T.panel) : undefined
-  const [l, t, r, b] = kutu, bw = r - l, bh = b - t
+  // Logo için yazı alanının üstünden veya altından bir şerit ayrılır; yazı logonun üstüne hiç binmez
+  const lg = logoVar(o.logo) ? o.logo : null, lUst = !!lg && lg.yer.startsWith('ust'), lh = lg ? s * lg.boy : 0, serit = lg ? lh + s * .045 : 0
+  let [l, t, r, b] = kutu
+  if (lg && !panel && !(T.iki && !o.img)) { logoCiz(c, lg, l, r, lUst ? t : b - lh, lh, koyu, vurgu); if (lUst) t += serit; else b -= serit }
+  const bw = r - l, bh = b - t - (panel ? serit : 0)
   const ic = panel ? s * .055 : 0, mw = bw - ic * 2
   const x = o.hiza === 'center' ? (l + r) / 2 : o.hiza === 'left' ? l + ic : r - ic
   const ar = o.ar.trim(), tr = savDuzelt(o.tr).trim(), baslik = buyuk(o.baslik.trim()), kaynak = buyuk(o.src.trim())
 
   if (T.iki && !o.img) {
     const { ust, alt } = T.iki(W, H), u = T.ustRenk || vurgu, mx = W / 2, bs = 30 * k
+    if (lg) { const a = lUst ? ust : alt; logoCiz(c, lg, a[0], a[2], lUst ? a[1] : a[3] - lh, lh, lUst || T.koyu, lUst ? u : vurgu); if (lUst) a[1] += serit; else a[3] -= serit }
     let y0 = ust[1]; c.textBaseline = 'middle'
     if (baslik && ar) { etiket(c, baslik, mx, y0 + bs / 2, bs, u, 'center', ust[2] - ust[0], true); y0 += bs * 1.7 }
-    const uy = ar || baslik, uFont = (f: number) => ar ? `${f}px ${AR_FONT}` : `600 ${f}px ${TR_FONT.klasik}`, lh = ar ? 1.85 : 1.35
-    const A = sigdir(c, ar || o.baslik.trim(), o.fs * k * (ar ? 1.9 : 1.6), ust[2] - ust[0], ust[3] - y0, lh, uFont, 16 * k)
-    if (uy) { c.font = uFont(A.f); c.textAlign = 'center'; c.fillStyle = o.renk || (T.altin ? varak(c, ust[0], ust[1], ust[2], ust[3]) : T.ar); if (ar) c.direction = 'rtl'; let y = y0 + (ust[3] - y0 - A.h) / 2; for (const s1 of A.l) { c.fillText(s1, mx, y + A.f * lh / 2); y += A.f * lh } c.direction = 'ltr' }
+    const uy = ar || baslik, uFont = (f: number) => ar ? `${f}px ${AR_FONT}` : `600 ${f}px ${TR_FONT.klasik}`, ls = ar ? 1.85 : 1.35
+    const A = sigdir(c, ar || o.baslik.trim(), o.fs * k * (ar ? 1.9 : 1.6), ust[2] - ust[0], ust[3] - y0, ls, uFont, 16 * k)
+    if (uy) { c.font = uFont(A.f); c.textAlign = 'center'; c.fillStyle = o.renk || (T.altin ? varak(c, ust[0], ust[1], ust[2], ust[3]) : T.ar); if (ar) c.direction = 'rtl'; let y = y0 + (ust[3] - y0 - A.h) / 2; for (const s1 of A.l) { c.fillText(s1, mx, y + A.f * ls / 2); y += A.f * ls } c.direction = 'ltr' }
     const ks = kaynak ? 32 * k : 0, tf = (f: number) => `${f}px ${TR_FONT[o.yazi]}`, x = o.hiza === 'center' ? mx : o.hiza === 'left' ? alt[0] : alt[2]
     const M = sigdir(c, tr, o.fs * k * 1.25, alt[2] - alt[0], alt[3] - alt[1] - ks * 2.2, 1.5, tf, 13 * k)
     let y = alt[1] + (alt[3] - alt[1] - ks * 2.2 - M.h) / 2; c.font = tf(M.f); c.fillStyle = cTr; c.textAlign = o.hiza; for (const s1 of M.l) { c.fillText(s1, x, y + M.f * .75); y += M.f * 1.5 }
@@ -116,9 +122,10 @@ export function tasarimCiz(cv: HTMLCanvasElement, T: Tema, W: number, H: number,
   const sabit = !!T.sabit && !o.img, orta = t + basH + (bh - top) * .42
 
   if (panel) {
-    const pw = bw, py = y - ic, ph = top + ic * 2
+    const pw = bw, py = y - ic, ph = top + ic * 2 + serit
     c.save(); c.fillStyle = panel; yuvarlak(c, l, py, pw, ph, s * .03); c.fill()
     c.strokeStyle = vurgu; c.globalAlpha = .55; c.lineWidth = Math.max(1.5, s * .002); yuvarlak(c, l + s * .012, py + s * .012, pw - s * .024, ph - s * .024, s * .022); c.stroke(); c.restore()
+    if (lg) { logoCiz(c, lg, l + ic, r - ic, lUst ? y : y + top + serit - lh, lh, koyu, vurgu); if (lUst) y += serit }
   }
   c.textBaseline = 'middle'
   const golge = () => { if (koyu) { c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = f * .3; c.shadowOffsetY = f * .04 } }
