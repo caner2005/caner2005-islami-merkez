@@ -1,24 +1,24 @@
 // Tasarımcının yeni şablonları: kemer, varak çerçeve, iki renkli kart, dergi sayfası, manzara ve bezemeler
 import { yildiz8, type Tema } from './tasarimTema'
 type Ctx = CanvasRenderingContext2D
-const TAU = Math.PI * 2
-const rasgele = (t: number) => () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646 }
-const dik = (c: Ctx, H: number, r: [number, string][], y0 = 0) => { const g = c.createLinearGradient(0, y0, 0, H); r.forEach(([o, k]) => g.addColorStop(o, k)); return g }
-const isik = (c: Ctx, x: number, y: number, r: number, renk: string, a: number) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, renk); g.addColorStop(1, renk + '00'); c.save(); c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore() }
+export const TAU = Math.PI * 2
+export const rasgele = (t: number) => () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646 }
+export const dik = (c: Ctx, H: number, r: [number, string][], y0 = 0) => { const g = c.createLinearGradient(0, y0, 0, H); r.forEach(([o, k]) => g.addColorStop(o, k)); return g }
+export const isik = (c: Ctx, x: number, y: number, r: number, renk: string, a: number) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, renk); g.addColorStop(1, renk + '00'); c.save(); c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore() }
 /** Altın varak parlaklığı */
 export function varak(c: Ctx, x0: number, y0: number, x1: number, y1: number) {
   const g = c.createLinearGradient(x0, y0, x1, y1); ([[0, '#9c7426'], [.18, '#f4dc97'], [.36, '#c1953c'], [.52, '#fbeeba'], [.7, '#b5862f'], [.86, '#efd183'], [1, '#97701f']] as [number, string][]).forEach(([o, r]) => g.addColorStop(o, r)); return g
 }
-function doku(c: Ctx, W: number, H: number, renk: string, a: number, n = 2600) {
+export function doku(c: Ctx, W: number, H: number, renk: string, a: number, n = 2600) {
   const r = rasgele(29), b = Math.max(.7, W / 1080); c.save(); c.fillStyle = renk
   for (let i = 0; i < n; i++) { c.globalAlpha = r() * a; c.fillRect(r() * W, r() * H, b * (1 + r()), b * (1 + r())) } c.restore()
 }
-function yildizlar(c: Ctx, W: number, H: number, n: number, alt: number) {
+export function yildizlar(c: Ctx, W: number, H: number, n: number, alt: number) {
   const r = rasgele(17), k = Math.min(W, H) / 1080; c.save(); c.fillStyle = '#fff'
   for (let i = 0; i < n; i++) { c.globalAlpha = .25 + r() * .7; c.beginPath(); c.arc(r() * W, r() * H * alt, (r() ** 3 * 2.4 + .6) * k, 0, TAU); c.fill() } c.restore()
 }
 /** Birbirine geçen çokgenlerden Selçuklu gülü */
-function gul(c: Ctx, x: number, y: number, R: number, renk: string, a: number, kalin: number) {
+export function gul(c: Ctx, x: number, y: number, R: number, renk: string, a: number, kalin: number) {
   c.save(); c.translate(x, y); c.strokeStyle = renk; c.globalAlpha = a; c.lineWidth = kalin
   for (const [o, adim] of [[1, 5], [.72, 5], [.46, 4]]) {
     c.beginPath(); for (let i = 0; i < 12; i++) for (const j of [i, i + adim]) { const t = j * TAU / 12 - Math.PI / 2, px = Math.cos(t) * R * o, py = Math.sin(t) * R * o; if (j === i) c.moveTo(px, py); else c.lineTo(px, py) } c.stroke()
@@ -26,7 +26,7 @@ function gul(c: Ctx, x: number, y: number, R: number, renk: string, a: number, k
   }
   c.beginPath(); c.arc(0, 0, R * 1.05, 0, TAU); c.stroke(); c.restore()
 }
-function desen(c: Ctx, W: number, H: number, renk: string, a: number, T: number) {
+export function desen(c: Ctx, W: number, H: number, renk: string, a: number, T: number) {
   c.save(); c.globalAlpha = a
   for (let y = 0; y < H + T; y += T) for (let x = 0; x < W + T; x += T) yildiz8(c, x, y, T * .46, renk, false, Math.max(.6, T * .018))
   c.restore()
@@ -137,7 +137,7 @@ function turkuaz(c: Ctx, W: number, H: number) {
   isik(c, W / 2, H / 2, s * .55, '#0a4650', .8); c.strokeStyle = '#d8b566'; c.lineWidth = s * .003; c.strokeRect(s * .04, s * .04, W - s * .08, H - s * .08)
 }
 
-const pay = (x: number, y = x) => (W: number, H: number): Kutu => { const s = Math.min(W, H); return [s * x, s * y, W - s * x, H - s * y] }
+export const pay = (x: number, y = x) => (W: number, H: number): Kutu => { const s = Math.min(W, H); return [s * x, s * y, W - s * x, H - s * y] }
 const kemerKutu = (W: number, H: number): Kutu => [W * .2, H * .27, W * .8, H * .95]
 export const YENI_TEMALAR: Tema[] = [
   { ad: 'Endülüs Kemeri', grup: 'Klasik', koyu: true, altin: true, ar: '#f3d58c', tr: '#f5efe0', kaynak: '#e3c173', kutu: kemerKutu, ciz: (c, W, H) => kemer(c, W, H, ['#23406b', '#0d1b33'], ['#1b3357', '#132747', '#0b1931'], true, '#e3c173') },
