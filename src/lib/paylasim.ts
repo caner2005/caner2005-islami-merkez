@@ -1,7 +1,7 @@
 // Tasarımcıda paylaşılacak ayet, hadis ve dualar tek biçimde burada toplanır
 import { DUALAR, KURAN_DUALARI } from '../content/dualar'
 import { PEYGAMBER_DUALARI, SERBEST_DUALAR } from '../content/duaArsivi'
-import { GUNLUK_AYET, GUNLUK_HADIS } from '../content/gunluk'
+import { GUNLUK_AYET, GUNLUK_HADIS } from '../content/paylasimListesi'
 import { loadQuran } from './data'
 
 export type Tur = 'ayet' | 'hadis' | 'dua'
