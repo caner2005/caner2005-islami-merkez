@@ -10,7 +10,7 @@ const KALAN: Record<string, [string, boolean?]> = {
   'Zümrüt Kart': ['İki renkli'], 'Gül Kurusu Kart': ['İki renkli'], 'Lacivert Kart': ['İki renkli'], 'Dergi Krem': ['Sade'], 'Dergi Gece': ['Sade'], 'Çöl Gecesi': ['Gece'], 'Sisli Dağlar': ['Manzara'], Kandiller: ['Gece'], Suluboya: ['Sade'], 'Zeytin Dalı': ['Sade'], 'Örtü Kuşağı': ['Desen'], 'Turkuaz Gül': ['Desen', true],
   'Hilal Gecesi': ['Gece'], 'Gün Batımı': ['Manzara'],
 }
-const SAHNE: Record<string, Tema['sahne']> = { Minareler: 'alt', 'Kitaptan Nur': 'alt', 'Toprak Tonları': 'iki', 'Çizgi Cami': 'alt', 'Lale Bahçesi': 'alt', Fenerler: 'ust', Kandiller: 'ust', 'Örtü Kuşağı': 'iki', 'Hilal Gecesi': 'alt', 'Gün Batımı': 'alt' }
+const SAHNE: Record<string, Tema['sahne']> = { Minareler: 'alt', 'Kitaptan Nur': 'alt', 'Toprak Tonları': 'iki', 'Çizgi Cami': 'alt', 'Lale Bahçesi': 'alt', Fenerler: 'ust', 'Zeytin Dalı': 'iki', Kandiller: 'ust', 'Örtü Kuşağı': 'iki', 'Hilal Gecesi': 'alt', 'Gün Batımı': 'alt' }
 const onceki = [...YENI_TEMALAR2, ...YENI_TEMALAR, ...ESKI].filter(t => t.ad in KALAN).map((t): Tema => { const [grup, genis] = KALAN[t.ad]; return { ...t, grup, panel: undefined, sahne: SAHNE[t.ad], kutu: genis ? TUM : t.kutu } })
 const mermer = YENI_TEMALAR2.find(t => t.ad === 'Mermer')
 export const SABLONLAR: Tema[] = [...TAM_TEMALAR, ...(mermer ? [{ ...mermer, grup: 'Sade', kutu: TUM }] : []), ...onceki]

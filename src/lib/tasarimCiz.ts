@@ -85,9 +85,10 @@ function zeminCiz(c: CanvasRenderingContext2D, T: Tema, W: number, H: number, us
     const cv = document.createElement('canvas'), h = H - ust - alt; cv.width = W; cv.height = h; const x = cv.getContext('2d')!; T.ciz(x, W, h)
     if (!ust && !alt) sonZemin = { k, cv }
     else {
-      // Logo şeridi: üstte zeminin ilk satırı uzatılır, altta son satırın ortalama rengi sürer
+      // Logo şeridi: üstte zeminin ilk satırı uzatılır, altta son satır düzse uzatılır, desenliyse ortalama rengi sürer
       const b = document.createElement('canvas'); b.width = W; b.height = H; const y = b.getContext('2d')!; y.drawImage(cv, 0, ust); if (ust) y.drawImage(cv, 0, 0, W, 1, 0, 0, W, ust + 1)
-      if (alt) { const d = x.getImageData(0, h - 2, W, 1).data, t = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) t[j] += d[i + j]; y.fillStyle = `rgb(${t.map(v => Math.round(v / W)).join()})`; y.fillRect(0, ust + h - 1, W, alt + 1) }
+      if (alt) { const d = x.getImageData(0, h - 2, W, 1).data, t = [0, 0, 0]; let fark = 0; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) { t[j] += d[i + j]; if (i) fark = Math.max(fark, Math.abs(d[i + j] - d[i + j - 4])) }
+        if (fark < 14) y.drawImage(cv, 0, h - 2, W, 1, 0, ust + h - 1, W, alt + 1); else { y.fillStyle = `rgb(${t.map(v => Math.round(v / W)).join()})`; y.fillRect(0, ust + h - 1, W, alt + 1) } }
       sonZemin = { k, cv: b }
     }
   }
