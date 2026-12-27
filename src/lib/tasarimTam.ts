@@ -12,7 +12,7 @@ function kabe(c: Ctx, W: number, H: number) {
   const s = Math.min(W, H), r = rasgele(41), x = W / 2, y = H * .94, w = s * .15, h = s * .24
   boya(c, W, H, dik(c, H, [[0, '#0a1226'], [.55, '#1b2850'], [.85, '#6b4a4f'], [1, '#a9764f']])); yildizlar(c, W, H, 110, .6); isik(c, x, y - h * .4, s * .62, '#ffdf9f', .55)
   c.fillStyle = '#1a1a30'; for (const Y of [.0, .055]) { const yy = y - s * (.085 + Y), n = Math.round(W / s * 15), a = W / n; c.fillRect(0, yy - s * .012, W, s * .014); for (let i = 0; i <= n; i++) { c.fillRect(i * a - s * .004, yy, s * .008, s * .055); c.beginPath(); c.arc((i + .5) * a, yy + a * .28, a * .42, Math.PI, 0); c.lineTo(i * a + a, yy); c.lineTo(i * a, yy); c.fill() } }
-  for (const d of [-.4, .4]) { const X = x + d * Math.min(W, s * 1.3), m = s * .018; c.fillStyle = '#e8d6ae'; c.fillRect(X - m / 2, y - s * .37, m, s * .32); for (const q of [.3, .2]) c.fillRect(X - m, y - s * (q + .05), m * 2, s * .009); c.beginPath(); c.moveTo(X - m * .6, y - s * .37); c.lineTo(X, y - s * .43); c.lineTo(X + m * .6, y - s * .37); c.fill(); isik(c, X, y - s * .26, s * .05, '#ffe9b8', .8) }
+  for (const d of [-.4, .4]) { const X = x + d * Math.min(W, s * 1.3), m = s * .018; c.fillStyle = '#e8d6ae'; c.fillRect(X - m / 2, y - s * .31, m, s * .26); for (const q of [.24, .15]) c.fillRect(X - m, y - s * (q + .05), m * 2, s * .009); c.beginPath(); c.moveTo(X - m * .6, y - s * .31); c.lineTo(X, y - s * .365); c.lineTo(X + m * .6, y - s * .31); c.fill(); isik(c, X, y - s * .2, s * .05, '#ffe9b8', .8) }
   c.fillStyle = '#0d0c10'; c.beginPath(); c.moveTo(x - w, y - h); c.lineTo(x + w * .35, y - h * 1.05); c.lineTo(x + w * .35, y + s * .012); c.lineTo(x - w, y); c.fill()
   c.fillStyle = '#1c1a20'; c.beginPath(); c.moveTo(x + w * .35, y - h * 1.05); c.lineTo(x + w, y - h * .98); c.lineTo(x + w, y - s * .004); c.lineTo(x + w * .35, y + s * .012); c.fill()
   c.fillStyle = '#d9ae4e'; c.beginPath(); c.moveTo(x - w, y - h * .76); c.lineTo(x + w * .35, y - h * .8); c.lineTo(x + w, y - h * .75); c.lineTo(x + w, y - h * .66); c.lineTo(x + w * .35, y - h * .7); c.lineTo(x - w, y - h * .67); c.fill()
@@ -22,7 +22,7 @@ function kabe(c: Ctx, W: number, H: number) {
 /** Yeşil kubbe ve minareler, seher vakti */
 function yesilKubbe(c: Ctx, W: number, H: number) {
   const s = Math.min(W, H), x = W / 2, y = H; boya(c, W, H, dik(c, H, [[0, '#dcebe6'], [.5, '#f3ead2'], [.8, '#f2c998'], [1, '#e0a273']])); isik(c, x, H * .82, s * .6, '#fff3cf', .9)
-  for (const [X, w, h] of [[-.4, .03, .42], [.36, .034, .47], [-.24, .024, .3]]) { const m = s * w, q = x + X * Math.min(W, s * 1.2), T = y - s * h; const g = c.createLinearGradient(q - m, 0, q + m, 0); g.addColorStop(0, '#c9b594'); g.addColorStop(.45, '#f7ecd4'); g.addColorStop(1, '#b79f7c'); c.fillStyle = g; c.fillRect(q - m / 2, T, m, y - T); for (const k of [.08, .2]) c.fillRect(q - m * .85, T + s * k, m * 1.7, s * .014); c.beginPath(); c.moveTo(q - m * .55, T); c.quadraticCurveTo(q - m * .4, T - s * .04, q, T - s * .065); c.quadraticCurveTo(q + m * .4, T - s * .04, q + m * .55, T); c.fill(); c.fillStyle = '#c1953c'; c.fillRect(q - s * .002, T - s * .095, s * .004, s * .034) }
+  for (const [X, w, h] of [[-.4, .03, .42], [.36, .034, .47], [-.24, .024, .3]]) { const m = s * w, q = x + X * Math.min(W, s * 1.2), T = y - s * h * (H < s * 1.2 ? .84 : 1); const g = c.createLinearGradient(q - m, 0, q + m, 0); g.addColorStop(0, '#c9b594'); g.addColorStop(.45, '#f7ecd4'); g.addColorStop(1, '#b79f7c'); c.fillStyle = g; c.fillRect(q - m / 2, T, m, y - T); for (const k of [.08, .2]) c.fillRect(q - m * .85, T + s * k, m * 1.7, s * .014); c.beginPath(); c.moveTo(q - m * .55, T); c.quadraticCurveTo(q - m * .4, T - s * .04, q, T - s * .065); c.quadraticCurveTo(q + m * .4, T - s * .04, q + m * .55, T); c.fill(); c.fillStyle = '#c1953c'; c.fillRect(q - s * .002, T - s * .095, s * .004, s * .034) }
   const r = s * .16, k = y - s * .13; c.fillStyle = '#e9dabc'; c.fillRect(0, y - s * .075, W, s * .08); c.fillRect(x - r * 1.05, k - s * .01, r * 2.1, s * .15); c.fillStyle = '#8f7a58'; for (let i = -4; i <= 4; i++) { c.beginPath(); c.arc(x + i * r * .22, k + s * .035, r * .06, Math.PI, 0); c.rect(x + i * r * .22 - r * .06, k + s * .035, r * .12, s * .03); c.fill() }
   const g = c.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, '#2a6b4d'); g.addColorStop(.38, '#4f9d72'); g.addColorStop(1, '#16452f'); c.fillStyle = g; c.beginPath(); c.moveTo(x - r, k); c.bezierCurveTo(x - r * 1.1, k - r * .75, x - r * .55, k - r * 1.05, x, k - r * 1.25); c.bezierCurveTo(x + r * .55, k - r * 1.05, x + r * 1.1, k - r * .75, x + r, k); c.fill()
   c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = s * .002; for (const d of [-.7, -.35, 0, .35, .7]) { c.beginPath(); c.moveTo(x + d * r, k); c.quadraticCurveTo(x + d * r * 1.05, k - r * .75, x, k - r * 1.25); c.stroke() }
@@ -37,8 +37,9 @@ function kutup(c: Ctx, W: number, H: number) {
 }
 function bulut(c: Ctx, x: number, y: number, b: number, renk: string, a: number, r: () => number) { for (let i = 0; i < 16; i++) { const d = r() - .5; isik(c, x + d * b * 1.7, y - (1 - Math.abs(d) * 2) * b * .22 * r() + r() * b * .1, b * (.2 + r() * .22), renk, a) } }
 function bulutlar(c: Ctx, W: number, H: number) {
-  const s = Math.min(W, H), r = rasgele(53); boya(c, W, H, dik(c, H, [[0, '#a9cfe6'], [.45, '#d9e9ee'], [.75, '#fbe9d6'], [1, '#f6cfae']])); isik(c, W * .5, H * .8, s * .7, '#fff6de', .9)
-  for (const [y, n, b, a] of [[.79, 6, .36, .3], [.88, 7, .46, .42], [.97, 7, .58, .62]]) for (let i = 0; i < n; i++) bulut(c, (i + r() * .7) * W / (n - 1.2), H * y, s * b, '#ffffff', a, r)
+  const s = Math.min(W, H), r = rasgele(53); boya(c, W, H, dik(c, H, [[0, '#a9cfe6'], [.45, '#d9e9ee'], [.72, '#f8dfcb'], [1, '#e9ae93']])); isik(c, W * .5, H * .74, s * .5, '#fff3dc', .7)
+  // Her sıranın altı gölgeli, üstü aydınlık: bulutlar birbirinden ayrılır
+  for (const [y, n, b, golge, ust] of [[.82, 5, .26, '#d9a39a', '#fff4ea'], [.91, 5, .32, '#c98f92', '#ffe9dc'], [1.01, 5, .38, '#b77f8d', '#ffdccb']] as [number, number, number, string, string][]) for (let i = 0; i < n; i++) { const x = (i + .1 + r() * .8) * W / n, w = Math.max(s, W * .8) * b; bulut(c, x, H * y + w * .16, w, golge, .2, r); bulut(c, x, H * y, w * .85, ust, .17, r) }
   for (const [x, y, b] of [[.1, .09, .28], [.93, .15, .25]]) bulut(c, W * x, H * y, s * b, '#ffffff', .3, r)
 }
 function samanyolu(c: Ctx, W: number, H: number) {
@@ -48,7 +49,7 @@ function samanyolu(c: Ctx, W: number, H: number) {
   yildizlar(c, W, H, 160, 1); isik(c, W / 2, H / 2, s * .55, '#0b1030', .5); tepe(c, W, H, H * .99, H * .07, '#050714', 2.6)
 }
 function deniz(c: Ctx, W: number, H: number) {
-  const s = Math.min(W, H), r = rasgele(71), u = H * .77; boya(c, W, H, dik(c, H, [[0, '#23305e'], [.4, '#7a4a78'], [.65, '#e0805c'], [.77, '#ffca82']])); isik(c, W / 2, u, s * .55, '#ffe3a4', .8)
+  const s = Math.min(W, H), r = rasgele(71), u = H * .77; boya(c, W, H, dik(c, H, [[0, '#23305e'], [.4, '#6d4076'], [.66, '#b9566a'], [.77, '#f2a765']])); isik(c, W / 2, u, s * .55, '#ffe3a4', .8)
   c.fillStyle = '#fff0c4'; c.beginPath(); c.arc(W / 2, u, s * .075, Math.PI, 0); c.fill(); const g = c.createLinearGradient(0, u, 0, H); g.addColorStop(0, '#c9705a'); g.addColorStop(.35, '#5b3c68'); g.addColorStop(1, '#1b2147'); c.fillStyle = g; c.fillRect(0, u, W, H - u)
   for (let i = 0; i < 260; i++) { const t = r(), y = u + t * t * (H - u), g2 = s * (.02 + t * .1) * (.4 + r()), x = W / 2 + (r() + r() - 1) * s * (.1 + t * .3); c.globalAlpha = .55 * (1 - t * .6); c.fillStyle = '#ffdc9a'; c.fillRect(x - g2 / 2, y, g2, s * (.0012 + t * .003)) }
   for (let i = 0; i < 160; i++) { const t = r(), y = u + t * (H - u); c.globalAlpha = .12; c.fillStyle = '#ffffff'; c.fillRect(r() * W, y, s * (.03 + t * .12), s * .0014) } c.globalAlpha = 1
@@ -64,8 +65,8 @@ function ebruTam(c: Ctx, W: number, H: number) {
 }
 function altinToz(c: Ctx, W: number, H: number) {
   const s = Math.min(W, H), r = rasgele(101); boya(c, W, H, orta(c, W, H, '#221d16', '#0a0908')); isik(c, W * .5, -s * .05, s * .75, '#d9a84a', .32); isik(c, W * .5, H + s * .1, s * .7, '#d9a84a', .3)
-  for (let i = 0; i < 1500; i++) { const ust = i % 2, t = r() ** 2.3, y = ust ? t * H * .34 : H - t * H * .34, x = r() * W; c.globalAlpha = (1 - t) * (.25 + r() * .75); c.fillStyle = ['#f7e2a4', '#d9ae4e', '#a87a2a', '#fff4d0'][i % 4]; c.beginPath(); c.arc(x, y, s * (.0008 + r() ** 4 * .005), 0, TAU); c.fill() }
-  c.globalAlpha = 1; for (let i = 0; i < 14; i++) pirilti(c, r() * W, i % 2 ? r() * H * .1 : H - r() * H * .1, s * (.008 + r() * .014), 'rgba(255,236,180,.8)')
+  for (let i = 0; i < 1500; i++) { const ust = i % 2, t = r() ** 2.3, y = ust ? t * H * .2 : H - t * H * .2, x = r() * W; c.globalAlpha = (1 - t) * (.25 + r() * .75); c.fillStyle = ['#f7e2a4', '#d9ae4e', '#a87a2a', '#fff4d0'][i % 4]; c.beginPath(); c.arc(x, y, s * (.0008 + r() ** 4 * .005), 0, TAU); c.fill() }
+  c.globalAlpha = 1; for (let i = 0; i < 14; i++) pirilti(c, r() * W, i % 2 ? r() * H * .05 : H - r() * H * .05, s * (.008 + r() * .014), 'rgba(255,236,180,.8)')
 }
 function isikTop(c: Ctx, W: number, H: number, g: [number, string][], renk: string[], t: number) {
   const s = Math.min(W, H), r = rasgele(t); boya(c, W, H, dik(c, H, g)); c.globalCompositeOperation = 'screen'
@@ -80,11 +81,11 @@ function kubbeIci(c: Ctx, W: number, H: number) {
   c.globalAlpha = 1; gul(c, x, y, R * .56, '#f0d28c', .16, s * .002); isik(c, x, y, R * .72, '#134f5b', .86)
 }
 function kumul(c: Ctx, W: number, H: number) {
-  const s = Math.min(W, H), r = rasgele(103); boya(c, W, H, dik(c, H, [[0, '#f7e6cb'], [.6, '#f5cf9f'], [1, '#e9ac72']])); isik(c, W * .74, H * .6, s * .42, '#fffbe8', .95); c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(W * .74, H * .6, s * .045, 0, TAU); c.fill()
+  const s = Math.min(W, H), r = rasgele(103); boya(c, W, H, dik(c, H, [[0, '#f7e6cb'], [.6, '#f5cf9f'], [1, '#e9ac72']])); isik(c, W * .74, H * .68, s * .42, '#fffbe8', .95); c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(W * .74, H * .68, s * .045, 0, TAU); c.fill()
   const kum = (y: number, gen: number, f: number, a: string, b: string) => { const yy = (t: number) => H * y - H * gen * Math.sin(t * Math.PI * 1.25 + f); const g = c.createLinearGradient(0, H * (y - gen), 0, H); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.beginPath(); c.moveTo(0, H); for (let i = 0; i <= 60; i++) c.lineTo(i / 60 * W, yy(i / 60)); c.lineTo(W, H); c.fill()
     c.save(); c.clip(); c.strokeStyle = 'rgba(120,60,20,.13)'; c.lineWidth = s * .002; for (let k = 1; k < 16; k++) { c.beginPath(); for (let i = 0; i <= 60; i++) c.lineTo(i / 60 * W, yy(i / 60) + k * s * .017 + Math.sin(i * .7 + k) * s * .003); c.stroke() } c.restore() }
   kum(.8, .06, .5, '#e8b078', '#c9834c'); kum(.88, .07, 2.4, '#d6935a', '#a9622f'); kum(.97, .07, .2, '#b86f3a', '#7c4320')
-  c.strokeStyle = 'rgba(90,50,25,.6)'; c.lineWidth = s * .003; for (let i = 0; i < 5; i++) { const X = W * (.14 + r() * .2), Y = H * (.63 + r() * .05), k = s * .013; c.beginPath(); c.moveTo(X - k, Y - k * .5); c.quadraticCurveTo(X - k * .4, Y - k * .6, X, Y); c.quadraticCurveTo(X + k * .4, Y - k * .6, X + k, Y - k * .5); c.stroke() }
+  c.strokeStyle = 'rgba(90,50,25,.6)'; c.lineWidth = s * .003; for (let i = 0; i < 5; i++) { const X = W * (.14 + r() * .2), Y = H * (.65 + r() * .06), k = s * .013; c.beginPath(); c.moveTo(X - k, Y - k * .5); c.quadraticCurveTo(X - k * .4, Y - k * .6, X, Y); c.quadraticCurveTo(X + k * .4, Y - k * .6, X + k, Y - k * .5); c.stroke() }
 }
 function orman(c: Ctx, W: number, H: number) {
   const s = Math.min(W, H), r = rasgele(107); boya(c, W, H, dik(c, H, [[0, '#e6eeea'], [.5, '#cfdfd9'], [1, '#8fb0a5']])); isik(c, W * .3, H * .15, s * .6, '#fffdf2', .8)
@@ -117,13 +118,13 @@ const alan = (ust: number, alt: number) => (W: number, H: number): Kutu => { con
 export const TUM = (W: number, H: number): Kutu => { const s = Math.min(W, H); return [s * .085, s * .085, W - s * .085, H - s * .085] }
 const altin = { koyu: true, altin: true, ar: '#f3d58c', tr: '#f6f2e8', kaynak: '#e7c878' }
 export const TAM_TEMALAR: Tema[] = [
-  { ad: 'Kâbe', grup: 'Manzara', ...altin, kutu: alan(.06, .66), ciz: kabe },
-  { ad: 'Yeşil Kubbe', grup: 'Manzara', koyu: false, ar: '#17513a', tr: '#2c3a33', kaynak: '#8a5a1c', kutu: alan(.06, .58), ciz: yesilKubbe },
+  { ad: 'Kâbe', grup: 'Manzara', sahne: 'alt', ...altin, kutu: alan(.06, .66), ciz: kabe },
+  { ad: 'Yeşil Kubbe', grup: 'Manzara', sahne: 'alt', koyu: false, ar: '#17513a', tr: '#2c3a33', kaynak: '#8a5a1c', kutu: alan(.06, .58), ciz: yesilKubbe },
   { ad: 'Kutup Işığı', grup: 'Gece', koyu: true, ar: '#ffffff', tr: '#eafaf4', kaynak: '#a9f0cf', kutu: alan(.07, .84), ciz: kutup },
   { ad: 'Bulutlar', grup: 'Manzara', koyu: false, ar: '#1f4a63', tr: '#24404f', kaynak: '#9a5a2c', kutu: alan(.09, .8), ciz: bulutlar },
   { ad: 'Samanyolu', grup: 'Gece', koyu: true, ar: '#ffffff', tr: '#eef0fb', kaynak: '#f3d7a8', kutu: alan(.07, .9), ciz: samanyolu },
-  { ad: 'Gün Batımında Deniz', grup: 'Manzara', koyu: true, ar: '#ffffff', tr: '#fff6ec', kaynak: '#ffe3ae', kutu: alan(.07, .7), ciz: deniz },
-  { ad: 'Şafak', grup: 'Manzara', koyu: false, ar: '#6a2140', tr: '#4a2233', kaynak: '#8a2f4a', kutu: alan(.06, .65), ciz: safak },
+  { ad: 'Gün Batımında Deniz', grup: 'Manzara', koyu: true, ar: '#ffffff', tr: '#fff6ec', kaynak: '#fff3d6', kutu: alan(.07, .67), ciz: deniz },
+  { ad: 'Şafak', grup: 'Manzara', sahne: 'alt', koyu: false, ar: '#6a2140', tr: '#4a2233', kaynak: '#8a2f4a', kutu: alan(.06, .65), ciz: safak },
   { ad: 'Zümrüt Ağ', grup: 'Desen', ...altin, kutu: TUM, ciz: (c, W, H) => ag(c, W, H, '#12644a', '#052a1e', '#e8c873') },
   { ad: 'Lacivert Ağ', grup: 'Desen', ...altin, kutu: TUM, ciz: (c, W, H) => ag(c, W, H, '#1d3d74', '#081631', '#e8c873') },
   { ad: 'Bordo Ağ', grup: 'Desen', ...altin, kutu: TUM, ciz: (c, W, H) => ag(c, W, H, '#7b2338', '#2c0813', '#f0cf9a') },
@@ -133,7 +134,7 @@ export const TAM_TEMALAR: Tema[] = [
   { ad: 'Altın Tozu', grup: 'Gece', ...altin, kutu: TUM, ciz: altinToz },
   { ad: 'Işık Damlaları', grup: 'Gece', koyu: true, ar: '#fff1cf', tr: '#fdf5ea', kaynak: '#f5c877', kutu: TUM, ciz: (c, W, H) => isikTop(c, W, H, [[0, '#2a1626'], [1, '#160c1c']], ['#f0a04a', '#e8c873', '#d0607a', '#f6d9a0'], 139) },
   { ad: 'Kumullar', grup: 'Manzara', koyu: false, ar: '#6b3616', tr: '#4a2c18', kaynak: '#96501f', kutu: alan(.06, .6), ciz: kumul },
-  { ad: 'Sisli Orman', grup: 'Manzara', koyu: false, ar: '#1b463c', tr: '#22403a', kaynak: '#7d5a1c', kutu: alan(.06, .64), ciz: orman },
+  { ad: 'Sisli Orman', grup: 'Manzara', sahne: 'alt', koyu: false, ar: '#1b463c', tr: '#22403a', kaynak: '#7d5a1c', kutu: alan(.06, .64), ciz: orman },
   { ad: 'Yağmur', grup: 'Manzara', koyu: true, ar: '#ffffff', tr: '#f0f6f8', kaynak: '#f3dcae', kutu: alan(.07, .86), ciz: yagmur },
   { ad: 'Pastel Tan', grup: 'Sade', koyu: false, ar: '#5a3350', tr: '#40303c', kaynak: '#95486a', kutu: TUM, ciz: (c, W, H) => renkGecis(c, W, H, '#f8e9e4', [[.05, .05, .6, '#f9cdbb'], [.95, .2, .55, '#e3cdf0'], [.1, .95, .6, '#cfe0f4'], [.95, .95, .5, '#fbe3b8']]) },
   { ad: 'Mor Alaca', grup: 'Sade', koyu: true, ar: '#ffffff', tr: '#f6eefb', kaynak: '#f7cfa0', kutu: TUM, ciz: (c, W, H) => renkGecis(c, W, H, '#2a1850', [[.05, .05, .6, '#5a2a8a'], [1, .25, .5, '#8a2f6a'], [.1, 1, .55, '#1d3a86'], [.95, 1, .5, '#40206e']]) },

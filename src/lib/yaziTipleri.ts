@@ -1,6 +1,6 @@
 // Tasarımcıdaki yazı tipleri. Hepsi SIL Open Font License'lıdır ve uygulamayla birlikte gelir.
 /** olcek: aynı puntoda daha küçük görünen yazıları dengeler. buyuk: yazı tipi yalnız büyük harflidir */
-export type YaziTipi = { ad: string; aile: string; ince: number; kalin: number; olcek: number; buyuk?: boolean }
+export type YaziTipi = { ad: string; aile: string; ince: number; kalin: number; olcek: number; /** satır aralığı çarpanı */ satir?: number; buyuk?: boolean }
 export const TR_YAZI = {
   klasik: { ad: 'Klasik', aile: 'Lora', ince: 400, kalin: 700, olcek: 1 },
   kitap: { ad: 'Kitap', aile: 'Cormorant Garamond', ince: 600, kalin: 700, olcek: 1.16 },
@@ -15,9 +15,8 @@ export const TR_YAZI = {
 } satisfies Record<string, YaziTipi>
 export const AR_YAZI = {
   hamdullah: { ad: 'Şeyh Hamdullah', aile: 'Hamdullah', ince: 400, kalin: 400, olcek: 1 },
-  amiri: { ad: 'Nesih', aile: 'Amiri', ince: 400, kalin: 700, olcek: .92 },
+  amiri: { ad: 'Nesih', aile: 'Amiri', ince: 400, kalin: 700, olcek: .86, satir: 1.22 },
   sehrazat: { ad: 'Mushaf', aile: 'Scheherazade New', ince: 400, kalin: 700, olcek: 1 },
-  ruqa: { ad: 'Rik\'a', aile: 'Aref Ruqaa', ince: 400, kalin: 700, olcek: .9 },
 } satisfies Record<string, YaziTipi>
 export type TrYazi = keyof typeof TR_YAZI
 export type ArYazi = keyof typeof AR_YAZI

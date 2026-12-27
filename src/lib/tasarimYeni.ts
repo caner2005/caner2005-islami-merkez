@@ -132,7 +132,7 @@ function ebru(c: Ctx, W: number, H: number) {
 /* ---- 12. Turkuaz gül ---- */
 function turkuaz(c: Ctx, W: number, H: number) {
   const s = Math.min(W, H); c.fillStyle = dik(c, H, [[0, '#0f6d78'], [1, '#08363f']]); c.fillRect(0, 0, W, H)
-  for (const [x, y] of [[W, 0], [0, H]]) { gul(c, x, y, s * .36, '#f0d28c', .55, s * .003); gul(c, x, y, s * .52, '#ffffff', .07, s * .002) }
+  for (const [x, y] of [[W, 0], [0, H]]) { gul(c, x, y, s * .22, '#f0d28c', .5, s * .003); gul(c, x, y, s * .4, '#ffffff', .07, s * .002) }
   isik(c, W / 2, H / 2, s * .55, '#0a4650', .8)
 }
 

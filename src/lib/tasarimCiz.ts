@@ -78,10 +78,19 @@ function altiKoyu(c: CanvasRenderingContext2D, g: Logo, W: number, H: number, y:
 
 /** Son çizilen büyük zemin saklanır: yazı değişince manzara baştan çizilmez */
 let sonZemin: { k: string; cv: HTMLCanvasElement } | null = null
-function zeminCiz(c: CanvasRenderingContext2D, T: Tema, W: number, H: number) {
+function zeminCiz(c: CanvasRenderingContext2D, T: Tema, W: number, H: number, ust: number, alt: number) {
   if (Math.min(W, H) < 600) { T.ciz(c, W, H); return }
-  const k = `${T.ad}|${W}x${H}`
-  if (sonZemin?.k !== k) { const cv = document.createElement("canvas"); cv.width = W; cv.height = H; T.ciz(cv.getContext("2d")!, W, H); sonZemin = { k, cv } }
+  const k = `${T.ad}|${W}x${H}|${ust}|${alt}`
+  if (sonZemin?.k !== k) {
+    const cv = document.createElement('canvas'), h = H - ust - alt; cv.width = W; cv.height = h; const x = cv.getContext('2d')!; T.ciz(x, W, h)
+    if (!ust && !alt) sonZemin = { k, cv }
+    else {
+      // Logo şeridi: üstte zeminin ilk satırı uzatılır, altta son satırın ortalama rengi sürer
+      const b = document.createElement('canvas'); b.width = W; b.height = H; const y = b.getContext('2d')!; y.drawImage(cv, 0, ust); if (ust) y.drawImage(cv, 0, 0, W, 1, 0, 0, W, ust + 1)
+      if (alt) { const d = x.getImageData(0, h - 2, W, 1).data, t = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) t[j] += d[i + j]; y.fillStyle = `rgb(${t.map(v => Math.round(v / W)).join()})`; y.fillRect(0, ust + h - 1, W, alt + 1) }
+      sonZemin = { k, cv: b }
+    }
+  }
   c.drawImage(sonZemin.cv, 0, 0)
 }
 /** Görseli tuvale çizer. kucuk: yazı okunmayacak kadar küçüldüyse true */
@@ -89,18 +98,20 @@ export function tasarimCiz(cv: HTMLCanvasElement, T: Tema, W: number, H: number,
   cv.width = W; cv.height = H
   const c = cv.getContext('2d')!, s = Math.min(W, H), k = s / 1080
   let kutu: [number, number, number, number]
+  const lg = logoVar(o.logo) ? o.logo : null, lUst = !!lg && lg.yer.startsWith('ust'), lh = lg ? s * lg.boy : 0, kenar = s * .045, ly = lUst ? kenar : H - kenar - lh
+  const serit = lg && !o.img && T.sahne && (T.sahne === 'iki' || T.sahne === (lUst ? 'ust' : 'alt')) ? Math.round(lh + kenar + s * .03) : 0, sUst = lUst ? serit : 0
   if (o.img) {
     const r = Math.max(W / o.img.width, H / o.img.height); c.drawImage(o.img, (W - o.img.width * r) / 2, (H - o.img.height * r) / 2, o.img.width * r, o.img.height * r)
     const g = c.createRadialGradient(W / 2, H / 2, s * .1, W / 2, H / 2, Math.max(W, H) * .75); g.addColorStop(0, `rgba(0,0,0,${o.karart})`); g.addColorStop(1, `rgba(0,0,0,${Math.min(.92, o.karart + .25)})`); c.fillStyle = g; c.fillRect(0, 0, W, H)
     kutu = [s * .085, s * .085, W - s * .085, H - s * .085]
-  } else { zeminCiz(c, T, W, H); kutu = T.kutu ? T.kutu(W, H) : [s * .12, s * .12, W - s * .12, H - s * .12] }
+  } else { zeminCiz(c, T, W, H, sUst, serit - sUst); kutu = T.kutu ? T.kutu(W, H - serit) : [s * .12, s * .12, W - s * .12, H - s * .12]; kutu[1] += sUst; kutu[3] += sUst }
   const koyu = o.img ? true : T.koyu
   const cAr = o.renk || (o.img ? '#ffffff' : T.ar), cTr = o.renk || (o.img ? '#f4f1ea' : T.tr), vurgu = o.img ? '#e3c06f' : T.kaynak
   const panel = o.zemin ? (o.img ? 'rgba(0,0,0,.32)' : T.panel) : undefined
   const trT = trTip(o.yazi), arT = arTip(o.arYazi), trF = (f: number) => aile(trT, f, o.kalin, "Georgia, serif"), arF = (f: number) => aile(arT, f, o.kalin, "Hamdullah, serif")
   // Logo görselin kenar boşluğuna konur; yazı alanı yalnız gerçekten çakışan kadar kısalır, böylece yazı küçülmez
   let [l, t, r, b] = kutu
-  const lg = logoVar(o.logo) ? o.logo : null, lUst = !!lg && lg.yer.startsWith('ust'), lh = lg ? s * lg.boy : 0, kenar = s * .045, ly = lUst ? kenar : H - kenar - lh, iki = T.iki && !o.img ? T.iki(W, H) : null
+  const iki = T.iki && !o.img ? T.iki(W, H) : null
   if (lg) { logoCiz(c, lg, s * .06, W - s * .06, ly, lh, altiKoyu(c, lg, W, H, ly, lh), vurgu); if (lUst) { t = Math.max(t, ly + lh + s * .03); if (iki) iki.ust[1] = Math.max(iki.ust[1], ly + lh + s * .025) } else { b = Math.min(b, ly - s * .03); if (iki) iki.alt[3] = Math.min(iki.alt[3], ly - s * .025) } }
   const bw = r - l, bh = b - t
   const ic = panel ? s * .055 : 0, mw = bw - ic * 2
@@ -111,7 +122,7 @@ export function tasarimCiz(cv: HTMLCanvasElement, T: Tema, W: number, H: number,
     const { ust, alt } = iki, u = T.ustRenk || vurgu, mx = W / 2, bs = 30 * k
     let y0 = ust[1]; c.textBaseline = 'middle'
     if (baslik && ar) { etiket(c, baslik, mx, y0 + bs / 2, bs, u, 'center', ust[2] - ust[0], true); y0 += bs * 1.7 }
-    const uy = ar || baslik, uFont = (f: number) => ar ? arF(f) : aile(trTip('sik'), f, true, 'Georgia, serif'), ls = ar ? 1.85 : 1.35
+    const uy = ar || baslik, uFont = (f: number) => ar ? arF(f) : aile(trTip('sik'), f, true, 'Georgia, serif'), ls = ar ? 1.85 * (arT.satir || 1) : 1.35
     const A = sigdir(c, ar || o.baslik.trim(), o.fs * k * (ar ? 1.9 : 1.6), ust[2] - ust[0], ust[3] - y0, ls, uFont, 16 * k)
     if (uy) { c.font = uFont(A.f); c.textAlign = 'center'; c.fillStyle = o.renk || (T.altin ? varak(c, ust[0], ust[1], ust[2], ust[3]) : T.ar); if (ar) c.direction = 'rtl'; let y = y0 + (ust[3] - y0 - A.h) / 2; for (const s1 of A.l) { c.fillText(s1, mx, y + A.f * ls / 2); y += A.f * ls } c.direction = 'ltr' }
     const ks = kaynak ? 32 * k : 0, tf = trF, x = o.hiza === 'center' ? mx : o.hiza === 'left' ? alt[0] : alt[2]
@@ -128,7 +139,7 @@ export function tasarimCiz(cv: HTMLCanvasElement, T: Tema, W: number, H: number,
     c.letterSpacing = '0px'; c.font = arF(arS); arL = ar ? dengeli(c, ar, mw) : []
     bitisme(c); c.font = trF(f); trL = tr ? dengeli(c, tr, Math.min(mw, f * 24)) : []; c.letterSpacing = '0px'
     for (const q of [1, .5, 0]) {
-      lhA = arS * (1.6 + .28 * q); lhT = f * (1.32 + .2 * q); ayr = arL.length && trL.length ? f * (1 + .7 * q) : 0
+      lhA = arS * (1.6 + .28 * q) * (arT.satir || 1); lhT = f * (1.32 + .2 * q); ayr = arL.length && trL.length ? f * (1 + .7 * q) : 0
       basH = baslik ? basS + f * (.6 + .6 * q) : 0; if (T.tirnak && !o.img) basH += f * 1.5
       kayB = f * (.55 + .5 * q); kayH = kaynak ? kayB + srcS : 0
       top = basH + arL.length * lhA + ayr + trL.length * lhT + kayH
