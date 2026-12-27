@@ -5,6 +5,7 @@ import { MODULES } from '../modules'
 import { TERIMLER } from '../content/terimler'
 import { FETVALAR } from '../content/fetva'
 import { DUALAR } from '../content/dualar'
+import { PEYGAMBER_DUALARI, SERBEST_DUALAR } from '../content/duaArsivi'
 import { KELIMELER } from '../content/kelimeler'
 import { TARIH } from '../content/tarih'
 import { KURALLAR } from '../content/tecvid'
@@ -31,7 +32,9 @@ export default function Ara() {
   const mod = arapca ? [] : MODULES.filter(m => has(m.ad + ' ' + m.ac))
   const sure = kur.data?.filter(s => arapca ? akey(s.n).includes(aq) : has(`${s.t} ${s.m}`) || String(s.i) === q) || []
   const terim = arapca ? [] : TERIMLER.filter(t => has(t[0])).concat(TERIMLER.filter(t => !has(t[0]) && has(t[1])))
-  const dua = Object.values(DUALAR).flat().filter(d => arapca ? akey(d.ar).includes(aq) : has(d.ad + ' ' + d.an + ' ' + d.ok))
+  const dua = [...Object.values(DUALAR).flat().filter(d => arapca ? akey(d.ar).includes(aq) : has(d.ad + ' ' + d.an + ' ' + d.ok)).map(d => ({ ad: d.ad, an: d.an, t: '' })),
+    ...PEYGAMBER_DUALARI.filter(d => arapca ? akey(d[2]).includes(aq) : has(d[0] + ' ' + d[3])).map(d => ({ ad: d[0], an: d[3], t: `?t=peygamber&q=${encodeURIComponent(d[0])}` })),
+    ...SERBEST_DUALAR.filter(d => !arapca && has(d[1])).map(d => ({ ad: d[0] + ' duası', an: d[1], t: `?t=serbest&q=${encodeURIComponent(d[1].slice(0, 60))}` }))]
   const kel = KELIMELER.filter(k => arapca ? k[4].some(f => anahtar(normAr(f)) === anahtar(normAr(q))) : has(k[1] + ' ' + k[3]))
   const tarih = arapca ? [] : Object.entries(TARIH).flatMap(([id, b]) => b.olaylar.filter(o => has(o[0] + ' ' + o[1] + ' ' + o[2])).map(o => ({ id, b: b.ad, o })))
   const fetva = arapca || n.length < 3 ? [] : FETVALAR.map((f, i) => ({ f, i })).filter(({ f }) => has(f.s)).concat(FETVALAR.map((f, i) => ({ f, i })).filter(({ f }) => !has(f.s) && has(f.c)))
@@ -49,7 +52,7 @@ export default function Ara() {
     {kur.loading ? <Loading /> : ayet.length > 0 && <><B id="ayet" ad="Ayetler" /><ul className="list">{ayet.slice(0, 20).map(a => <li key={a.s + ':' + a.a}><Link to={`/kuran?s=${a.s}&a=${a.a}`}><b>{a.t} {a.s}:{a.a}</b></Link> — {a.m}</li>)}</ul>
       {ayet.length > 20 && <Link to={`/kuran?t=ara&q=${encodeURIComponent(q)}`}>Tüm {ayet.length} ayet sonucunu gör →</Link>}</>}
     {hadis.length > 0 && <><B id="hadis" ad="Hadisler (Kırk Hadis)" /><ul className="list">{hadis.slice(0, 5).map(h => <li key={h[0]}><Link to={`/hadis?k=nawawi&q=${h[0]}`}><b>Kırk Hadis, {h[0]}</b></Link> — {h[2].slice(0, 220)}…</li>)}</ul></>}
-    {dua.length > 0 && <><B id="dua" ad="Dualar" /><ul className="list">{dua.map(d => <li key={d.ad}><Link to="/dua">{d.ad}</Link> — <small>{d.an.slice(0, 140)}</small></li>)}</ul></>}
+    {dua.length > 0 && <><B id="dua" ad="Dualar" /><ul className="list">{dua.slice(0, 40).map((d, i) => <li key={i}><Link to={'/dua' + d.t}>{d.ad}</Link> — <small>{d.an.slice(0, 140)}</small></li>)}</ul></>}
     {kel.length > 0 && <><B id="kel" ad="Kelimeler" /><ul className="list">{kel.map(k => <li key={k[1]}><Link to={`/kelime?q=${encodeURIComponent(k[1])}`}>{k[1]}</Link> <span className="ar" style={{ fontSize: '1.2em' }}>{k[0]}</span>: {k[3]}</li>)}</ul></>}
     {fetva.length > 0 && <><B id="fetva" ad="Dinî Sorular" /><ul className="list">{fetva.slice(0, 15).map(({ f, i }) => <li key={i}><Link to={`/fetva?n=${i}&q=${encodeURIComponent(q)}`}><b>{f.s}</b></Link> <small className="muted">· {f.k}</small></li>)}</ul></>}
     {terim.length > 0 && <><B id="terim" ad="Terimler" /><ul className="list">{terim.slice(0, 15).map(t => <li key={t[0]}><Link to={`/terimler?q=${encodeURIComponent(t[0])}`}><b>{t[0]}</b></Link>: {t[1]}</li>)}</ul></>}

@@ -6,6 +6,7 @@ export type Tema = { ad: string; ciz: (c: Ctx, W: number, H: number) => void; ar
   /** Arapça yazı altın varak parlaklığında */ altin?: boolean
   /** şablonla gelen hizalama */ hiza?: CanvasTextAlign
   /** başlık en üste, kaynak en alta sabitlenir */ sabit?: boolean
+  /** resmin altında veya üstünde çizim var: logo oraya gelirse çizimin üstüne binmez, ayrı bir şeride konur */ sahne?: 'alt' | 'ust' | 'iki'
   /** metnin üstünde büyük tırnak */ tirnak?: boolean
   /** iki renkli kart: Arapça üst alana, meal alt alana yazılır */ iki?: (W: number, H: number) => { ust: [number, number, number, number]; alt: [number, number, number, number] }; ustRenk?: string }
 const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }

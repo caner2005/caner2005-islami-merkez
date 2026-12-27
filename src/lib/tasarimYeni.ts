@@ -112,7 +112,6 @@ function dallar(c: Ctx, W: number, H: number) {
       if (i % 3 === 1) { c.fillStyle = '#b98b36'; c.beginPath(); c.arc(x + Math.cos(a + 1.5) * boy * .3, y + Math.sin(a + 1.5) * boy * .3, s * .009, 0, TAU); c.fill() } } }
   const kose = () => { dal([-s * .02, s * .3, s * .05, s * .18, s * .1, s * .08, s * .36, s * .055], 9, s * .075); dal([-s * .02, s * .2, s * .03, s * .3, s * .055, s * .38, s * .05, s * .5], 6, s * .062) }
   kose(); c.save(); c.translate(W, H); c.rotate(Math.PI); kose(); c.restore()
-  c.strokeStyle = '#b98b36'; c.lineWidth = s * .002; c.strokeRect(s * .085, s * .085, W - s * .17, H - s * .17)
 }
 /* ---- 10. Örtü kuşağı ---- */
 function kusak(c: Ctx, W: number, H: number) {
@@ -133,8 +132,8 @@ function ebru(c: Ctx, W: number, H: number) {
 /* ---- 12. Turkuaz gül ---- */
 function turkuaz(c: Ctx, W: number, H: number) {
   const s = Math.min(W, H); c.fillStyle = dik(c, H, [[0, '#0f6d78'], [1, '#08363f']]); c.fillRect(0, 0, W, H)
-  for (const [x, y] of [[W, 0], [0, H]]) { gul(c, x, y, s * .36, '#f0d28c', .55, s * .003); gul(c, x, y, s * .52, '#ffffff', .07, s * .002) }
-  isik(c, W / 2, H / 2, s * .55, '#0a4650', .8); c.strokeStyle = '#d8b566'; c.lineWidth = s * .003; c.strokeRect(s * .04, s * .04, W - s * .08, H - s * .08)
+  for (const [x, y] of [[W, 0], [0, H]]) { gul(c, x, y, s * .22, '#f0d28c', .5, s * .003); gul(c, x, y, s * .4, '#ffffff', .07, s * .002) }
+  isik(c, W / 2, H / 2, s * .55, '#0a4650', .8)
 }
 
 export const pay = (x: number, y = x) => (W: number, H: number): Kutu => { const s = Math.min(W, H); return [s * x, s * y, W - s * x, H - s * y] }

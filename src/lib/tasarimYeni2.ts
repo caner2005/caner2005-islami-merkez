@@ -5,10 +5,10 @@ type Ctx = CanvasRenderingContext2D
 type Kutu = [number, number, number, number]
 const boya = (c: Ctx, W: number, H: number, r: string | CanvasGradient) => { c.fillStyle = r; c.fillRect(0, 0, W, H) }
 /** Dört kollu parıltı */
-function pirilti(c: Ctx, x: number, y: number, r: number, renk: string) {
+export function pirilti(c: Ctx, x: number, y: number, r: number, renk: string) {
   c.fillStyle = renk; c.beginPath(); c.moveTo(x, y - r); c.quadraticCurveTo(x, y, x + r, y); c.quadraticCurveTo(x, y, x, y + r); c.quadraticCurveTo(x, y, x - r, y); c.quadraticCurveTo(x, y, x, y - r); c.fill()
 }
-function hilal(c: Ctx, x: number, y: number, r: number, renk: string | CanvasGradient) {
+export function hilal(c: Ctx, x: number, y: number, r: number, renk: string | CanvasGradient) {
   c.save(); c.translate(x, y); c.rotate(-.5); c.fillStyle = renk; c.beginPath(); c.arc(0, 0, r, .62, TAU - .62); c.arc(r * .36, 0, r * .76, TAU - .87, .87, true); c.closePath(); c.fill(); c.restore()
 }
 function yuvarlak(c: Ctx, x: number, y: number, w: number, h: number, r: number) {
@@ -19,7 +19,7 @@ function kubbe(c: Ctx, x: number, y: number, r: number) {
   c.moveTo(x - r, y); c.bezierCurveTo(x - r * 1.12, y - r * .72, x - r * .5, y - r * 1.02, x, y - r * 1.32); c.bezierCurveTo(x + r * .5, y - r * 1.02, x + r * 1.12, y - r * .72, x + r, y)
 }
 /** Cami silueti: x orta, y zemin, b toplam genişlik */
-function cami(c: Ctx, x: number, y: number, b: number, renk: string | CanvasGradient, pencere?: string) {
+export function cami(c: Ctx, x: number, y: number, b: number, renk: string | CanvasGradient, pencere?: string) {
   c.fillStyle = renk
   const kub = (dx: number, dy: number, r: number) => { const X = x + dx * b, Y = y - dy * b, R = r * b; c.beginPath(); kubbe(c, X, Y, R); c.closePath(); c.fill(); c.fillRect(X - R * 1.06, Y - 1, R * 2.12, R * .14); c.fillRect(X - b * .003, Y - R * 1.62, b * .006, R * .36); hilal(c, X, Y - R * 1.72, b * .012, renk) }
   c.fillRect(x - b * .36, y - b * .15, b * .72, b * .16); c.fillRect(x - b * .22, y - b * .22, b * .44, b * .1)
@@ -43,7 +43,7 @@ function lale(c: Ctx, x: number, y: number, b: number, renk: string, ic: string)
   c.fillStyle = ic; c.beginPath(); c.moveTo(x, y - b * .04); c.bezierCurveTo(x - b * .36, y - b * .32, x - b * .2, y - b * .8, x, y - b * 1.16); c.bezierCurveTo(x + b * .2, y - b * .8, x + b * .36, y - b * .32, x, y - b * .04); c.fill()
 }
 /** Tepe sırası; tohum aynı kaldıkça şekil değişmez */
-function tepe(c: Ctx, W: number, H: number, Y: number, gen: number, renk: string | CanvasGradient, f: number) {
+export function tepe(c: Ctx, W: number, H: number, Y: number, gen: number, renk: string | CanvasGradient, f: number) {
   c.fillStyle = renk; c.beginPath(); c.moveTo(0, H); for (let i = 0; i <= 80; i++) { const t = i / 80; c.lineTo(t * W, Y - gen * (.5 + .32 * Math.sin(t * 5.1 + f) + .18 * Math.sin(t * 11.3 + f * 2.1))) } c.lineTo(W, H); c.fill()
 }
 
@@ -77,7 +77,6 @@ function kubbePano(c: Ctx, W: number, H: number) {
 /* 4. Fenerli pembe kart */
 function fenerli(c: Ctx, W: number, H: number) {
   const s = Math.min(W, H); boya(c, W, H, dik(c, H, [[0, '#f8ebe2'], [1, '#efd6c8']])); doku(c, W, H, '#9b6a55', .07)
-  c.strokeStyle = '#b9835f'; for (const [m, k] of [[.035, .004], [.05, .0016]]) { c.lineWidth = s * k; c.strokeRect(s * m, s * m, W - s * m * 2, H - s * m * 2) }
   for (const [x, y, h] of [[.13, .06, .17], [.25, .03, .12], [.75, .03, .12], [.87, .06, .17]]) fener(c, W * x, H * y, Math.min(s * h * 1.15, H * h), '#8a5338', '#f6b765')
   const a = c.createLinearGradient(W * .4, 0, W * .6, H * .2); a.addColorStop(0, '#c98a4a'); a.addColorStop(1, '#e8bd7c'); hilal(c, W / 2, H * .135, s * .055, a); pirilti(c, W / 2 + s * .05, H * .135 - s * .035, s * .018, '#c98a4a')
 }
@@ -124,15 +123,14 @@ function pencere(c: Ctx, W: number, H: number) {
   c.save(); c.transform(1, .2, -.42, 1, W * .3, -H * .1); const w = W * .4, h = H * .98
   for (const x0 of [0, w * 1.2]) { c.save(); c.beginPath(); c.moveTo(x0, h); c.lineTo(x0, h * .3); c.quadraticCurveTo(x0, h * .13, x0 + w / 2, h * .04); c.quadraticCurveTo(x0 + w, h * .13, x0 + w, h * .3); c.lineTo(x0 + w, h); c.closePath(); c.clip(); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,196,112,.42)'); g.addColorStop(1, 'rgba(255,170,80,.12)'); c.fillStyle = g; c.fillRect(x0, 0, w, h)
     const T = w / 4; c.globalAlpha = .5; for (let y = 0; y < h + T; y += T) for (let i = 0; i <= 4; i++) yildiz8(c, x0 + i * T, y, T * .5, '#2a1c14', false, T * .075); c.restore() }
-  c.restore(); isik(c, W * .5, H * .5, s * .62, '#1c120d', .55); c.strokeStyle = 'rgba(240,200,130,.6)'; c.lineWidth = s * .0022; c.strokeRect(s * .045, s * .045, W - s * .09, H - s * .09)
+  c.restore(); isik(c, W * .5, H * .5, s * .62, '#1c120d', .55)
 }
 /* 11. Mermer ve altın */
 function mermer(c: Ctx, W: number, H: number) {
   const s = Math.min(W, H), r = rasgele(73); boya(c, W, H, dik(c, H, [[0, '#fbfaf8'], [1, '#eceae6']]))
   const damar = (renk: string, a: number, k: number, n: number) => { for (let i = 0; i < n; i++) { let x = r() * W * 1.3 - W * .3, y = r() * H * 1.2 - H * .1, u = .5 + r() * .5; c.strokeStyle = renk; c.lineCap = 'round'; for (let j = 0; j < 46; j++) { const nx = x + Math.cos(u) * s * .028, ny = y + Math.sin(u) * s * .028; c.globalAlpha = a * (.35 + r() * .65); c.lineWidth = s * k * (.4 + r()); c.beginPath(); c.moveTo(x, y); c.lineTo(nx, ny); c.stroke(); x = nx; y = ny; u += (r() - .5) * .75; u = u * .93 + .055 } } c.globalAlpha = 1; c.lineCap = 'butt' }
   damar('#a8a6a3', .07, .03, 9); damar('#8d8b89', .2, .0035, 12); damar('#c79c43', .55, .0028, 3)
-  isik(c, W / 2, H / 2, s * .62, '#fcfbf9', .85); c.strokeStyle = varak(c, 0, 0, W, H); for (const [m, k] of [[.045, .008], [.063, .0022]]) { c.lineWidth = s * k; c.strokeRect(s * m, s * m, W - s * m * 2, H - s * m * 2) }
-  for (const [x, y] of [[s * .063, s * .063], [W - s * .063, s * .063], [s * .063, H - s * .063], [W - s * .063, H - s * .063]]) { c.fillStyle = '#f5f3ef'; c.beginPath(); c.arc(x, y, s * .034, 0, TAU); c.fill(); yildiz8(c, x, y, s * .026, '#c79c43') }
+  isik(c, W / 2, H / 2, s * .62, '#fcfbf9', .85);
 }
 /* 12. Çini bordür */
 function cini(c: Ctx, W: number, H: number) {
@@ -161,7 +159,6 @@ function laleler(c: Ctx, W: number, H: number) {
     c.strokeStyle = k ? '#2f6b4d' : '#5a8a68'; c.lineWidth = s * .0055; c.beginPath(); c.moveTo(x, H); c.quadraticCurveTo(x, y + h * .5, x + e, y); c.stroke(); c.fillStyle = c.strokeStyle
     for (const d of [-1, 1]) { c.beginPath(); c.moveTo(x, H); c.quadraticCurveTo(x + d * s * .012, H - h * .5, x + d * s * .045, H - h * .78); c.quadraticCurveTo(x + d * s * .045, H - h * .3, x, H); c.fill() }
     const [a, q] = renk[(i + k * 2) % 4]; lale(c, x + e, y + b * .1, b, a, q) }
-  c.strokeStyle = '#c79c43'; c.lineWidth = s * .0022; c.beginPath(); c.moveTo(s * .05, H - s * .34); c.lineTo(s * .05, s * .05); c.lineTo(W - s * .05, s * .05); c.lineTo(W - s * .05, H - s * .34); c.stroke()
 }
 
 const kutuY = (x: number, ust: number, alt: number) => (W: number, H: number): Kutu => { const s = Math.min(W, H); return [s * x, H * ust, W - s * x, H * alt] }
