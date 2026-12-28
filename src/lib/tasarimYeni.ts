@@ -49,7 +49,7 @@ function varakCerceve(c: Ctx, W: number, H: number) {
 }
 /* ---- 3. İki renkli kart ---- */
 const BOLME = .47
-function ikili(c: Ctx, W: number, H: number, ust: [string, string], alt: string, cizgi: string) {
+export function ikili(c: Ctx, W: number, H: number, ust: [string, string], alt: string, cizgi: string) {
   const s = Math.min(W, H), y = H * BOLME, e = s * .075
   c.fillStyle = alt; c.fillRect(0, 0, W, H); doku(c, W, H, '#7a6a48', .06)
   const yol = () => { c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, y - e); c.quadraticCurveTo(W / 2, y + e, 0, y - e); c.closePath() }
@@ -60,7 +60,7 @@ function ikili(c: Ctx, W: number, H: number, ust: [string, string], alt: string,
 const ikiliKutu = (W: number, H: number) => { const s = Math.min(W, H), y = H * BOLME, m = s * .1; return { ust: [m, s * .06, W - m, y - s * .06], alt: [m, y + s * .075, W - m, H - s * .06] } as { ust: Kutu; alt: Kutu } }
 type Kutu = [number, number, number, number]
 /* ---- 4. Dergi sayfası ---- */
-function dergi(c: Ctx, W: number, H: number, zemin: string, cizgi: string, gulA: number) {
+export function dergi(c: Ctx, W: number, H: number, zemin: string, cizgi: string, gulA: number) {
   const s = Math.min(W, H); c.fillStyle = zemin; c.fillRect(0, 0, W, H)
   gul(c, W, H, s * .5, cizgi, gulA, s * .0026); c.fillStyle = cizgi; c.fillRect(s * .075, s * .1, s * .008, H - s * .2)
 }
