@@ -55,8 +55,8 @@ function deniz(c: Ctx, W: number, H: number) {
   for (let i = 0; i < 160; i++) { const t = r(), y = u + t * (H - u); c.globalAlpha = .12; c.fillStyle = '#ffffff'; c.fillRect(r() * W, y, s * (.03 + t * .12), s * .0014) } c.globalAlpha = 1
 }
 /** Zemini baştan sona kaplayan geometrik ağ; ortası yazı için sakinleşir */
-function ag(c: Ctx, W: number, H: number, ic: string, dis: string, renk: string) {
-  const s = Math.min(W, H); boya(c, W, H, orta(c, W, H, ic, dis)); desen(c, W, H, renk, .3, s / 5); isik(c, W / 2, H / 2, Math.max(W, H) * .52, ic, .93); isik(c, W * .5, 0, s * .6, '#ffffff', .07)
+export function ag(c: Ctx, W: number, H: number, ic: string, dis: string, renk: string, g = 1) {
+  const s = Math.min(W, H); boya(c, W, H, orta(c, W, H, ic, dis)); desen(c, W, H, renk, Math.min(1, .3 * g), s / 5); isik(c, W / 2, H / 2, Math.max(W, H) * .52, ic, .93); isik(c, W * .5, 0, s * .6, '#ffffff', .07)
 }
 function ebruTam(c: Ctx, W: number, H: number) {
   const s = Math.min(W, H), r = rasgele(97), renk = ['#0f3f55', '#1a6476', '#0b2c40', '#2f8792', '#c9a55c', '#123a52', '#e9dcc0', '#0d3348']; boya(c, W, H, '#0f3a50'); const n = 46
@@ -118,8 +118,8 @@ const alan = (ust: number, alt: number) => (W: number, H: number): Kutu => { con
 export const TUM = (W: number, H: number): Kutu => { const s = Math.min(W, H); return [s * .085, s * .085, W - s * .085, H - s * .085] }
 const altin = { koyu: true, altin: true, ar: '#f3d58c', tr: '#f6f2e8', kaynak: '#e7c878' }
 export const TAM_TEMALAR: Tema[] = [
-  { ad: 'Kâbe', grup: 'Manzara', sahne: 'alt', ...altin, kutu: alan(.06, .66), ciz: kabe },
-  { ad: 'Yeşil Kubbe', grup: 'Manzara', sahne: 'alt', koyu: false, ar: '#17513a', tr: '#2c3a33', kaynak: '#8a5a1c', kutu: alan(.06, .58), ciz: yesilKubbe },
+  { ad: 'Kâbe', tonsuz: true, grup: 'Manzara', sahne: 'alt', ...altin, kutu: alan(.06, .66), ciz: kabe },
+  { ad: 'Yeşil Kubbe', tonsuz: true, grup: 'Manzara', sahne: 'alt', koyu: false, ar: '#17513a', tr: '#2c3a33', kaynak: '#8a5a1c', kutu: alan(.06, .58), ciz: yesilKubbe },
   { ad: 'Kutup Işığı', grup: 'Gece', koyu: true, ar: '#ffffff', tr: '#eafaf4', kaynak: '#a9f0cf', kutu: alan(.07, .84), ciz: kutup },
   { ad: 'Bulutlar', grup: 'Manzara', koyu: false, ar: '#1f4a63', tr: '#24404f', kaynak: '#9a5a2c', kutu: alan(.09, .8), ciz: bulutlar },
   { ad: 'Samanyolu', grup: 'Gece', koyu: true, ar: '#ffffff', tr: '#eef0fb', kaynak: '#f3d7a8', kutu: alan(.07, .9), ciz: samanyolu },

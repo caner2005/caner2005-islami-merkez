@@ -4,7 +4,11 @@ export const LOGO_RENK = { asil: 'Kendi rengi', beyaz: 'Beyaz', altin: 'Altın',
 export type LogoYer = keyof typeof LOGO_YER
 export type LogoRenk = keyof typeof LOGO_RENK
 /** taslak: logo henüz seçilmediyse yeri kesik çizgiyle gösterilir; indirilen görselde boş kalır */
-export type Logo = { img: HTMLCanvasElement | null; yazi: string; yer: LogoYer; boy: number; renk: LogoRenk; taslak: boolean; bos?: boolean }
+export type Logo = { img: HTMLCanvasElement | null; yazi: string; yer: LogoYer; boy: number; renk: LogoRenk; taslak: boolean; bos?: boolean
+  /** elle taşındıysa ortasının yeri (0–1) */ xy?: { x: number; y: number } | null
+  /** sürüklerken yazı yerinden oynamasın diye, yer ayırmada kullanılan önceki değerler */ bekle?: { boy: number; xy: { x: number; y: number } | null } }
+/** Tuval üstünde bir alan, piksel */
+export type Alan = { x: number; y: number; w: number; h: number }
 
 /** Seçilen dosyayı küçültür; cihazda saklanabilecek boyda PNG döndürür */
 export function logoOku(f: File): Promise<string> {
@@ -43,14 +47,14 @@ export function logoHazirla(url: string, zeminSil: boolean): Promise<{ img: HTML
 
 const FONT = 'Inter, system-ui, sans-serif'
 export const logoVar = (g?: Logo): g is Logo => !!g && !!(g.img || g.yazi.trim() || g.taslak)
-/** Logoyu (l..r arasında, üst kenarı y, yüksekliği h) çizer */
-export function logoCiz(c: CanvasRenderingContext2D, g: Logo, l: number, r: number, y: number, h: number, koyu: boolean, vurgu: string) {
+/** Logoyu (l..r arasında, üst kenarı y, yüksekliği h) çizer. ox: elle taşındıysa ortasının x yeri. Kapladığı alanı döndürür */
+export function logoCiz(c: CanvasRenderingContext2D, g: Logo, l: number, r: number, y: number, h: number, koyu: boolean, vurgu: string, ox?: number): Alan {
   const yazi = g.yazi.trim(), renk = g.renk === 'beyaz' ? '#ffffff' : g.renk === 'altin' ? '#d9b45a' : g.renk === 'koyu' ? '#1c2420' : ''
   const W = r - l, p = g.renk === 'zemin' ? h * .12 : 0; let lh = h - p * 2, lw = 0
   if (g.img) { lw = g.img.width / g.img.height * lh; const enCok = W * (yazi ? .5 : .75); if (lw > enCok) { lh *= enCok / lw; lw = enCok } } else if (g.taslak && !yazi) lw = Math.min(W, h * 2.1)
   let f = h * (g.img ? .3 : .38); c.font = `600 ${f}px ${FONT}`; const ara = lw && yazi ? h * .2 : 0; let tw = yazi ? c.measureText(yazi).width : 0
   const yer = W - lw - ara - p * 2; if (tw > yer) { f *= yer / tw; tw = yer }
-  const gen = lw + ara + tw + p * 2, x = g.yer.endsWith('sol') ? l : g.yer.endsWith('sag') ? r - gen : (l + r - gen) / 2, oy = y + h / 2
+  const gen = lw + ara + tw + p * 2, x = ox !== undefined ? Math.max(l, Math.min(r - gen, ox - gen / 2)) : g.yer.endsWith('sol') ? l : g.yer.endsWith('sag') ? r - gen : (l + r - gen) / 2, oy = y + h / 2
   // Manzaranın üstüne gelse de seçilsin diye arkasına yumuşak gölge verilir
   c.save(); c.shadowColor = p ? 'transparent' : koyu ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.75)'; c.shadowBlur = h * .16
   if (p && (g.img || yazi)) { const q = h * .16; c.fillStyle = 'rgba(255,255,255,.96)'; c.beginPath(); c.moveTo(x + q, y); c.arcTo(x + gen, y, x + gen, y + h, q); c.arcTo(x + gen, y + h, x, y + h, q); c.arcTo(x, y + h, x, y, q); c.arcTo(x, y, x + gen, y, q); c.fill() }
@@ -62,5 +66,5 @@ export function logoCiz(c: CanvasRenderingContext2D, g: Logo, l: number, r: numb
     c.strokeStyle = c.fillStyle = vurgu; c.lineWidth = Math.max(1.5, h * .02); c.setLineDash([h * .09, h * .07]); c.strokeRect(x, y, lw, h); c.font = `600 ${h * .26}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('LOGO', x + lw / 2, oy)
   }
   if (yazi) { c.font = `600 ${f}px ${FONT}`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = p ? '#1c2420' : renk || (koyu ? '#ffffff' : '#26302b'); c.fillText(yazi, x + p + lw + ara, oy) }
-  c.restore()
+  c.restore(); return { x, y, w: gen, h }
 }
