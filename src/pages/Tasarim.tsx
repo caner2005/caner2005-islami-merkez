@@ -156,16 +156,16 @@ export default function Tasarim() {
         </div>
         <div className="card">
           <h2 style={{ marginTop: 0 }}>Renkler</h2>
-          {!img && <><b className="yazi-baslik">{T.renkler ? 'Hazır renk takımları' : 'Resmin renk tonu'}</b>
+          {!img && !T.tonsuz && <><b className="yazi-baslik">{T.renkler ? 'Hazır renk takımları' : 'Resmin renk tonu'}</b>
             <div className="takimlar" role="group" aria-label={T.renkler ? 'Hazır renk takımları' : 'Resmin renk tonu'}>{TAKIM.map(x => { const on = T.renkler ? boya.z === x.z && boya.d === x.d : boya.t === x.ton; return <button key={x.ad} type="button" title={x.ad} aria-label={x.ad} aria-pressed={on} className={on ? 'on' : ''} style={{ background: T.renkler ? `linear-gradient(135deg, ${x.z} 0 50%, ${x.d} 50% 100%)` : x.ton }} onClick={() => boyaSec(T.renkler ? { z: x.z, d: x.d, v: undefined } : { t: x.ton })} /> })}</div></>}
           <div className="renk-izgara">
             {!img && T.renkler && <><label><input type="color" value={boya.z || T.renkler[0]} onChange={e => boyaSec({ z: e.target.value })} />Zemin</label><label><input type="color" value={boya.d || T.renkler[1]} onChange={e => boyaSec({ d: e.target.value })} />Desen</label></>}
-            {!img && !T.renkler && <label><input type="color" value={boya.t || '#1f8a5f'} onChange={e => boyaSec({ t: e.target.value })} />Resmin tonu</label>}
+            {!img && !T.renkler && !T.tonsuz && <label><input type="color" value={boya.t || '#1f8a5f'} onChange={e => boyaSec({ t: e.target.value })} />Resmin tonu</label>}
             <label><input type="color" value={renk || (img ? '#ffffff' : coz.tr)} onChange={e => setRenk(e.target.value)} />Yazı</label>
             <label><input type="color" value={boya.v || (img ? '#e3c06f' : coz.vurgu)} onChange={e => boyaSec({ v: e.target.value })} />Başlık ve kaynak</label>
           </div>
           {!img && T.renkler && !T.iki && <label>Desen belirginliği<input type="range" min={0} max={2.5} step={.1} value={boya.g ?? 1} onChange={e => boyaSec({ g: +e.target.value })} style={{ width: '100%' }} /></label>}
-          {!img && <p className="muted" style={{ margin: '.2rem 0 0' }}>{T.renkler ? 'Zemini değiştirince yazı rengi okunacak şekilde kendiliğinden ayarlanır.' : 'Bu şablon bir resimdir; bütün resmin tonu değişir. Zemini ve deseni ayrı ayrı boyamak için “Dergi” grubundan seç.'}</p>}
+          {!img && <p className="muted" style={{ margin: '.2rem 0 0' }}>{T.renkler ? 'Zemini değiştirince yazı rengi okunacak şekilde kendiliğinden ayarlanır.' : T.tonsuz ? 'Bu resmin rengi değiştirilmez; yazı renklerini seçebilirsin.' : 'Bu şablon bir resimdir; bütün resmin tonu değişir. Zemini ve deseni ayrı ayrı boyamak için “Dergi” grubundan seç.'}</p>}
           {(renk || Object.values(boya).some(x => x !== undefined)) && <button type="button" className="ikonlu" style={{ marginTop: '.6rem' }} onClick={() => { setRenk(''); setBoyalar(Object.fromEntries(Object.entries(boyalar).filter(([k]) => k !== T.ad))) }}><RotateCcw size={16} /> Şablonun kendi renkleri</button>}
         </div>
         <div className="card">
