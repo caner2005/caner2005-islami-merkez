@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CalendarDays, Download, ImagePlus, Share2, Shuffle, X } from 'lucide-react'
+import { CalendarDays, Download, ImagePlus, RotateCcw, Share2, Shuffle, X } from 'lucide-react'
 import { loadQuran } from '../lib/data'
 import { getLS, normTr, setLS, useLocal } from '../lib/store'
 import { Page } from '../lib/ui'
 import { GRUPLAR, SABLONLAR, YENI_SAYI } from '../lib/tasarimSablon'
 import { LOGO_RENK, LOGO_YER, logoHazirla, logoOku, type LogoRenk, type LogoYer } from '../lib/tasarimLogo'
-import { tasarimCiz } from '../lib/tasarimCiz'
+import { tasarimCiz, type Sonuc } from '../lib/tasarimCiz'
+import { TAKIM, renkCoz, type Boya } from '../lib/tasarimRenk'
+import { TasarimKatman, type Parca } from '../lib/TasarimKatman'
 import { AR_YAZI, TR_YAZI, arTip, trTip, yaziYukle, type ArYazi, type TrYazi } from '../lib/yaziTipleri'
 import { AYET, HADIS, baskasi, bugunun, icerikler, type Icerik, type Tur } from '../lib/paylasim'
 import { dosyaKaydet } from '../lib/dosya'
@@ -15,6 +17,10 @@ type Bicim = 'kare' | 'dik' | 'hikaye' | 'yatay'
 const BICIM: Record<Bicim, { ad: string; ac: string; boy: [number, number] }> = { kare: { ad: 'Kare', ac: '1:1', boy: [1080, 1080] }, dik: { ad: 'Dik', ac: '4:5', boy: [1080, 1350] }, hikaye: { ad: 'Hikâye', ac: '9:16', boy: [1080, 1920] }, yatay: { ad: 'Yatay', ac: '16:9', boy: [1200, 675] } }
 const TURLER: [Tur, string][] = [['ayet', 'Ayet'], ['hadis', 'Hadis'], ['dua', 'Dua']]
 const ILK_GOSTER = 12, LISTE_ADIM = 20
+const LOGO_BOY = [5, 40], YAZI_BOY = [20, 130], sinir = (v: number, a: number, b: number) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v))
+type Nokta = { x: number; y: number }
+/** Sürükleme sürerken geçerli olan değerler; bırakınca kaydedilir */
+type Canli = { p: Parca; xy: Nokta | null; boy: number; kx: boolean; ky: boolean }
 const grupta = (i: number, g: string) => g === 'Tümü' || (g === 'Yeni' ? i < YENI_SAYI : SABLONLAR[i].grup === g)
 
 export default function Tasarim() {
@@ -41,7 +47,9 @@ export default function Tasarim() {
   }, [logoUrl, logoSil])
   const logoKaydet = (u: string) => { setLogoUrl(u); try { setLS('tsLogo', u) } catch { setLogoHata('Logo bu görselde kullanılabilir, ama cihazda yer kalmadığı için saklanamadı.') } }
   const logoSec = async (f?: File) => { if (!f) return; setLogoHata(''); try { logoKaydet(await logoOku(f)); setLogoAcik(true) } catch (e) { setLogoHata((e as Error).message) } }
-  const [kucuk, setKucuk] = useState(false)
+  const [logoXY, setLogoXY] = useLocal<Nokta | null>('tsLogoXY', null), [yaziXY, setYaziXY] = useState<Nokta | null>(null), [boyalar, setBoyalar] = useLocal<Record<string, Boya>>('tsBoya', {})
+  const [canli, setCanli] = useState<Canli | null>(null), [parca, setParca] = useState<Parca | null>(null), [sonuc, setSonuc] = useState<Sonuc | null>(null), canliRef = useRef<Canli | null>(null), bas = useRef<{ xy: Nokta; boy: number; ilk: Nokta | null; sonuc: Sonuc } | null>(null)
+  const kucuk = !!sonuc?.kucuk, T = SABLONLAR[bg], boya: Boya = boyalar[T.ad] || {}, boyaSec = (b: Boya) => setBoyalar({ ...boyalar, [T.ad]: { ...boya, ...b } }), coz = renkCoz(T, boya)
   const cv = useRef<HTMLCanvasElement>(null)
   const [onHazir, setOnHazir] = useState(0), [fontOk, setFontOk] = useState(0)
   useEffect(() => { yaziYukle([TR_YAZI.klasik, TR_YAZI.modern, AR_YAZI.hamdullah]).then(() => setOnHazir(1)) }, [])
@@ -68,12 +76,27 @@ export default function Tasarim() {
   const turSec = (t: Tur) => { setTur(t); setTurGecici(null); setAra(''); setKonu(''); setAdet(LISTE_ADIM); if (liste) koy(bugunun(liste[t])) }
 
   /** taslak: logo seçilmemişse yeri kesik çizgiyle gösterilir */
-  const ciz = (tuval: HTMLCanvasElement, taslak: boolean) => { const [W, H] = BICIM[bicim].boy; return tasarimCiz(tuval, SABLONLAR[bg], W, H, { ar, tr, src, baslik, fs, renk, hiza, yazi, arYazi, kalin, img, karart, zemin, logo: logoAcik ? { img: logoImg?.img || null, yazi: logoYazi, yer: logoYer, boy: logoBoy / 100, renk: logoRenk, taslak: taslak || (!logoImg && !logoYazi.trim()), bos: !taslak } : undefined }) }
+  const [W, H] = BICIM[bicim].boy, cl = canli?.p === 'logo' ? canli : null, cy = canli?.p === 'yazi' ? canli : null
+  const ciz = (tuval: HTMLCanvasElement, taslak: boolean) => tasarimCiz(tuval, T, W, H, { ar, tr, src, baslik, fs: cy ? cy.boy : fs, renk, hiza, yazi, arYazi, kalin, img, karart, zemin, boya, kay: cy ? cy.xy : yaziXY, logo: logoAcik ? { img: logoImg?.img || null, yazi: logoYazi, yer: logoYer, boy: (cl ? cl.boy : logoBoy) / 100, xy: cl ? cl.xy : logoXY, bekle: cl ? { boy: logoBoy / 100, xy: logoXY } : undefined, renk: logoRenk, taslak: taslak || (!logoImg && !logoYazi.trim()), bos: !taslak } : undefined })
+  const basla = (p: Parca) => { const s = sonuc!, a = p === 'logo' ? s.logo! : s.yazi; bas.current = p === 'logo' ? { xy: { x: (a.x + a.w / 2) / W, y: (a.y + a.h / 2) / H }, boy: logoBoy, ilk: logoXY, sonuc: s } : { xy: yaziXY || { x: 0, y: 0 }, boy: sinir(s.fs, YAZI_BOY[0], YAZI_BOY[1]), ilk: yaziXY, sonuc: s } }
+  /** Sürüklenen parça görselin dışına çıkmaz; ortaya yaklaşınca ortaya oturur ve kılavuz çizgisi görünür */
+  const guncelle = (c: Canli) => { canliRef.current = c; setCanli(c) }
+  const tasi = (p: Parca, dx: number, dy: number) => {
+    const b = bas.current!, s = sonuc || b.sonuc, a = p === 'logo' ? s.logo! : s.yazi, w = a.w / W, h = a.h / H, o = cy ? cy.xy : yaziXY
+    // yazıda xy kaydırma miktarıdır; kaydırılmamış yazının ortası (mx, my)
+    const mx = p === 'yazi' ? (a.x + a.w / 2) / W - (o?.x || 0) : 0, my = p === 'yazi' ? (a.y + a.h / 2) / H - (o?.y || 0) : 0
+    let x = sinir(b.xy.x + dx + mx, w / 2, 1 - w / 2), y = sinir(b.xy.y + dy + my, h / 2, 1 - h / 2); const kx = Math.abs(x - .5) < .014, ky = Math.abs(y - .5) < .014
+    if (kx) x = .5; if (ky) y = .5
+    guncelle({ p, xy: { x: x - mx, y: y - my }, boy: p === 'logo' ? b.boy : fs, kx, ky })
+  }
+  const boyla = (p: Parca, oran: number) => { const b = bas.current!, [a, u] = p === 'logo' ? LOGO_BOY : YAZI_BOY; guncelle({ p, xy: b.ilk, boy: Math.round(sinir(b.boy * oran, a, u) * 2) / 2, kx: false, ky: false }) }
+  const bitir = () => { const c = canliRef.current; canliRef.current = null; setCanli(null); if (!c) return; if (c.p === 'logo') { setLogoXY(c.xy); setLogoBoy(c.boy) } else { setYaziXY(c.xy); setFs(Math.round(c.boy)) } }
+  const tasindi = !!logoXY && logoAcik || !!yaziXY
   /** İndirilecek ve paylaşılacak görsel: önizlemedeki kesik çizgili logo kutusu çizilmez */
   const cikti = () => { const c = cv.current!, t = document.createElement('canvas'); ciz(c, false); t.width = c.width; t.height = c.height; t.getContext('2d')!.drawImage(c, 0, 0); ciz(c, true); return t }
   useEffect(() => {
-    setKucuk(ciz(cv.current!, true).kucuk)
-  }, [ar, tr, src, baslik, bg, bicim, fs, renk, hiza, yazi, arYazi, kalin, img, karart, zemin, fontOk, logoAcik, logoImg, logoYazi, logoYer, logoBoy, logoRenk]) // eslint-disable-line
+    setSonuc(ciz(cv.current!, true))
+  }, [ar, tr, src, baslik, bg, bicim, fs, renk, hiza, yazi, arYazi, kalin, img, karart, zemin, fontOk, logoAcik, logoImg, logoYazi, logoYer, logoBoy, logoRenk, logoXY, yaziXY, canli, boyalar]) // eslint-disable-line
 
   const dosyaAdi = (t: string) => `${(src || baslik || 'gorsel').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase()}.${t}`
   const indir = (t: 'png' | 'jpeg') => cikti().toBlob(b => b && dosyaKaydet(dosyaAdi(t === 'png' ? 'png' : 'jpg'), b), 'image/' + t, .93)
@@ -84,7 +107,7 @@ export default function Tasarim() {
     else dosyaKaydet(f.name, b)
   }, 'image/png')
   const resim = (f?: File) => { if (!f) return; const i = new Image(); i.onload = () => setImg(i); i.src = URL.createObjectURL(f) }
-  const sablon = (i: number) => { if (SABLONLAR[i].hiza) setHiza(SABLONLAR[i].hiza!); else if (SABLONLAR[bg].hiza) setHiza('center'); setTemaAd(SABLONLAR[i].ad); setImg(null) }
+  const sablon = (i: number) => { if (SABLONLAR[i].hiza) setHiza(SABLONLAR[i].hiza!); else if (SABLONLAR[bg].hiza) setHiza('center'); setTemaAd(SABLONLAR[i].ad); setImg(null); setYaziXY(null) }
   const gruptakiler = SABLONLAR.map((_, i) => i).filter(i => grupta(i, grup)), gorunen = hepsi ? gruptakiler : gruptakiler.slice(0, ILK_GOSTER)
   const turAd = tur === 'ayet' ? 'ayeti' : tur === 'hadis' ? 'hadisi' : 'duası'
   const tam = liste?.[tur] || [], konular = [...new Set(tam.map(x => x.konu))], n = normTr(ara.trim())
@@ -93,8 +116,10 @@ export default function Tasarim() {
   return <Page title="Ayet, Hadis ve Dua Tasarımcısı" source="Ayet mealleri Diyanet mealidir. Hadislerin Arapçası ve numarası uygulamadaki hadis kütüphanesinden alınmıştır; Türkçe anlamlar sadeleştirilmiştir. “Serbest” dualar ayet veya hadis değildir.">
     <div className="tasarim-duzen">
       <div className="tasarim-onizleme">
-        <div className="bicim-sec" role="group" aria-label="Görselin biçimi">{(Object.keys(BICIM) as Bicim[]).map(b => <button key={b} type="button" className={bicim === b ? 'on' : ''} aria-pressed={bicim === b} onClick={() => setBicim(b)}><i style={{ aspectRatio: BICIM[b].boy.join('/') }} /><span>{BICIM[b].ad}</span><small>{BICIM[b].ac}</small></button>)}</div>
-        <canvas ref={cv} className="tasarim-tuval" aria-label="Görsel önizlemesi" />
+        <div className="bicim-sec" role="group" aria-label="Görselin biçimi">{(Object.keys(BICIM) as Bicim[]).map(b => <button key={b} type="button" className={bicim === b ? 'on' : ''} aria-pressed={bicim === b} onClick={() => { setBicim(b); setYaziXY(null) }}><i style={{ aspectRatio: BICIM[b].boy.join('/') }} /><span>{BICIM[b].ad}</span><small>{BICIM[b].ac}</small></button>)}</div>
+        <div className="tuval-kap" style={{ '--oran': W / H } as CSSProperties}><canvas ref={cv} className="tasarim-tuval" aria-label="Görsel önizlemesi" />
+          {sonuc && <TasarimKatman alanlar={{ logo: sonuc.logo, yazi: sonuc.yazi }} W={W} H={H} kilavuz={{ x: !!canli?.kx, y: !!canli?.ky }} secili={parca} sec={setParca} basla={basla} tasi={tasi} boyla={boyla} bitir={bitir} />}</div>
+        <div className="tuval-alt"><span>{logoAcik ? 'Logoya veya yazıya dokun, sürükle; köşedeki yuvarlaktan büyüt.' : 'Yazıya dokun, sürükle; köşedeki yuvarlaktan büyüt.'}</span>{tasindi && <button type="button" className="ikonlu" onClick={() => { setLogoXY(null); setYaziXY(null); setParca(null) }}><RotateCcw size={16} /> Yerine al</button>}</div>
         {kucuk && <p className="note" style={{ marginTop: '.6rem' }}>Metin uzun olduğu için yazı küçüldü. <b>Dik</b> veya <b>Hikâye</b> biçimini seçin ya da metni kısaltın.</p>}
         <div className="row tasarim-indir"><button className="pri ikonlu" onClick={paylas}><Share2 size={17} /> Paylaş</button><button className="ikonlu" onClick={() => indir('png')}><Download size={17} /> PNG</button><button className="ikonlu" onClick={() => indir('jpeg')}><Download size={17} /> JPG</button></div>
       </div>
@@ -130,17 +155,30 @@ export default function Tasarim() {
           {img && <label className="ayar-satir"><input type="checkbox" checked={zemin} onChange={e => setZemin(e.target.checked)} /> Yazının arkasına yarı saydam zemin koy</label>}
         </div>
         <div className="card">
+          <h2 style={{ marginTop: 0 }}>Renkler</h2>
+          {!img && <><b className="yazi-baslik">{T.renkler ? 'Hazır renk takımları' : 'Resmin renk tonu'}</b>
+            <div className="takimlar" role="group" aria-label={T.renkler ? 'Hazır renk takımları' : 'Resmin renk tonu'}>{TAKIM.map(x => { const on = T.renkler ? boya.z === x.z && boya.d === x.d : boya.t === x.ton; return <button key={x.ad} type="button" title={x.ad} aria-label={x.ad} aria-pressed={on} className={on ? 'on' : ''} style={{ background: T.renkler ? `linear-gradient(135deg, ${x.z} 0 50%, ${x.d} 50% 100%)` : x.ton }} onClick={() => boyaSec(T.renkler ? { z: x.z, d: x.d, v: undefined } : { t: x.ton })} /> })}</div></>}
+          <div className="renk-izgara">
+            {!img && T.renkler && <><label><input type="color" value={boya.z || T.renkler[0]} onChange={e => boyaSec({ z: e.target.value })} />Zemin</label><label><input type="color" value={boya.d || T.renkler[1]} onChange={e => boyaSec({ d: e.target.value })} />Desen</label></>}
+            {!img && !T.renkler && <label><input type="color" value={boya.t || '#1f8a5f'} onChange={e => boyaSec({ t: e.target.value })} />Resmin tonu</label>}
+            <label><input type="color" value={renk || (img ? '#ffffff' : coz.tr)} onChange={e => setRenk(e.target.value)} />Yazı</label>
+            <label><input type="color" value={boya.v || (img ? '#e3c06f' : coz.vurgu)} onChange={e => boyaSec({ v: e.target.value })} />Başlık ve kaynak</label>
+          </div>
+          {!img && T.renkler && !T.iki && <label>Desen belirginliği<input type="range" min={0} max={2.5} step={.1} value={boya.g ?? 1} onChange={e => boyaSec({ g: +e.target.value })} style={{ width: '100%' }} /></label>}
+          {!img && <p className="muted" style={{ margin: '.2rem 0 0' }}>{T.renkler ? 'Zemini değiştirince yazı rengi okunacak şekilde kendiliğinden ayarlanır.' : 'Bu şablon bir resimdir; bütün resmin tonu değişir. Zemini ve deseni ayrı ayrı boyamak için “Dergi” grubundan seç.'}</p>}
+          {(renk || Object.values(boya).some(x => x !== undefined)) && <button type="button" className="ikonlu" style={{ marginTop: '.6rem' }} onClick={() => { setRenk(''); setBoyalar(Object.fromEntries(Object.entries(boyalar).filter(([k]) => k !== T.ad))) }}><RotateCcw size={16} /> Şablonun kendi renkleri</button>}
+        </div>
+        <div className="card">
           <h2 style={{ marginTop: 0 }}>Yazı stili</h2>
           <b className="yazi-baslik">Türkçe yazı</b>
           <div className="yazi-izgara" role="group" aria-label="Türkçe yazı stili">{(Object.keys(TR_YAZI) as TrYazi[]).map(y => { const t = trTip(y); return <button key={y} type="button" className={yazi === y ? 'on' : ''} aria-pressed={yazi === y} onClick={() => setYazi(y)}><span style={{ fontFamily: `'${t.aile}'`, fontWeight: t.ince, fontSize: `${1.3 * t.olcek}rem` }}>{t.buyuk ? 'RABBİM' : 'Rabbim'}</span><small>{t.ad}</small></button> })}</div>
           <b className="yazi-baslik">Arapça yazı</b>
           <div className="yazi-izgara ar-yazi" role="group" aria-label="Arapça yazı stili">{(Object.keys(AR_YAZI) as ArYazi[]).map(y => { const t = arTip(y); return <button key={y} type="button" className={arYazi === y ? 'on' : ''} aria-pressed={arYazi === y} onClick={() => setArYazi(y)}><span lang="ar" dir="rtl" style={{ fontFamily: `'${t.aile}'`, fontSize: `${1.5 * t.olcek}rem` }}>بِسْمِ اللّٰهِ</span><small>{t.ad}</small></button> })}</div>
           <label className="ayar-satir"><input type="checkbox" checked={kalin} onChange={e => setKalin(e.target.checked)} /> Kalın yaz</label>
-          <label>Yazı boyu: {fs} <input type="range" min={30} max={130} value={fs} onChange={e => setFs(+e.target.value)} style={{ width: '100%' }} /></label>
+          <label>Yazı boyu: {cy ? Math.round(cy.boy) : fs} <input type="range" min={YAZI_BOY[0]} max={YAZI_BOY[1]} value={cy ? Math.round(cy.boy) : fs} onChange={e => setFs(+e.target.value)} style={{ width: '100%' }} /></label>
           <p className="muted" style={{ marginTop: 0 }}>Uzun metinlerde yazı, alana sığacak kadar kendiliğinden küçülür.</p>
           <div className="ayar-iki">
             <label>Hizalama<select value={hiza} onChange={e => setHiza(e.target.value as CanvasTextAlign)}><option value="center">Ortala</option><option value="left">Sola</option><option value="right">Sağa</option></select></label>
-            <label>Yazı rengi<span className="row" style={{ margin: 0 }}><input type="color" value={renk || '#ffffff'} onChange={e => setRenk(e.target.value)} />{renk && <button onClick={() => setRenk('')}>Şablonun rengi</button>}</span></label>
           </div>
         </div>
         <div className="card">
@@ -155,8 +193,9 @@ export default function Tasarim() {
             {logoHata && <p className="note" role="alert">{logoHata}</p>}
             <p className="muted">{logoUrl ? 'Logo bu cihazda saklanır, her seferinde yeniden seçmeniz gerekmez.' : 'Logo seçmezseniz alan indirilen görselde boş kalır; logonuzu sonra başka bir uygulamada ekleyebilirsiniz.'}</p>
             <label>Kurum adı veya hesap (isteğe bağlı)<input value={logoYazi} maxLength={40} onChange={e => setLogoYazi(e.target.value)} style={{ width: '100%' }} /></label>
-            <div className="logo-yer" role="group" aria-label="Logonun yeri">{(Object.keys(LOGO_YER) as LogoYer[]).map(y => <button key={y} type="button" className={'chip' + (logoYer === y ? ' on' : '')} aria-pressed={logoYer === y} onClick={() => setLogoYer(y)}>{LOGO_YER[y]}</button>)}</div>
-            <label>Logo boyu: {logoBoy} <input type="range" min={5} max={22} value={logoBoy} onChange={e => setLogoBoy(+e.target.value)} style={{ width: '100%' }} /></label>
+            <p className="muted" style={{ margin: '.6rem 0 0' }}>Hazır yerlerden birini seç veya logoyu görselin üstünde istediğin yere sürükle.</p>
+            <div className="logo-yer" role="group" aria-label="Logonun yeri">{(Object.keys(LOGO_YER) as LogoYer[]).map(y => <button key={y} type="button" className={'chip' + (logoYer === y && !logoXY ? ' on' : '')} aria-pressed={logoYer === y && !logoXY} onClick={() => { setLogoYer(y); setLogoXY(null) }}>{LOGO_YER[y]}</button>)}</div>
+            <label>Logo boyu: {Math.round(cl ? cl.boy : logoBoy)} <input type="range" min={LOGO_BOY[0]} max={LOGO_BOY[1]} value={cl ? cl.boy : logoBoy} onChange={e => setLogoBoy(+e.target.value)} style={{ width: '100%' }} /></label>
             {(logoImg || logoYazi) && <div className="ayar-iki"><label>Logo rengi<select value={logoRenk} onChange={e => setLogoRenk(e.target.value as LogoRenk)}>{(Object.keys(LOGO_RENK) as LogoRenk[]).map(r => <option key={r} value={r}>{LOGO_RENK[r]}</option>)}</select></label></div>}
             {logoImg?.dolu && <label className="ayar-satir"><input type="checkbox" checked={logoSil} onChange={e => setLogoSil(e.target.checked)} /> Logonun beyaz arka planını sil</label>}
           </>}
