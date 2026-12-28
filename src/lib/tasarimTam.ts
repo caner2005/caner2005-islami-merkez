@@ -118,8 +118,8 @@ const alan = (ust: number, alt: number) => (W: number, H: number): Kutu => { con
 export const TUM = (W: number, H: number): Kutu => { const s = Math.min(W, H); return [s * .085, s * .085, W - s * .085, H - s * .085] }
 const altin = { koyu: true, altin: true, ar: '#f3d58c', tr: '#f6f2e8', kaynak: '#e7c878' }
 export const TAM_TEMALAR: Tema[] = [
-  { ad: 'Kâbe', grup: 'Manzara', sahne: 'alt', ...altin, kutu: alan(.06, .66), ciz: kabe },
-  { ad: 'Yeşil Kubbe', grup: 'Manzara', sahne: 'alt', koyu: false, ar: '#17513a', tr: '#2c3a33', kaynak: '#8a5a1c', kutu: alan(.06, .58), ciz: yesilKubbe },
+  { ad: 'Kâbe', tonsuz: true, grup: 'Manzara', sahne: 'alt', ...altin, kutu: alan(.06, .66), ciz: kabe },
+  { ad: 'Yeşil Kubbe', tonsuz: true, grup: 'Manzara', sahne: 'alt', koyu: false, ar: '#17513a', tr: '#2c3a33', kaynak: '#8a5a1c', kutu: alan(.06, .58), ciz: yesilKubbe },
   { ad: 'Kutup Işığı', grup: 'Gece', koyu: true, ar: '#ffffff', tr: '#eafaf4', kaynak: '#a9f0cf', kutu: alan(.07, .84), ciz: kutup },
   { ad: 'Bulutlar', grup: 'Manzara', koyu: false, ar: '#1f4a63', tr: '#24404f', kaynak: '#9a5a2c', kutu: alan(.09, .8), ciz: bulutlar },
   { ad: 'Samanyolu', grup: 'Gece', koyu: true, ar: '#ffffff', tr: '#eef0fb', kaynak: '#f3d7a8', kutu: alan(.07, .9), ciz: samanyolu },

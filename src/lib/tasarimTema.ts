@@ -9,6 +9,7 @@ export type Tema = { ad: string; ciz: (c: Ctx, W: number, H: number) => void; ar
   /** resmin altında veya üstünde çizim var: logo oraya gelirse çizimin üstüne binmez, ayrı bir şeride konur */ sahne?: 'alt' | 'ust' | 'iki'
   /** metnin üstünde büyük tırnak */ tirnak?: boolean
   /** iki renkli kart: Arapça üst alana, meal alt alana yazılır */ iki?: (W: number, H: number) => { ust: [number, number, number, number]; alt: [number, number, number, number] }; ustRenk?: string
+  /** mukaddes yapı resimleri: renk tonu değiştirilmez */ tonsuz?: boolean
   /** [zemin, desen]: bu iki rengi kullanıcı değiştirebilir */ renkler?: [string, string]
   /** seçilen renklerle çizer; g desenin belirginliği */ boyali?: (c: Ctx, W: number, H: number, zemin: string, desen: string, g: number) => void }
 const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }

@@ -38,5 +38,5 @@ export function renkCoz(T: Tema, b: Boya = {}) {
 export function boyaliCiz(T: Tema, b: Boya | undefined, c: CanvasRenderingContext2D, W: number, H: number) {
   if (T.boyali && T.renkler) { T.boyali(c, W, H, b?.z || T.renkler[0], b?.d || T.renkler[1], b?.g ?? 1); return }
   T.ciz(c, W, H)
-  if (b?.t) { c.save(); c.globalCompositeOperation = 'color'; c.globalAlpha = .82; c.fillStyle = b.t; c.fillRect(0, 0, W, H); c.restore() }
+  if (b?.t && !T.tonsuz) { c.save(); c.globalCompositeOperation = 'color'; c.globalAlpha = .82; c.fillStyle = b.t; c.fillRect(0, 0, W, H); c.restore() }
 }
